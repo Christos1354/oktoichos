@@ -1,4 +1,4 @@
-// Οκτώηχος · μηχανή φωνής (v45 14-11-2026: «με λόγια» έκδοση 3 — σύμφωνα με φυσικό μήκος, χωρίς κενά ανάμεσα στις συλλαβές · v44 9-11-2026: πεταστή χωρίς ανέβασμα, πιο σφιχτές ενώσεις νοτών · v42 8-11-2026: νέα «α ζωντανή» με ήπιο τρέμολο · v40 7-11-2026: η «α» καθαρή χωρίς κυμάτισμα · v38 5-11-2026: σταθερές «καθαρές» φωνές · v31 31-10-2026: «Χρίστος με λόγια» · v30 30-10-2026: «Χρίστος · παραλλαγή») με αληθινά δείγματα (χορωδία) και ακουστική ναού · έκδοση 22-10-2026 (v29: η φωνή του Χρίστου «α» και «μμμ»)
+// Οκτώηχος · μηχανή φωνής (v47 10-12-2026: νέα φωνή «α» συνεχής · v45 14-11-2026: «με λόγια» έκδοση 3 — σύμφωνα με φυσικό μήκος, χωρίς κενά ανάμεσα στις συλλαβές · v44 9-11-2026: πεταστή χωρίς ανέβασμα, πιο σφιχτές ενώσεις νοτών · v42 8-11-2026: νέα «α ζωντανή» με ήπιο τρέμολο · v40 7-11-2026: η «α» καθαρή χωρίς κυμάτισμα · v38 5-11-2026: σταθερές «καθαρές» φωνές · v31 31-10-2026: «Χρίστος με λόγια» · v30 30-10-2026: «Χρίστος · παραλλαγή») με αληθινά δείγματα (χορωδία) και ακουστική ναού · έκδοση 22-10-2026 (v29: η φωνή του Χρίστου «α» και «μμμ»)
 // Χρήση: Foni.setup(ctx); await Foni.load(key); const L=Foni.line(key,level); L.note(t,hz,dur,{pet}); Foni.stopAll();
 (function () {
   "use strict";
@@ -122,6 +122,7 @@
   function line(key, level) {
     if (key === "christos_par") return parLine(level);
     if (key === "christos_v") return lyLine(level);   // (31-10-2026)
+    if (key === "christos_g") return glideLine(key, level);   // (10-12-2026)
     if (PS_KEYS[key]) return psLine(key, level);
     let lastEnd = -1, lastHz = 0, lastS = null;
     const lg = ctx.createGain(); lg.gain.value = level; lg.connect(bus);
@@ -656,6 +657,72 @@
       rest() { clearTimeout(timer); if (cur) finish(cur, cur.lastEnd, true); cur = null; },
       cancel() { dead = true; clearTimeout(timer); cur = null; },
       setLevel(v) { this.level = v; lg.gain.setTargetAtTime(v * K, ctx.currentTime, 0.08); }
+    };
+    allLines.add(self);
+    return self;
+  }
+
+  // ================= (10-12-2026) «Χρίστος «α» συνεχής»: ΜΙΑ συνεχής φωνή που γλιστρά από νότα σε νότα =================
+  // Στις άλλες φωνές κάθε νότα ξεκινά καινούργιο ήχο· εδώ το ίδιο «α» (κύκλος ~11″ χωρίς ραφή, από την ηχογράφηση 92) συνεχίζει
+  // και αλλάζει ΜΟΝΟ ύψος, με ομαλό γλίστρημα. Νέος ήχος μπαίνει μόνο μετά από παύση/ανάσα, ή όταν η νότα απέχει πάνω από 3,2 ημιτόνια
+  // από το ύψος του δείγματος (τότε μαλακή διασταύρωση στο πλησιέστερο δείγμα). Το ίδιο το δείγμα έχει φυσική, ήπια κίνηση φωνής.
+  function glideLine(key, level) {
+    const lg = ctx.createGain(); lg.gain.value = level; lg.connect(bus);
+    let cur = null, seq = 0, dead = false;
+    function open(s, f, t, fin) {
+      const now = ctx.currentTime, t0 = Math.max(now, t - 0.03), tt = Math.max(t, t0 + 0.005);
+      const src = ctx.createBufferSource(); src.buffer = s.buf; src.loop = true;
+      const g = ctx.createGain(); src.connect(g); g.connect(lg);
+      src.playbackRate.setValueAtTime(f / s.hz, t0);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, tt + fin);
+      seq++; src.start(t0, ((seq * 0.618034) % 1) * Math.max(0.1, s.buf.duration - 0.3));   // κάθε νέα εκκίνηση από άλλο σημείο του κύκλου
+      const rec = { src, g, s, f, t0, end: tt, inEnd: tt + fin, fadeAt: null };
+      active.add(rec); src.onended = () => { active.delete(rec); try { src.disconnect(); g.disconnect(); } catch (e) { } };
+      return rec;
+    }
+    function fadeEnd(rec, end, tail) {   // σβήσιμο στο τέλος της νότας· ακυρώνεται αν η επόμενη νότα δένει
+      const a = Math.max(end, rec.inEnd + 0.002);
+      try {
+        rec.g.gain.setValueAtTime(1, a); rec.g.gain.linearRampToValueAtTime(0, a + tail);
+        rec.src.stop(a + tail + 0.05);
+      } catch (e) { }
+      rec.fadeAt = a;
+    }
+    const self = {
+      level: level,
+      note(t, f, dur, opts) {
+        if (dead || !bufs[key] || !isFinite(f) || f <= 0 || !isFinite(t) || !isFinite(dur)) return;
+        opts = opts || {};
+        const end = t + dur, tail = opts.tail != null ? opts.tail : 0.09;
+        const legato = !!cur && !opts.detached && Math.abs(t - cur.end) < 0.03 && t >= cur.t0;
+        let s = pick(key, f);
+        if (legato && cur.s !== s && Math.abs(12 * Math.log2(f / cur.s.hz)) < 3.2) s = cur.s;   // μένει στο ίδιο δείγμα: καμία διασταύρωση
+        let fin0 = 0;
+        if (legato && cur.s === s) {
+          // ίδιος ήχος που συνεχίζει: μόνο το ύψος γλιστρά στη νέα νότα
+          const rec = cur, tc = Math.max(0.012, Math.min(0.045, dur / 6));
+          try {
+            if (rec.fadeAt !== null) { rec.g.gain.cancelScheduledValues(rec.fadeAt); rec.fadeAt = null; }
+            rec.src.playbackRate.setTargetAtTime(f / s.hz, Math.max(ctx.currentTime, t - 0.008), tc);
+          } catch (e) { }
+          rec.f = f; rec.end = end;
+        } else {
+          fin0 = legato ? 0.06 : (opts.soft ? 0.25 : (dur < 0.3 ? 0.03 : 0.05));
+          if (legato && cur) {   // άλλο δείγμα: μαλακή διασταύρωση 60 ms
+            const o = cur;
+            try { if (o.fadeAt !== null) o.g.gain.cancelScheduledValues(o.fadeAt); o.fadeAt = null; const a = Math.max(ctx.currentTime, t - 0.03); o.g.gain.setValueAtTime(1, a); o.g.gain.linearRampToValueAtTime(0, a + 0.07); o.src.stop(a + 0.12); } catch (e) { }
+          }
+          cur = open(s, f, t, fin0); cur.end = end;
+        }
+        if (opts.pet && dur > 0.2) {   // πεταστή: ήπιο, καθαρό «άνοιγμα» της φωνής (χωρίς άνοδο ύψους)
+          const L = this.level * 1, a = Math.max(ctx.currentTime, t);
+          try { lg.gain.setValueAtTime(L, a); lg.gain.linearRampToValueAtTime(L * 1.12, a + 0.06); lg.gain.linearRampToValueAtTime(L, a + 0.2); } catch (e) { }
+        }
+        fadeEnd(cur, end, tail);
+      },
+      rest() { cur = null; },
+      cancel() { dead = true; cur = null; },
+      setLevel(v) { this.level = v; lg.gain.setTargetAtTime(v, ctx.currentTime, 0.08); }
     };
     allLines.add(self);
     return self;
