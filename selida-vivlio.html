@@ -629,7 +629,8 @@ if(!document.getElementById('voiceSel').value)document.getElementById('voiceSel'
     if(up&&pe&&Math.abs(Number(pe.value)-Number(pe.defaultValue))<1e-6){pe.value=String(Math.min(Number(pe.max)||1,Number(pe.defaultValue)+up));pe.dispatchEvent(new Event('input'));}}catch(e){}};
   // (4-11-2026, v37) η «μμμ» καθαρή ψάλλει στη δική σου οκτάβα (Δι 195 Hz): εκεί ακούγεται φυσική
   const MMV=String(Math.log(195.3/49)/Math.log(1568/49));
-  const fitMM=()=>{try{const pe=document.getElementById('pitch');if(!pe)return;if(vs.value==='christos_mm'||vs.value==='christos_aa'||vs.value==='christos_az'||vs.value==='christos_g'){pe.value=MMV;pe.dispatchEvent(new Event('input'));}else if(Math.abs(Number(pe.value)-Number(MMV))<0.002){pe.value=pe.defaultValue;fit();pe.dispatchEvent(new Event('input'));}}catch(e){}};
+  const MMG=String(Math.log(130.8/49)/Math.log(1568/49));   // (11-12-2026) η συνεχής φωνή «α»: Δι στα 130,8 Hz (πιο κοντά στη φυσική φωνή του Χρίστου, πιο γεμάτη)
+  const fitMM=()=>{try{const pe=document.getElementById('pitch');if(!pe)return;if(vs.value==='christos_g'){pe.value=MMG;pe.dispatchEvent(new Event('input'));}else if(vs.value==='christos_mm'||vs.value==='christos_aa'||vs.value==='christos_az'){pe.value=MMV;pe.dispatchEvent(new Event('input'));}else if(Math.abs(Number(pe.value)-Number(MMV))<0.002||Math.abs(Number(pe.value)-Number(MMG))<0.002){pe.value=pe.defaultValue;fit();pe.dispatchEvent(new Event('input'));}}catch(e){}};
   fitMM();vs.addEventListener('change',fitMM);fit();vs.addEventListener('change',fit);
   vs.addEventListener('change',()=>{try{localStorage.setItem('okt-voice-clean',(vs.value==='christos_mm'||vs.value==='christos_aa'||vs.value==='christos_az')?vs.value:'0');}catch(e){}});})();
 

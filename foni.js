@@ -667,7 +667,11 @@
   // και αλλάζει ΜΟΝΟ ύψος, με ομαλό γλίστρημα. Νέος ήχος μπαίνει μόνο μετά από παύση/ανάσα, ή όταν η νότα απέχει πάνω από 3,2 ημιτόνια
   // από το ύψος του δείγματος (τότε μαλακή διασταύρωση στο πλησιέστερο δείγμα). Το ίδιο το δείγμα έχει φυσική, ήπια κίνηση φωνής.
   function glideLine(key, level) {
-    const lg = ctx.createGain(); lg.gain.value = level; lg.connect(bus);
+    const lg = ctx.createGain(); lg.gain.value = level;
+    // (11-12-2026) σώμα στη συνεχή φωνή: ανεβάζει τα μπάσα (η φωνή ακουγόταν «λεπτή»)
+    const sh = ctx.createBiquadFilter(); sh.type = "lowshelf"; sh.frequency.value = 260; sh.gain.value = 7;
+    const pk = ctx.createBiquadFilter(); pk.type = "peaking"; pk.frequency.value = 520; pk.Q.value = 0.8; pk.gain.value = 2.5;
+    lg.connect(sh); sh.connect(pk); pk.connect(bus);
     let cur = null, seq = 0, dead = false;
     function open(s, f, t, fin) {
       const now = ctx.currentTime, t0 = Math.max(now, t - 0.03), tt = Math.max(t, t0 + 0.005);
