@@ -325,16 +325,6 @@ function evTitleHit(title,qwords){
 const AG_B={"-2":56,"-1":80,"0":100,"1":168,"2":208,"3":250}, AG_N={"-2":"Αργότερη","-1":"Αργή","0":"Μέτρια","1":"Γοργή","2":"Γοργότερη","3":"Πολύ γοργή"};
 let lastTg=null;
 function agAuto(){const c=document.getElementById("agAuto");return !!(c&&c.checked);}
-function hymnOfL(l){for(let k=0;k<SECT.length;k++)if(l>=SECT[k].l0&&l<=SECT[k].l1)return k;return -1;}
-// (10-12-2026) Κάθε ύμνος ξεκινά στην κανονική ταχύτητα. Αν άλλαξες εσύ την ταχύτητα, ισχύει μόνο για τον ύμνο που παίζει:
-// όταν η ψαλμωδία περάσει σε επόμενο ύμνο, επιστρέφει στην κανονική (και αλλάζει και το νούμερο στη μπάρα).
-function oktHymnStart(list){let h0=-1;for(const n of list){if(!n.rest&&n.l!==undefined){h0=hymnOfL(n.l);break;}}
-  if(window.__lastHymn!==undefined&&window.__lastHymn!==h0&&h0>=0){try{oktTempoReset();}catch(e){}}
-  if(h0>=0)window.__lastHymn=h0;return h0;}
-function hymnBeats(h0,beat){const nb=60/OKT_BASE();let seen=h0;
-  return (n,t)=>{if(h0<0||n.l===undefined)return beat;const h=hymnOfL(n.l);if(h<0||h===h0)return beat;
-    if(h!==seen){seen=h;window.__lastHymn=h;try{setTimeout(()=>{try{oktTempoReset();}catch(e){}},Math.max(0,(t-ctx.currentTime)*1000));}catch(e){}}
-    return nb;};}
 function showAgNormal(){const l=document.getElementById("agLbl");if(!l)return;l.textContent="⏱ Κανονική · "+Math.round(Number(document.getElementById("tempo").value))+" χτύποι/λ.";}
 function nBeat(n,beat){if(agAuto()&&n.tg!=null&&AG_B[n.tg])return beat*100/AG_B[n.tg];return beat*(n.tf||1);}
 function showAg(g){const l=document.getElementById("agLbl");if(!l)return;const v=Math.round(Number(document.getElementById("tempo").value)*AG_B[g]/100);l.textContent="⏱ "+(AG_N[g]||"")+" · "+v+" χτύποι/λ.";}
@@ -704,6 +694,16 @@ function choirIsonLevel(){return 0.33*isonVol();}
 // η νότα δεν «χάνεται» σιωπηλά: παίρνει την κλίμακα του ήχου (διατονική) και μένει μέσα στα ακουστά όρια.
 function safeF(idx,acc,sc){let f=freq(idx,acc,sc);if(!isFinite(f)||f<=0)f=freq(Number.isFinite(idx)?idx:4,isFinite(acc)?acc:0,null);if(!isFinite(f)||f<=0)f=diHz();
   while(f<40)f*=2;while(f>1600)f/=2;return f;}
+function hymnOfL(l){for(let k=0;k<SECT.length;k++)if(l>=SECT[k].l0&&l<=SECT[k].l1)return k;return -1;}
+// (10-12-2026) Κάθε ύμνος ξεκινά στην κανονική ταχύτητα. Αν άλλαξες εσύ την ταχύτητα, ισχύει μόνο για τον ύμνο που παίζει:
+// όταν η ψαλμωδία περάσει σε επόμενο ύμνο, επιστρέφει στην κανονική (και αλλάζει και το νούμερο στη μπάρα).
+function oktHymnStart(list){let h0=-1;for(const n of list){if(!n.rest&&n.l!==undefined){h0=hymnOfL(n.l);break;}}
+  if(window.__lastHymn!==undefined&&window.__lastHymn!==h0&&h0>=0){try{oktTempoReset();}catch(e){}}
+  if(h0>=0)window.__lastHymn=h0;return h0;}
+function hymnBeats(h0,beat){const nb=60/OKT_BASE();let seen=h0;
+  return (n,t)=>{if(h0<0||n.l===undefined)return beat;const h=hymnOfL(n.l);if(h<0||h===h0)return beat;
+    if(h!==seen){seen=h;window.__lastHymn=h;try{setTimeout(()=>{try{oktTempoReset();}catch(e){}},Math.max(0,(t-ctx.currentTime)*1000));}catch(e){}}
+    return nb;};}
 function playChoir(list,onEnd){
   stopAll();ensureCtx();Foni.setup(ctx);
   const h0=oktHymnStart(list);const beat=(60/Number(document.getElementById("tempo").value));const hb=hymnBeats(h0,beat);
