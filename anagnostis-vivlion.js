@@ -675,6 +675,15 @@ window.MR_MK={spec:{"BZByzantina":{"61":["f",[0],0,0],"6a":["f",[-1],0,0],"73":[
 
   function findHeaders(P, pageNo) {
     const lines = textLines(P), out = [];
+    // (12-12-2026) ο τρέχων τίτλος στην κορυφή της σελίδας (π.χ. «1  ΗΧΟΣ ΠΛΑΓΙΟΣ ΤΟΥ ΠΡΩΤΟΥ»): όταν η επικεφαλίδα του ύμνου γράφει μόνο φθόγγο («Ἦχος Πα»), ο ήχος είναι εκείνος
+    let topMode = null;
+    try {
+      if (P.H) {
+        const tc = P.chars.filter(c => c.y1 < 0.063 * P.H && c.y1 > 0).slice().sort((a, b) => a.x0 - b.x0);
+        let t = "", px = null; for (const c of tc) { if (px !== null && c.x0 - px > 2.5 && !t.endsWith(" ")) t += " "; t += c.c; px = c.x1; }
+        if (/[ἮΉΗἨἪἬ]ΧΟ[ΣΣς]|[ἮΉΗἨἪἬ]χος/.test(t)) topMode = modeFromText(t.replace(/^\s*\d+\s*/, ""));
+      }
+    } catch (e) { topMode = null; }
     lines.forEach((l, i) => {
       let k = l.t.search(/[ἮΉΗἨἪἬ]χος/);
       // (31-10-2026) και «ΗΧΟΣ» με κεφαλαία· όχι όμως ο τίτλος στην κορυφή κάθε σελίδας (π.χ. «24  ΗΧΟΣ ΠΡΩΤΟΣ»)
@@ -704,6 +713,7 @@ window.MR_MK={spec:{"BZByzantina":{"61":["f",[0],0,0],"6a":["f",[-1],0,0],"73":[
           }
         }
       }
+      if (!mode && note !== null && topMode) mode = topMode;   // (12-12-2026) «Ἦχος Πα» + τίτλος σελίδας
       out.push({ page: pageNo, y: l.y0, title, mode, note });
     });
     return out;
