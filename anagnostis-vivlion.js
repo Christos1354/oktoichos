@@ -467,13 +467,14 @@ window.MR_MK={spec:{"BZByzantina":{"61":["f",[0],0,0],"6a":["f",[-1],0,0],"73":[
       if (k.length && c.parts.length > 1) for (const p of k) { c.parts.splice(c.parts.indexOf(p), 1); c.mods.push(p); }
     }
     const mods = its.filter(it => MODS.has(it.role) && !used.has(it));
+    const lostFth = [];   // (12-12-2026) φθορές που δεν βρήκαν νότα: π.χ. γραμμένες πάνω από μαρτυρία
     for (const m of mods) {
       const cx = cxf(m.r); let best = null;
       for (const c of cols) {
         const d = (c.r.x0 - 3 * s <= cx && cx <= c.r.x1 + 3 * s) ? 0 : Math.min(Math.abs(cx - c.r.x0), Math.abs(cx - c.r.x1));
         if (best === null || d < best[0]) best = [d, c];
       }
-      if (best && best[0] < 14 * s) best[1].mods.push(m);
+      if (best && best[0] < 14 * s) best[1].mods.push(m); else if (m.role === "fth" || m.role === "fthora") lostFth.push(m);
     }
     for (const ch of row.ison) {
       if (!(ch.c in ISON_TXT)) continue;
@@ -494,6 +495,18 @@ window.MR_MK={spec:{"BZByzantina":{"61":["f",[0],0,0],"6a":["f",[-1],0,0],"73":[
       merged.push(c);
     }
     cols = merged;
+    // (12-12-2026) φθορά γραμμένη ΠΑΝΩ ΑΠΟ ΜΑΡΤΥΡΙΑ (π.χ. Δι με το σημάδι του Πλ. Β΄, «και ξένον», Καταβασίαι Χαρτοφύλακος): ισχύει από την πρώτη νότα μετά τη μαρτυρία
+    for (const m of lostFth) {
+      const cx = cxf(m.r); let mv = null;
+      for (const e of ev) {
+        if (e.kind !== "M" || e.lead) continue;
+        const w = Math.max(W(e.r), 4 * s), dy = e.r.y0 - m.r.y1;
+        if (Math.abs(cxf(e.r) - cx) < 0.9 * w + 2 * s && dy > -3 * s && dy < 22 * s && (!mv || dy < mv[0])) mv = [dy, e];
+      }
+      if (!mv) continue;
+      const nxt = cols.filter(c => c.r.x0 > mv[1].r.x0 + 0.3 * W(mv[1].r)).sort((a, b) => a.r.x0 - b.r.x0)[0];
+      if (nxt && !nxt.mods.some(q => q.role === "fth" || q.role === "fthora")) nxt.mods.push(m);
+    }
     let out = ev.concat(cols.map(c => (c.x = c.r.x0, c))).sort((a, b) => (a.x !== undefined ? a.x : a.r.x0) - (b.x !== undefined ? b.x : b.r.x0));
     for (const c of out) { c.syl = ""; c.sylr = null; }
     const ncols = out.filter(c => c.kind === "N");
