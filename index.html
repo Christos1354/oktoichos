@@ -2298,7 +2298,7 @@ async function shareBooks(mode,silent){
       if(blob.size>LIM){ parts=Math.ceil(blob.size/PART); for(let p=0;p<parts;p++) zip.file(path+".p"+(p+1),blob.slice(p*PART,(p+1)*PART)); }
       else zip.file(path,blob);
       const tc=T[bk.pdf]||null; let toc=tc&&tc.items?tc.items:[];
-      const FULL=(await idb.get("full:"+key+":r5:f2"))||(await idb.get("full:"+key+":r5:f1")), meta=await idb.get("meta:"+key+":r5"); let ixp="";
+      const FULL=(await idb.get("full:"+key+":r5:f3"))||(await idb.get("full:"+key+":r5:f2"))||(await idb.get("full:"+key+":r5:f1")), meta=await idb.get("meta:"+key+":r5"); let ixp="";
       const n=(meta&&meta.n)||bk.pages||0;
       if(FULL&&FULL.lines&&FULL.lines.length){ const J={v:1,n:n||FULL.pages.length,D:FULL,toc}; zip.file("vivlia/"+sl+".json",JSON.stringify(J)); ready++; try{ zip.file("vivlia/"+sl+".ix.json",JSON.stringify(evIndex(FULL))); ixp="vivlia/"+sl+".ix.json"; }catch(_){} }
       const e={id:"sh-"+sl,title:bk.title,pdf:path,pages:n,marks:[],size:blob.size,shared:1,toc}; if(parts) e.parts=parts; if(ixp) e.ix=ixp;

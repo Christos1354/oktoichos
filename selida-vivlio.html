@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v51 · 13-12-2026 · συνθετική φωνή ψάλτη με ακριβές ύψος (κύρια) · Τονικότητα σε ημιτόνια + «Κανονική» · αγωγή πάντα ενεργή στην αρχή -->
 <!-- v50 · 12-12-2026 · ήχος από τον τίτλο της σελίδας («ΗΧΟΣ ΠΛΑΓΙΟΣ ΤΟΥ ΠΡΩΤΟΥ» + «Ἦχος Πα») · v49 · 12-12-2026 · ένδειξη αλλαγής κλίμακας (🎼) · v48 · 12-12-2026 · φθορά πάνω από μαρτυρία (Καταβασίαι Χαρτοφύλακος) · v47 · Christos S Magides · 22-11-2026 · μικρή κάτω μπάρα + ⚙ Ρυθμίσεις · κρύψιμο φωνών · σωστό μεγάλο αρχικό γράμμα ύμνου -->
 <!-- v44 · Christos S Magides · 14-11-2026 · φωνή «Χρίστος με λόγια» έκδοση 3 (σύμφωνα με φυσικό μήκος, χωρίς κενά) · v43 13-11-2026 · νέα φωνή «Χρίστος με λόγια» (έκδοση 2, 48 kHz, 6 ύψη) · v42 8-11-2026 · χωρίς πηδήματα από άγγιγμα την ώρα που ψάλλει · εύρεση μέσα στο βιβλίο, ✂ αλλαγή ήχου από συλλαβή, αυτόματη χρονική αγωγή · μεγάλα βιβλία στο iPhone ανοίγουν σε κομμάτια (χωρίς σφάλμα μνήμης) · νέα φωνή «α ζωντανή», σταθερό χαμηλό ίσον και στην «α καθαρή», κωδικός εισόδου, τα κουμπιά σελίδας με απλό πάτημα (χωρίς επιλογή κειμένου και χωρίς ανεξέλεγκτο γύρισμα) + «Πήγαινε στη σελίδα» · v41 · η φθορά παίρνει το σωστό ύψος του νέου γένους (όχι παραφωνία) · v40: φθορές/μαρτυρίες με σωστή συνέχεια, σταθερό ίσον, φωνή «α» απόλυτα σταθερή · v39 5-11-2026: θυμάται βιβλίο και σημείο (ΜΠΡΟΣΤΑ, άνοιγμα στο τελευταίο σημείο) · v38: φωνή «Χρίστος «α» καθαρή» (απαλό κυμάτισμα, ίσον μία οκτάβα κάτω) · v37 4-11-2026: σταθερό ψάλσιμο (καμία νότα δεν χάνεται) + φωνή «Χρίστος «μμμ» καθαρή» + η σελίδα ανοίγει ακριβώς εκεί που διαλέγεις · (v36: νέα φωνή + χτύποι/λεπτό με αριθμό) -->
 <html lang="el">
@@ -226,7 +227,7 @@
   <button class="oct" id="apBtn">🎵 Απήχημα</button>
   <button class="tbtn" id="tMinus" type="button" aria-label="Πιο αργά">−5</button><label>Ταχύτητα <input type="range" id="tempo" min="30" max="240" step="1" value="80"> <input type="number" id="tempoNum" min="30" max="240" step="1" inputmode="numeric" value="80" style="width:4.2em;font-size:20px;font-weight:700;text-align:center;padding:4px;border-radius:10px" aria-label="Χτύποι το λεπτό"><b id="tempoLbl" hidden>70</b> χτύποι/λεπτό</label><button class="tbtn" id="tPlus" type="button" aria-label="Πιο γρήγορα">+5</button> <label style="white-space:nowrap"><input type="checkbox" id="agAuto" checked style="width:22px;height:22px;vertical-align:middle"> Αυτόματη αγωγή</label> <b id="agLbl" style="color:#e2bd5e"></b> <b id="fxLbl" style="color:#9fe0a8"></b> <label style="white-space:nowrap">Κανονική <input type="number" id="tempoBase" min="30" max="240" step="1" inputmode="numeric" style="width:3.6em;font-size:18px;font-weight:700;text-align:center;padding:3px;border-radius:10px" aria-label="Κανονική ταχύτητα ύμνου (χτύποι το λεπτό)"></label>
   <button class="oct" id="octDown">▼ Οκτάβα</button>
-  <label>Τονικότητα <input type="range" id="pitch" min="0" max="1" step="0.0005" value="0.2"><span id="pitchLbl"></span></label>
+  <label>Τονικότητα <input type="range" id="pitch" min="0" max="1" step="0.016666666666666666" value="0.2"><span id="pitchLbl"></span></label> <button class="tbtn" id="pitchNom" type="button" title="Η κανονική τονικότητα της φωνής">⟲ Κανονική</button>
   <button class="oct" id="octUp">▲ Οκτάβα</button>
   <button class="oct" id="editMode">✏️ Διόρθωση</button>
   <label class="loopchk"><input type="checkbox" id="loopOn" style="width:24px;height:24px"> 🔁 Επανάληψη</label>
@@ -234,9 +235,9 @@
   <label><input type="checkbox" id="isonOn" style="width:22px;height:22px" onchange="try{localStorage.setItem('okt-ison-on',this.checked?'1':'0')}catch(e){}"> Ίσον</label><script>/* (21-11-2026, v43) το ίσον μπαίνει μόνο όταν το διαλέξεις */try{if(localStorage.getItem("okt-ison-on")==="1")document.getElementById("isonOn").checked=true;}catch(e){}</script>
   <label>Οκτάβα ίσου <select id="isoOct" style="font-size:18px;padding:4px;border-radius:10px"><option value="0.5">1 οκτάβα κάτω</option><option value="1" selected>ίδια με τη μελωδία</option><option value="2">1 οκτάβα πάνω</option></select></label>
   <label>Ένταση ίσου <input type="range" id="isonVol" min="0" max="3" step="0.05" value="1"><b id="isonVolLbl"></b></label>
-  <label>Φωνή <select id="voiceSel" style="font-size:18px;padding:6px;border-radius:10px"><option value="christos_g">🎙 Χρίστος «α» συνεχής (νέα)</option><option value="christos_aa">🎙 Χρίστος «α» καθαρή</option><option value="christos_az">🎙 Χρίστος «α» ζωντανή (νέα)</option><option value="christos_mm">🎙 Χρίστος «μμμ» καθαρή</option><option value="christos_v">🎙 Χρίστος με λόγια (νέα έκδοση 4)</option><option value="christos_s">🎙 Χρίστος · νέα φωνή (δοκιμαστική)</option><option value="christos_par">🎙 Χρίστος · παραλλαγή</option><option value="christos">🎙 Χρίστος «α»</option><option value="christos_m">🎙 Χρίστος «μμμ»</option><option value="psaltis">🎙 Ψάλτης «α»</option><option value="psaltis_m">🎙 Ψάλτης «μμμ»</option><option value="xorodia_a">🎶 Χορωδία «ααα»</option><option value="xorodia_ou">🎶 Χορωδία «ουου»</option><option value="piano">🎹 Πιάνο</option><option value="apech">🎙 Φωνή απηχήματος</option><option value="mine">🎤 Η φωνή μου</option><option value="synth">🎹 Συνθετική</option></select></label>
+  <label>Φωνή <select id="voiceSel" style="font-size:18px;padding:6px;border-radius:10px"><option value="fsynth_a">🎼 Συνθετική φωνή ψάλτη «α» (ακριβής)</option><option value="fsynth_v">🎼 Συνθετική φωνή ψάλτη με φωνήεντα (ακριβής)</option><option value="christos_g">🎙 Χρίστος «α» συνεχής (νέα)</option><option value="christos_aa">🎙 Χρίστος «α» καθαρή</option><option value="christos_az">🎙 Χρίστος «α» ζωντανή (νέα)</option><option value="christos_mm">🎙 Χρίστος «μμμ» καθαρή</option><option value="christos_v">🎙 Χρίστος με λόγια (νέα έκδοση 4)</option><option value="christos_s">🎙 Χρίστος · νέα φωνή (δοκιμαστική)</option><option value="christos_par">🎙 Χρίστος · παραλλαγή</option><option value="christos">🎙 Χρίστος «α»</option><option value="christos_m">🎙 Χρίστος «μμμ»</option><option value="psaltis">🎙 Ψάλτης «α»</option><option value="psaltis_m">🎙 Ψάλτης «μμμ»</option><option value="xorodia_a">🎶 Χορωδία «ααα»</option><option value="xorodia_ou">🎶 Χορωδία «ουου»</option><option value="piano">🎹 Πιάνο</option><option value="apech">🎙 Φωνή απηχήματος</option><option value="mine">🎤 Η φωνή μου</option><option value="synth">🎹 Συνθετική</option></select></label>
   <label>⛪ Ναός <input type="range" id="revAmt" min="0" max="0.8" step="0.05" value="0.3"></label>
-  <small style="opacity:.7">v47 · 22-11-2026</small>
+  <small style="opacity:.7">v51 · 13-12-2026</small>
 </div>
 
 <div id="menu"><div class="box">
@@ -266,7 +267,7 @@
 <script src="foni-christos-par.js?v=2"></script>
 <script src="foni-christos-aa.js?v=2"></script>
 <script src="foni-christos-mm.js?v=1"></script>
-<script src="foni.js?v=16"></script>
+<script src="foni.js?v=17"></script>
 <script src="anagnostis-vivlion.js?v=11"></script>
 <script>
 /* (8-11-2026) ΕΥΡΕΣΗ χωρίς ορθογραφία: η=ι=υ=ει=οι, ω=ο, αι=ε, διπλά γράμματα = ένα, χωρίς τόνους.
@@ -322,7 +323,7 @@ function evTitleHit(title,qwords){
 /* (8-11-2026) ΑΥΤΟΜΑΤΗ ΧΡΟΝΙΚΗ ΑΓΩΓΗ: όταν το βιβλίο έχει σημάδι αγωγής («χ» με αργό/γοργό κ.λπ.),
    η ταχύτητα αλλάζει μόνη της με τις αναλογίες του Neanes (αργή 80 · μέτρια 100 · γοργή 168 · γοργότερη 208).
    Η «μέτρια» είναι η δική σου ταχύτητα από τη μπάρα, ώστε όλα να μένουν στον ρυθμό που σου αρέσει. */
-const AG_B={"-2":56,"-1":80,"0":100,"1":168,"2":208,"3":250}, AG_N={"-2":"Αργότερη","-1":"Αργή","0":"Μέτρια","1":"Γοργή","2":"Γοργότερη","3":"Πολύ γοργή"};
+const AG_B={"-2":56,"-1":80,"0":100,"1":168,"2":208,"3":250}, AG_N={"-2":"Αργότερη","-1":"Αργή","0":"Αργοσύντομη (κανονική)","1":"Γοργή","2":"Γοργότερη","3":"Πολύ γοργή"};
 let lastTg=null;
 function agAuto(){const c=document.getElementById("agAuto");return !!(c&&c.checked);}
 function showAgNormal(){const l=document.getElementById("agLbl");if(!l)return;l.textContent="⏱ Κανονική · "+Math.round(Number(document.getElementById("tempo").value))+" χτύποι/λ.";}
@@ -524,8 +525,12 @@ function render(){
 const PMIN=49,PMAX=1568;
 const pitchEl=document.getElementById("pitch");
 function diHz(){return PMIN*Math.pow(PMAX/PMIN,Number(pitchEl.value));}
-function showPitch(){const h=diHz();const oct=Math.round(Math.log2(h/98)*10)/10;document.getElementById("pitchLbl").textContent=(oct===0?"μέση":(oct>0?"+":"")+oct+" οκτ.");}
+// (13-12-2026) η Τονικότητα κουμπώνει σε ημιτόνια: κάθε θέση είναι ακριβής νότα (Δι = Σολ, Λα…) και φαίνεται το όνομά της
+const NOTE_GR=["Σολ","Σολ♯","Λα","Σι♭","Σι","Ντο","Ντο♯","Ρε","Μι♭","Μι","Φα","Φα♯"];
+function showPitch(){const h=diHz();const st=Math.round(12*Math.log2(h/PMIN));const oct=Math.round(Math.log2(h/98)*10)/10;
+  document.getElementById("pitchLbl").textContent="Δι = "+NOTE_GR[((st%12)+12)%12]+" ("+Math.round(h)+" Hz"+(oct===0?", μέση":"")+")";}
 pitchEl.oninput=showPitch;
+document.getElementById("pitchNom").onclick=()=>{try{window.__pitchNominal&&window.__pitchNominal();}catch(e){}};
 function moveOct(d){const span=Math.log2(PMAX/PMIN);let v=Number(pitchEl.value)+d/span;pitchEl.value=Math.max(0,Math.min(1,v));showPitch();}
 document.getElementById("octDown").onclick=()=>moveOct(-1);
 document.getElementById("octUp").onclick=()=>moveOct(1);
@@ -633,12 +638,18 @@ if(!document.getElementById('voiceSel').value)document.getElementById('voiceSel'
   // (4-11-2026, v37) η «μμμ» καθαρή ψάλλει στη δική σου οκτάβα (Δι 195 Hz): εκεί ακούγεται φυσική
   const MMV=String(Math.log(195.3/49)/Math.log(1568/49));
   const MMG=String(Math.log(130.8/49)/Math.log(1568/49));   // (11-12-2026) η συνεχής φωνή «α»: Δι στα 130,8 Hz (πιο κοντά στη φυσική φωνή του Χρίστου, πιο γεμάτη)
-  const fitMM=()=>{try{const pe=document.getElementById('pitch');if(!pe)return;if(vs.value==='christos_g'){pe.value=MMG;pe.dispatchEvent(new Event('input'));}else if(vs.value==='christos_mm'||vs.value==='christos_aa'||vs.value==='christos_az'){pe.value=MMV;pe.dispatchEvent(new Event('input'));}else if(Math.abs(Number(pe.value)-Number(MMV))<0.002||Math.abs(Number(pe.value)-Number(MMG))<0.002){pe.value=pe.defaultValue;fit();pe.dispatchEvent(new Event('input'));}}catch(e){}};
+  const fitMM=()=>{try{const pe=document.getElementById('pitch');if(!pe)return;if(vs.value==='christos_g'||vs.value.indexOf('fsynth')===0){pe.value=MMG;pe.dispatchEvent(new Event('input'));}else if(vs.value==='christos_mm'||vs.value==='christos_aa'||vs.value==='christos_az'){pe.value=MMV;pe.dispatchEvent(new Event('input'));}else if(Math.abs(Number(pe.value)-Number(MMV))<0.002||Math.abs(Number(pe.value)-Number(MMG))<0.002){pe.value=pe.defaultValue;fit();pe.dispatchEvent(new Event('input'));}}catch(e){}};
+  // (13-12-2026) κύρια φωνή: η συνθετική φωνή ψάλτη (ακριβές ύψος, δεν φαλτσάρει)· θυμάται αν διάλεξες άλλη
+  try{const fs=localStorage.getItem('okt-voice-fs');if(fs===null||fs==='fsynth_a'||fs==='fsynth_v'){vs.value=fs||'fsynth_a';localStorage.setItem('okt-voice-fs',vs.value);}}catch(e){}
+  vs.addEventListener('change',()=>{try{localStorage.setItem('okt-voice-fs',vs.value.indexOf('fsynth')===0?vs.value:'0');}catch(e){}});
+  window.__pitchNominal=()=>{const pe=document.getElementById('pitch');if(!pe)return;const v=vs.value;
+    if(v==='christos_g'||v.indexOf('fsynth')===0)pe.value=MMG;else if(v==='christos_mm'||v==='christos_aa'||v==='christos_az')pe.value=MMV;else{pe.value=pe.defaultValue;fit();}
+    pe.dispatchEvent(new Event('input'));};
   fitMM();vs.addEventListener('change',fitMM);fit();vs.addEventListener('change',fit);
   vs.addEventListener('change',()=>{try{localStorage.setItem('okt-voice-clean',(vs.value==='christos_mm'||vs.value==='christos_aa'||vs.value==='christos_az')?vs.value:'0');}catch(e){}});})();
 
 try{const r=localStorage.getItem('okt-rev');if(r!==null)document.getElementById('revAmt').value=r;}catch(e){}
-(function(){const c=document.getElementById("agAuto");if(!c)return;try{const v=localStorage.getItem("okt-agauto");if(v!==null)c.checked=v==="1";}catch(e){}c.onchange=()=>{try{localStorage.setItem("okt-agauto",c.checked?"1":"0");}catch(e){}if(!c.checked){const l=document.getElementById("agLbl");if(l)l.textContent="";}};})();
+(function(){const c=document.getElementById("agAuto");if(!c)return;try{c.checked=true;   /* (13-12-2026) η αυτόματη αγωγή ξεκινά πάντα ενεργή */}catch(e){}c.onchange=()=>{try{localStorage.setItem("okt-agauto",c.checked?"1":"0");}catch(e){}if(!c.checked){const l=document.getElementById("agLbl");if(l)l.textContent="";}};})();
 (function(){const t=document.getElementById("tempo"),l=document.getElementById("tempoLbl");
   // (10-12-2026) ΚΑΝΟΝΙΚΗ ΤΑΧΥΤΗΤΑ: κάθε ύμνος ξεκινά στην κανονική (προεπιλογή 80 χτύποι/λεπτό). Ό,τι αλλάξεις εσύ ισχύει μόνο για τον ύμνο που παίζει·
   // στον επόμενο ύμνο (ή όταν ξανανοίξεις τη σελίδα) επιστρέφει στην κανονική. Η παλιά αποθηκευμένη ταχύτητα δεν χρησιμοποιείται πια.
@@ -712,7 +723,7 @@ function playChoir(list,onEnd){
   stopAll();ensureCtx();Foni.setup(ctx);
   const h0=oktHymnStart(list);const beat=(60/Number(document.getElementById("tempo").value));const hb=hymnBeats(h0,beat);
   const isoMul=Number((document.getElementById("isoOct")||{}).value||1)||1;
-  const key=voiceSel(), isoKey=(key==="christos_az"||key==="christos_aa"||key==="christos_g")?"christos_aa":key==="christos_mm"?"christos_mm":key.indexOf("christos")===0?"christos":key.indexOf("psaltis")===0?"psaltis":(Foni.has("xorodia_ou")?"xorodia_ou":key);
+  const key=voiceSel(), isoKey=key.indexOf("fsynth")===0?"fsynth_a":(key==="christos_az"||key==="christos_aa"||key==="christos_g")?"christos_aa":key==="christos_mm"?"christos_mm":key.indexOf("christos")===0?"christos":key.indexOf("psaltis")===0?"psaltis":(Foni.has("xorodia_ou")?"xorodia_ou":key);
   const mel=key==="piano"?Foni.piano(0.5):Foni.line(key,0.62);
   const iso=document.getElementById("isonOn").checked?Foni.line(isoKey,choirIsonLevel()):null;
   choirLines={mel,iso};voice={choir:1};setPlayBtn();
@@ -728,7 +739,7 @@ function playChoir(list,onEnd){
   const BR_FN={"και":1,"εις":1,"γαρ":1,"μοι":1,"ημων":1,"υμων":1,"ημας":1,"υμας":1};   // μόνο λέξεις που δεν βρίσκονται μέσα σε άλλες (όχι «τον»: αυ-τον)
   const brPlain=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-zΑ-Ωα-ωςϊϋ]/g,"").replace(/ς/g,"ς");
   const brSyl=n=>{const c=data[n.l]&&data[n.l][n.i];return (c&&typeof c[0]==="string")?c[0]:"";};
-  const brOn=window.Foni&&(key==="christos_aa"||key==="christos_mm"||key==="christos_az"||key==="christos_g");
+  const brOn=window.Foni&&(key.indexOf("fsynth")===0||key==="christos_aa"||key==="christos_mm"||key==="christos_az"||key==="christos_g");
   const brStart=new Set();
   if(brOn){let prevKey=null,prevSyl="";
     list.forEach((n,k)=>{if(n.rest)return;const sk=n.l+"-"+n.i;if(sk===prevKey)return;prevKey=sk;
@@ -1110,7 +1121,9 @@ render();
       b.style.cssText="font-size:20px;padding:12px 18px;border-radius:14px;border:3px solid #2e9d57;background:#e3f5ea;color:#123;font-weight:800";b.onclick=goFull;st.appendChild(b);}
     if(!playing())setTimeout(()=>{if(!playing())goFull();},1500);}
   // (22-10-2026, v26) ΟΛΟ το βιβλίο: διαβάζει τις αποθηκευμένες σελίδες μία-μία και τις ενώνει (χωρίς να γεμίζει η μνήμη)
-  const FV="f2",fullKey=key=>"full:"+key+":"+RV+":"+FV;
+  // (13-12-2026) «f3»: τα βιβλία που άνοιξες εσύ (όχι της κοινής βιβλιοθήκης) ξαναχτίζονται μία φορά με τον νέο αναγνώστη
+  // (φθορά πάνω από μαρτυρία, ήχος από τον τίτλο της σελίδας, σημάδια αγωγής). Τα βιβλία της κοινής βιβλιοθήκης ανανεώνονται με το «mv».
+  const FV="f2",fullKey=key=>"full:"+key+":"+RV+":"+((libPath&&/^vivlia\//.test(libPath))?FV:"f3");
   const idle=()=>new Promise(r=>setTimeout(r,0));
   function cleanTitles(D){D.sect.forEach(S=>{const t=String(S.t||"");const c=t.replace(/(\S+\s+){0,3}\d{4}\s*σ\.?\s*\d+[*#]*\s*[-·]?/g,"").replace(/\s+/g," ").trim();if(c.length>2)S.t=c;});}
   async function buildFull(u8,key,n,prog){const B=MRB.builder();
