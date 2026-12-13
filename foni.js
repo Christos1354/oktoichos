@@ -739,7 +739,11 @@
   // Το χρώμα της φωνής φτιάχνεται με «φορμάντες» (τις συχνότητες που κάνουν το «α», «ε», «ο»…), ένα ανδρικό στήθος
   // στα μπάσα και λίγη ανάσα. Συνεχής φωνή: γλιστρά ομαλά από νότα σε νότα και ξαναπατά μόνο στο τέλος της λέξης.
   // fsynth_a: πάντα «α» · fsynth_v: λέει το φωνήεν κάθε συλλαβής (α, ε, ι, ο, ου).
-  const FS_KEYS = { fsynth_a: 0, fsynth_v: 1 };
+  const FS_KEYS = { fsynth_a: 0, fsynth_v: 1, fsynth_w: 1 };
+  // (13-12-2026) ρυθμίσεις χρώματος: fsynth_w = «βαθιά και ζεστή»: φορμάντες λίγο χαμηλότερα (μεγαλύτερο «σώμα»), πιο μαλακές
+  // ψηλές αρμονικές, περισσότερο στήθος, πιο αργό και πιο ήπιο τρέμολο. Το ύψος μένει μαθηματικά ακριβές, όπως και στις άλλες.
+  const FS_CFG = { fsynth_a: { fk: 1, roll: 1.15, chest: 0.45, vib: 4, vr: 5.1, lp: 0 }, fsynth_v: { fk: 1, roll: 1.15, chest: 0.45, vib: 4, vr: 5.1, lp: 0 },
+    fsynth_w: { fk: 0.88, roll: 1.45, chest: 0.9, vib: 3, vr: 4.6, lp: 3400 } };
   const FS_VOW = {   // ανδρική φωνή: [F1, F2, F3] σε Hz
     a: [730, 1090, 2440], e: [530, 1840, 2480], i: [300, 2200, 3000], o: [500, 850, 2450], u: [330, 800, 2380] };
   function fsVowel(syl) {
@@ -749,41 +753,47 @@
     const v = m[1];
     return v === "ου" ? "u" : v === "αι" ? "e" : (v === "ει" || v === "οι" || v === "υι" || v === "η" || v === "ι" || v === "υ") ? "i" : (v === "ο" || v === "ω") ? "o" : v === "ε" ? "e" : "a";
   }
-  let fsWave = null, fsNoise = null;
+  const fsWaves = {}; let fsNoiseCtx = null, fsNoise = null;
   function synthLine(key, level) {
-    const vowels = FS_KEYS[key] === 1;
+    const vowels = FS_KEYS[key] === 1, cfg = FS_CFG[key] || FS_CFG.fsynth_v;
     const lg = ctx.createGain(); lg.gain.value = level * 0.75; lg.connect(bus);
-    if (!fsWave || fsWave.ctx !== ctx) {   // πηγή «φωνητικών χορδών»: αρμονικές που πέφτουν ομαλά
+    const wk = String(cfg.roll);
+    if (!fsWaves[wk] || fsWaves[wk].ctx !== ctx) {   // πηγή «φωνητικών χορδών»: αρμονικές που πέφτουν ομαλά
       const N = 90, re = new Float32Array(N + 1), im = new Float32Array(N + 1);
-      for (let n = 1; n <= N; n++) im[n] = Math.pow(n, -1.15) * (n === 1 ? 0.8 : 1);
-      fsWave = { ctx, w: ctx.createPeriodicWave(re, im, { disableNormalization: false }) };
+      for (let n = 1; n <= N; n++) im[n] = Math.pow(n, -cfg.roll) * (n === 1 ? 0.8 : 1);
+      fsWaves[wk] = { ctx, w: ctx.createPeriodicWave(re, im, { disableNormalization: false }) };
+    }
+    if (fsNoiseCtx !== ctx) {
       const L = Math.floor(ctx.sampleRate * 2), b = ctx.createBuffer(1, L, ctx.sampleRate), d = b.getChannelData(0);
       for (let i = 0; i < L; i++) d[i] = Math.random() * 2 - 1;
-      fsNoise = b;
+      fsNoise = b; fsNoiseCtx = ctx;
     }
+    const fsWave = fsWaves[wk];
+    let lgOut = lg;
+    if (cfg.lp) { const lpf = ctx.createBiquadFilter(); lpf.type = "lowpass"; lpf.frequency.value = cfg.lp; lpf.Q.value = 0.5; lg.disconnect(); lg.connect(lpf); lpf.connect(bus); }
     let cur = null, dead = false;
     function open(f, t, fin, vw) {
       const t0 = Math.max(ctx.currentTime, t - 0.005);
       const osc = ctx.createOscillator(); osc.setPeriodicWave(fsWave.w); osc.frequency.setValueAtTime(f, t0);
-      const lfo = ctx.createOscillator(); lfo.frequency.value = 5.1;   // πολύ ήπιο, φυσικό τρέμολο (±4 σεντς: δεν ακούγεται ως φάλτσο)
-      const lfoG = ctx.createGain(); lfoG.gain.setValueAtTime(0, t0); lfoG.gain.linearRampToValueAtTime(4, t0 + 0.5);
+      const lfo = ctx.createOscillator(); lfo.frequency.value = cfg.vr;   // πολύ ήπιο, φυσικό τρέμολο (±4 σεντς: δεν ακούγεται ως φάλτσο)
+      const lfoG = ctx.createGain(); lfoG.gain.setValueAtTime(0, t0); lfoG.gain.linearRampToValueAtTime(cfg.vib, t0 + 0.5);
       lfo.connect(lfoG); lfoG.connect(osc.detune);
       const g = ctx.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(1, t0 + fin);
       // ένα σταθερό «φίλτρο φωνήεντος» για κάθε φωνήεν· η αλλαγή φωνήεντος γίνεται με ομαλή διασταύρωση της έντασης
       // (όχι με μετακίνηση των φίλτρων, που σε κάποιους περιηγητές μπορεί να «σφυρίξει»)
       const bws = [90, 110, 150], amp = [1, 0.55, 0.3], banks = {};
       for (const v of (vowels ? Object.keys(FS_VOW) : ["a"])) {
-        const F = FS_VOW[v], bg = ctx.createGain(); bg.gain.setValueAtTime(v === vw ? 1 : 0, t0);
+        const F = FS_VOW[v].map(x => x * cfg.fk), bg = ctx.createGain(); bg.gain.setValueAtTime(v === vw ? 1 : 0, t0);
         for (let k = 0; k < 3; k++) {
-          const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = F[k]; bp.Q.value = F[k] / bws[k];
+          const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = F[k]; bp.Q.value = F[k] / (bws[k] * cfg.fk);
           const ga = ctx.createGain(); ga.gain.value = amp[k] * 3.2; osc.connect(bp); bp.connect(ga); ga.connect(bg);
         }
         bg.connect(g); banks[v] = bg;
       }
-      const f4 = ctx.createBiquadFilter(); f4.type = "bandpass"; f4.frequency.value = 3350; f4.Q.value = 9; const g4 = ctx.createGain(); g4.gain.value = 0.35;
+      const f4 = ctx.createBiquadFilter(); f4.type = "bandpass"; f4.frequency.value = 3350 * cfg.fk; f4.Q.value = 9; const g4 = ctx.createGain(); g4.gain.value = 0.35;
       osc.connect(f4); f4.connect(g4); g4.connect(g);
       const ch = ctx.createBiquadFilter(); ch.type = "lowpass"; ch.frequency.value = 330; ch.Q.value = 0.7;   // «στήθος»: σώμα στα μπάσα
-      const cg = ctx.createGain(); cg.gain.value = 0.45; osc.connect(ch); ch.connect(cg); cg.connect(g);
+      const cg = ctx.createGain(); cg.gain.value = cfg.chest; osc.connect(ch); ch.connect(cg); cg.connect(g);
       const ns = ctx.createBufferSource(); ns.buffer = fsNoise; ns.loop = true;   // λίγη ανάσα
       const nf = ctx.createBiquadFilter(); nf.type = "bandpass"; nf.frequency.value = 1700; nf.Q.value = 0.6;
       const ngn = ctx.createGain(); ngn.gain.value = 0.018; ns.connect(nf); nf.connect(ngn); ngn.connect(g);

@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v52 · 13-12-2026 · βαθιά και ζεστή συνθετική φωνή · δίεση/ύφεση μόνο στη νότα τους -->
 <!-- v51 · 13-12-2026 · συνθετική φωνή ψάλτη με ακριβές ύψος (κύρια) · Τονικότητα σε ημιτόνια + «Κανονική» · αγωγή πάντα ενεργή στην αρχή -->
 <!-- v50 · 12-12-2026 · ήχος από τον τίτλο της σελίδας («ΗΧΟΣ ΠΛΑΓΙΟΣ ΤΟΥ ΠΡΩΤΟΥ» + «Ἦχος Πα») · v49 · 12-12-2026 · ένδειξη αλλαγής κλίμακας (🎼) · v48 · 12-12-2026 · φθορά πάνω από μαρτυρία (Καταβασίαι Χαρτοφύλακος) · v47 · Christos S Magides · 22-11-2026 · μικρή κάτω μπάρα + ⚙ Ρυθμίσεις · κρύψιμο φωνών · σωστό μεγάλο αρχικό γράμμα ύμνου -->
 <!-- v44 · Christos S Magides · 14-11-2026 · φωνή «Χρίστος με λόγια» έκδοση 3 (σύμφωνα με φυσικό μήκος, χωρίς κενά) · v43 13-11-2026 · νέα φωνή «Χρίστος με λόγια» (έκδοση 2, 48 kHz, 6 ύψη) · v42 8-11-2026 · χωρίς πηδήματα από άγγιγμα την ώρα που ψάλλει · εύρεση μέσα στο βιβλίο, ✂ αλλαγή ήχου από συλλαβή, αυτόματη χρονική αγωγή · μεγάλα βιβλία στο iPhone ανοίγουν σε κομμάτια (χωρίς σφάλμα μνήμης) · νέα φωνή «α ζωντανή», σταθερό χαμηλό ίσον και στην «α καθαρή», κωδικός εισόδου, τα κουμπιά σελίδας με απλό πάτημα (χωρίς επιλογή κειμένου και χωρίς ανεξέλεγκτο γύρισμα) + «Πήγαινε στη σελίδα» · v41 · η φθορά παίρνει το σωστό ύψος του νέου γένους (όχι παραφωνία) · v40: φθορές/μαρτυρίες με σωστή συνέχεια, σταθερό ίσον, φωνή «α» απόλυτα σταθερή · v39 5-11-2026: θυμάται βιβλίο και σημείο (ΜΠΡΟΣΤΑ, άνοιγμα στο τελευταίο σημείο) · v38: φωνή «Χρίστος «α» καθαρή» (απαλό κυμάτισμα, ίσον μία οκτάβα κάτω) · v37 4-11-2026: σταθερό ψάλσιμο (καμία νότα δεν χάνεται) + φωνή «Χρίστος «μμμ» καθαρή» + η σελίδα ανοίγει ακριβώς εκεί που διαλέγεις · (v36: νέα φωνή + χτύποι/λεπτό με αριθμό) -->
@@ -235,9 +236,9 @@
   <label><input type="checkbox" id="isonOn" style="width:22px;height:22px" onchange="try{localStorage.setItem('okt-ison-on',this.checked?'1':'0')}catch(e){}"> Ίσον</label><script>/* (21-11-2026, v43) το ίσον μπαίνει μόνο όταν το διαλέξεις */try{if(localStorage.getItem("okt-ison-on")==="1")document.getElementById("isonOn").checked=true;}catch(e){}</script>
   <label>Οκτάβα ίσου <select id="isoOct" style="font-size:18px;padding:4px;border-radius:10px"><option value="0.5">1 οκτάβα κάτω</option><option value="1" selected>ίδια με τη μελωδία</option><option value="2">1 οκτάβα πάνω</option></select></label>
   <label>Ένταση ίσου <input type="range" id="isonVol" min="0" max="3" step="0.05" value="1"><b id="isonVolLbl"></b></label>
-  <label>Φωνή <select id="voiceSel" style="font-size:18px;padding:6px;border-radius:10px"><option value="fsynth_a">🎼 Συνθετική φωνή ψάλτη «α» (ακριβής)</option><option value="fsynth_v">🎼 Συνθετική φωνή ψάλτη με φωνήεντα (ακριβής)</option><option value="christos_g">🎙 Χρίστος «α» συνεχής (νέα)</option><option value="christos_aa">🎙 Χρίστος «α» καθαρή</option><option value="christos_az">🎙 Χρίστος «α» ζωντανή (νέα)</option><option value="christos_mm">🎙 Χρίστος «μμμ» καθαρή</option><option value="christos_v">🎙 Χρίστος με λόγια (νέα έκδοση 4)</option><option value="christos_s">🎙 Χρίστος · νέα φωνή (δοκιμαστική)</option><option value="christos_par">🎙 Χρίστος · παραλλαγή</option><option value="christos">🎙 Χρίστος «α»</option><option value="christos_m">🎙 Χρίστος «μμμ»</option><option value="psaltis">🎙 Ψάλτης «α»</option><option value="psaltis_m">🎙 Ψάλτης «μμμ»</option><option value="xorodia_a">🎶 Χορωδία «ααα»</option><option value="xorodia_ou">🎶 Χορωδία «ουου»</option><option value="piano">🎹 Πιάνο</option><option value="apech">🎙 Φωνή απηχήματος</option><option value="mine">🎤 Η φωνή μου</option><option value="synth">🎹 Συνθετική</option></select></label>
+  <label>Φωνή <select id="voiceSel" style="font-size:18px;padding:6px;border-radius:10px"><option value="fsynth_w">🎼 Συνθετική φωνή ψάλτη βαθιά και ζεστή (με φωνήεντα)</option><option value="fsynth_a">🎼 Συνθετική φωνή ψάλτη «α» (ακριβής)</option><option value="fsynth_v">🎼 Συνθετική φωνή ψάλτη με φωνήεντα (ακριβής)</option><option value="christos_g">🎙 Χρίστος «α» συνεχής (νέα)</option><option value="christos_aa">🎙 Χρίστος «α» καθαρή</option><option value="christos_az">🎙 Χρίστος «α» ζωντανή (νέα)</option><option value="christos_mm">🎙 Χρίστος «μμμ» καθαρή</option><option value="christos_v">🎙 Χρίστος με λόγια (νέα έκδοση 4)</option><option value="christos_s">🎙 Χρίστος · νέα φωνή (δοκιμαστική)</option><option value="christos_par">🎙 Χρίστος · παραλλαγή</option><option value="christos">🎙 Χρίστος «α»</option><option value="christos_m">🎙 Χρίστος «μμμ»</option><option value="psaltis">🎙 Ψάλτης «α»</option><option value="psaltis_m">🎙 Ψάλτης «μμμ»</option><option value="xorodia_a">🎶 Χορωδία «ααα»</option><option value="xorodia_ou">🎶 Χορωδία «ουου»</option><option value="piano">🎹 Πιάνο</option><option value="apech">🎙 Φωνή απηχήματος</option><option value="mine">🎤 Η φωνή μου</option><option value="synth">🎹 Συνθετική</option></select></label>
   <label>⛪ Ναός <input type="range" id="revAmt" min="0" max="0.8" step="0.05" value="0.3"></label>
-  <small style="opacity:.7">v51 · 13-12-2026</small>
+  <small style="opacity:.7">v52 · 13-12-2026</small>
 </div>
 
 <div id="menu"><div class="box">
@@ -267,7 +268,7 @@
 <script src="foni-christos-par.js?v=2"></script>
 <script src="foni-christos-aa.js?v=2"></script>
 <script src="foni-christos-mm.js?v=1"></script>
-<script src="foni.js?v=17"></script>
+<script src="foni.js?v=18"></script>
 <script src="anagnostis-vivlion.js?v=11"></script>
 <script>
 /* (8-11-2026) ΕΥΡΕΣΗ χωρίς ορθογραφία: η=ι=υ=ει=οι, ω=ο, αι=ε, διπλά γράμματα = ένα, χωρίς τόνους.
@@ -453,7 +454,7 @@ function compute(){
       nsc=(G&&(f[1]===r0||G.length===4))?G:fthScale(sc,f,fc,SCALES[hk]);
       // (21-11-2026, v46) Η ΥΦΕΣΗ ΤΟΥ ΖΩ είναι αλλοίωση (σαν δίεση/ύφεση): ισχύει ΜΟΝΟ για τη νότα όπου γράφεται
       // (και όσο η φωνή μένει πάνω της, π.χ. με ίσον). Πριν έμενε για όλο τον ύμνο και χαμήλωνε και άλλους Ζω πιο κάτω.
-      if(f[0]==="zwyf"){loc=nsc;nsc=null;}else if(FX_N[f[0]])fxN=FX_N[f[0]];}
+      if(f[0]==="zwyf"||f[0]==="gen"){loc=nsc;nsc=null;}else if(FX_N[f[0]])fxN=FX_N[f[0]];}
     steps.forEach((st,k)=>{cur+=st;idxs.push(cur);if(nsc&&k===steps.length-1)sc=nsc;
       if(locHold&&cur!==locHold.idx)locHold=null;          // η φωνή έφυγε από τη νότα: η ύφεση τελείωσε
       if(loc&&k===steps.length-1)locHold={idx:cur,sc:loc};
@@ -637,13 +638,13 @@ if(!document.getElementById('voiceSel').value)document.getElementById('voiceSel'
     if(up&&pe&&Math.abs(Number(pe.value)-Number(pe.defaultValue))<1e-6){pe.value=String(Math.min(Number(pe.max)||1,Number(pe.defaultValue)+up));pe.dispatchEvent(new Event('input'));}}catch(e){}};
   // (4-11-2026, v37) η «μμμ» καθαρή ψάλλει στη δική σου οκτάβα (Δι 195 Hz): εκεί ακούγεται φυσική
   const MMV=String(Math.log(195.3/49)/Math.log(1568/49));
-  const MMG=String(Math.log(130.8/49)/Math.log(1568/49));   // (11-12-2026) η συνεχής φωνή «α»: Δι στα 130,8 Hz (πιο κοντά στη φυσική φωνή του Χρίστου, πιο γεμάτη)
-  const fitMM=()=>{try{const pe=document.getElementById('pitch');if(!pe)return;if(vs.value==='christos_g'||vs.value.indexOf('fsynth')===0){pe.value=MMG;pe.dispatchEvent(new Event('input'));}else if(vs.value==='christos_mm'||vs.value==='christos_aa'||vs.value==='christos_az'){pe.value=MMV;pe.dispatchEvent(new Event('input'));}else if(Math.abs(Number(pe.value)-Number(MMV))<0.002||Math.abs(Number(pe.value)-Number(MMG))<0.002){pe.value=pe.defaultValue;fit();pe.dispatchEvent(new Event('input'));}}catch(e){}};
+  const MMG=String(Math.log(130.8/49)/Math.log(1568/49)),MMW=String(Math.log(110/49)/Math.log(1568/49));   // MMW: βαθιά φωνή, Δι = Λα (110 Hz)   // (11-12-2026) η συνεχής φωνή «α»: Δι στα 130,8 Hz (πιο κοντά στη φυσική φωνή του Χρίστου, πιο γεμάτη)
+  const fitMM=()=>{try{const pe=document.getElementById('pitch');if(!pe)return;if(vs.value==='fsynth_w'){pe.value=MMW;pe.dispatchEvent(new Event('input'));return;}if(vs.value==='christos_g'||vs.value.indexOf('fsynth')===0){pe.value=MMG;pe.dispatchEvent(new Event('input'));}else if(vs.value==='christos_mm'||vs.value==='christos_aa'||vs.value==='christos_az'){pe.value=MMV;pe.dispatchEvent(new Event('input'));}else if(Math.abs(Number(pe.value)-Number(MMV))<0.002||Math.abs(Number(pe.value)-Number(MMG))<0.002){pe.value=pe.defaultValue;fit();pe.dispatchEvent(new Event('input'));}}catch(e){}};
   // (13-12-2026) κύρια φωνή: η συνθετική φωνή ψάλτη (ακριβές ύψος, δεν φαλτσάρει)· θυμάται αν διάλεξες άλλη
   try{const fs=localStorage.getItem('okt-voice-fs');if(fs===null||fs==='fsynth_a'||fs==='fsynth_v'){vs.value=fs||'fsynth_a';localStorage.setItem('okt-voice-fs',vs.value);}}catch(e){}
   vs.addEventListener('change',()=>{try{localStorage.setItem('okt-voice-fs',vs.value.indexOf('fsynth')===0?vs.value:'0');}catch(e){}});
   window.__pitchNominal=()=>{const pe=document.getElementById('pitch');if(!pe)return;const v=vs.value;
-    if(v==='christos_g'||v.indexOf('fsynth')===0)pe.value=MMG;else if(v==='christos_mm'||v==='christos_aa'||v==='christos_az')pe.value=MMV;else{pe.value=pe.defaultValue;fit();}
+    if(v==='fsynth_w')pe.value=MMW;else if(v==='christos_g'||v.indexOf('fsynth')===0)pe.value=MMG;else if(v==='christos_mm'||v==='christos_aa'||v==='christos_az')pe.value=MMV;else{pe.value=pe.defaultValue;fit();}
     pe.dispatchEvent(new Event('input'));};
   fitMM();vs.addEventListener('change',fitMM);fit();vs.addEventListener('change',fit);
   vs.addEventListener('change',()=>{try{localStorage.setItem('okt-voice-clean',(vs.value==='christos_mm'||vs.value==='christos_aa'||vs.value==='christos_az')?vs.value:'0');}catch(e){}});})();
