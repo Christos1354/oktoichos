@@ -271,7 +271,7 @@
 <script src="foni-christos-aa.js?v=2"></script>
 <script src="foni-christos-mm.js?v=1"></script>
 <script src="foni.js?v=18"></script>
-<script src="anagnostis-vivlion.js?v=11"></script>
+<script src="anagnostis-vivlion.js?v=12"></script>
 <script>
 /* (8-11-2026) ΕΥΡΕΣΗ χωρίς ορθογραφία: η=ι=υ=ει=οι, ω=ο, αι=ε, διπλά γράμματα = ένα, χωρίς τόνους.
    Βρίσκει ΜΟΝΟ από την αρχή λέξης/συλλαβής, όχι από τη μέση. */
@@ -434,7 +434,7 @@ function compute(){
   // Στην επόμενη παράγραφο (νέο τροπάριο) η ταχύτητα γυρίζει σε εκείνη του ύμνου — δεν μένει «γοργή» μέχρι το τέλος του βιβλίου.
   // Τέλος παραγράφου = γραμμή που τελειώνει με μαρτυρία και είναι μισογεμάτη (το κείμενο σταματά πριν από το τέλος της γραμμής).
   const PG_=(typeof D!=="undefined"&&(D.pagesImg||D.pages))||[],LW_=[];PG_.forEach(P=>(P.lines||[]).forEach(L=>{const b=L&&L[L.length-1];LW_.push(b&&P.w?(b[0]+b[2])/P.w:1);}));
-  let secTf=1,secTg=null,secNotes=0,locHold=null;   // isc: η κλίμακα του ίσου (μένει ίδια στις φθορές) · hk: το γένος του ήχου
+  let secTf=1,secTg=null,secNotes=0,locHold=null,fxPend=null;   // isc: η κλίμακα του ίσου (μένει ίδια στις φθορές) · hk: το γένος του ήχου
   data.forEach((line,l)=>line.forEach((s,i)=>{
     if(!Array.isArray(s)){
       if(s.sec!==undefined){hk=SECT[s.sec].sc;sc=SCALES[hk];isc=sc;pend=0;tf=1;tgv=null;secTf=1;secTg=null;secNotes=0;locHold=null;return;}
@@ -445,13 +445,15 @@ function compute(){
       if(!s.r)checks[l+"-"+i]=(typeof s.m==="number"?(((cur-s.m)%7)+7)%7===0:cur===s.m);
       if(!s.r&&line.slice(i+1).every(x=>!Array.isArray(x))){const pv=flat[flat.length-1];if(pv&&!pv.rest)flat.push({l:pv.l,i:pv.i,rest:1,sec:MART_PAUSE,dur:1,idx:pv.idx,ison:pv.ison,sc});}   // (21-10-2026) μαρτυρία στο τέλος γραμμής: παύση
       // (7-11-2026, v40) η μαρτυρία λέει τον φθόγγο, όχι την οκτάβα: μένουμε στην πιο κοντινή οκτάβα (αλλιώς η μελωδία «πηδά» οκτάβα)
-      cur=(typeof s.m==="number"&&Number.isFinite(cur))?s.m+7*Math.round((cur-s.m)/7):s.m; if(s.is!==undefined){ison=s.is;isc=sc;} return;}
+      cur=(typeof s.m==="number"&&Number.isFinite(cur))?s.m+7*Math.round((cur-s.m)/7):s.m; if(s.is!==undefined){ison=s.is;isc=sc;}
+      if(s.g&&SCALES[s.g]){sc=SCALES[s.g];locHold=null;fxPend=FX_N[s.g]||null;}   // (13-12-2026) μαρτυρία με υπογραφή γένους (π.χ. το «κ» του Πλ. Β΄): από εδώ η κλίμακα αυτού του γένους
+      return;}
     if(s[5]!==null&&s[5]!==undefined){ison=s[5];isc=sc;}
     const B=BASE[s[1]];const idxs=[];const steps=(s[10]!==null&&s[10]!==undefined)?[s[10]-cur]:(s[7]||B.st);
     const first=flat.length;secNotes++;
     // (7-11-2026, v41) η φθορά ισχύει ΚΑΙ για τη νότα πάνω στην οποία είναι γραμμένη· και όταν ονομάζει την ίδια τη νότα
     // (π.χ. διατονικός Νη΄ πάνω στον Νη΄), η νότα παίρνει το σωστό ύψος του νέου γένους — όχι το ύψος του προηγούμενου (αλλιώς παραφωνία)
-    let nsc=null,loc=null,fxN=null;
+    let nsc=null,loc=null,fxN=fxPend;fxPend=null;
     if(s[11]){const f=s[11],G=SCALES[f[0]],fc=cur+steps.reduce((a,b)=>a+b,0),r0=((fc%7)+7)%7;
       nsc=(G&&(f[1]===r0||f[1]===null||G.length===4))?G:fthScale(sc,f,fc,SCALES[hk]);   // (13-12-2026) f[1]===null: όλη η κλίμακα του γένους όπως είναι (π.χ. το «κ» του Πλ. Β΄ στους Αίνους Β΄)
       // (21-11-2026, v46) Η ΥΦΕΣΗ ΤΟΥ ΖΩ είναι αλλοίωση (σαν δίεση/ύφεση): ισχύει ΜΟΝΟ για τη νότα όπου γράφεται
