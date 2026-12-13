@@ -171,7 +171,7 @@
 <a class="homebtn" href="./index.html" aria-label="Πίσω στην αρχή"><span class="ar">←</span><span class="tx">ΑΡΧΗ</span></a>
 <div class="bar">
   <button class="play" id="playBtn">▶ Ψάλλε</button>
-  <label>Ταχύτητα <input type="range" id="tempo" min="50" max="180" step="1" value="70"> <b id="tempoLbl" style="display:inline-block;min-width:2.2em;text-align:right">70</b> χτύποι/λεπτό</label>
+  <label>Ταχύτητα <input type="range" id="tempo" min="50" max="180" step="1" value="80"> <b id="tempoLbl" style="display:inline-block;min-width:2.2em;text-align:right">70</b> χτύποι/λεπτό</label>
   <button class="oct" id="octDown">▼ Οκτάβα</button>
   <label>Τονικότητα <input type="range" id="pitch" min="0" max="1" step="0.0005" value="0.2"><span id="pitchLbl"></span></label>
   <button class="oct" id="octUp">▲ Οκτάβα</button>
@@ -424,7 +424,13 @@ if(!document.getElementById('voiceSel').value)document.getElementById('voiceSel'
   fit();vs.addEventListener('change',fit);})();
 
 try{const r=localStorage.getItem('okt-rev');if(r!==null)document.getElementById('revAmt').value=r;}catch(e){}
-(function(){const t=document.getElementById("tempo"),l=document.getElementById("tempoLbl");try{const v=localStorage.getItem("okt-bpm");if(v)t.value=v;}catch(e){}const u=()=>{l.textContent=t.value;try{localStorage.setItem("okt-bpm",t.value);}catch(e){}};t.addEventListener("input",u);u();})();
+(function(){const t=document.getElementById("tempo"),l=document.getElementById("tempoLbl");
+  // (10-12-2026) ΚΑΝΟΝΙΚΗ ΤΑΧΥΤΗΤΑ: κάθε ύμνος ξεκινά στην κανονική (προεπιλογή 80 χτύποι/λεπτό). Ό,τι αλλάξεις εσύ ισχύει μόνο για τον ύμνο που παίζει·
+  // στον επόμενο ύμνο (ή όταν ξανανοίξεις τη σελίδα) επιστρέφει στην κανονική. Η παλιά αποθηκευμένη ταχύτητα δεν χρησιμοποιείται πια.
+  window.OKT_BASE=function(){let b=80;try{const v=Number(localStorage.getItem("okt-bpm-base"));if(v>=30&&v<=240)b=Math.round(v);}catch(e){}return b;};
+  t.value=String(OKT_BASE());
+  window.oktTempoReset=function(){const n=document.getElementById("tempoNum");t.value=String(OKT_BASE());t.dispatchEvent(new Event("input"));if(n)n.value=t.value;};
+  const u=()=>{l.textContent=t.value;};t.addEventListener("input",u);u();})();
 document.getElementById('revAmt').oninput=e=>{try{localStorage.setItem('okt-rev',e.target.value);}catch(_){} if(window.Foni&&ctx){Foni.setup(ctx);Foni.setReverb(Number(e.target.value));}};
 document.getElementById('voiceSel').onchange=e=>{try{localStorage.setItem('okt-voice2',e.target.value);}catch(_){} if(isPlaying()){resumeId=(hlCur?Object.keys(cols).find(k=>cols[k]===hlCur)||null:null);stopAll();playSel();}};
 let looping=false;

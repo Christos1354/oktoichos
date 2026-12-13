@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- v47 · Christos S Magides · 22-11-2026 · μικρή κάτω μπάρα + ⚙ Ρυθμίσεις · κρύψιμο φωνών · σωστό μεγάλο αρχικό γράμμα ύμνου -->
+<!-- v51 · 13-12-2026 · συνθετική φωνή ψάλτη με ακριβές ύψος (κύρια) · Τονικότητα σε ημιτόνια + «Κανονική» · αγωγή πάντα ενεργή στην αρχή -->
+<!-- v50 · 12-12-2026 · ήχος από τον τίτλο της σελίδας («ΗΧΟΣ ΠΛΑΓΙΟΣ ΤΟΥ ΠΡΩΤΟΥ» + «Ἦχος Πα») · v49 · 12-12-2026 · ένδειξη αλλαγής κλίμακας (🎼) · v48 · 12-12-2026 · φθορά πάνω από μαρτυρία (Καταβασίαι Χαρτοφύλακος) · v47 · Christos S Magides · 22-11-2026 · μικρή κάτω μπάρα + ⚙ Ρυθμίσεις · κρύψιμο φωνών · σωστό μεγάλο αρχικό γράμμα ύμνου -->
 <!-- v44 · Christos S Magides · 14-11-2026 · φωνή «Χρίστος με λόγια» έκδοση 3 (σύμφωνα με φυσικό μήκος, χωρίς κενά) · v43 13-11-2026 · νέα φωνή «Χρίστος με λόγια» (έκδοση 2, 48 kHz, 6 ύψη) · v42 8-11-2026 · χωρίς πηδήματα από άγγιγμα την ώρα που ψάλλει · εύρεση μέσα στο βιβλίο, ✂ αλλαγή ήχου από συλλαβή, αυτόματη χρονική αγωγή · μεγάλα βιβλία στο iPhone ανοίγουν σε κομμάτια (χωρίς σφάλμα μνήμης) · νέα φωνή «α ζωντανή», σταθερό χαμηλό ίσον και στην «α καθαρή», κωδικός εισόδου, τα κουμπιά σελίδας με απλό πάτημα (χωρίς επιλογή κειμένου και χωρίς ανεξέλεγκτο γύρισμα) + «Πήγαινε στη σελίδα» · v41 · η φθορά παίρνει το σωστό ύψος του νέου γένους (όχι παραφωνία) · v40: φθορές/μαρτυρίες με σωστή συνέχεια, σταθερό ίσον, φωνή «α» απόλυτα σταθερή · v39 5-11-2026: θυμάται βιβλίο και σημείο (ΜΠΡΟΣΤΑ, άνοιγμα στο τελευταίο σημείο) · v38: φωνή «Χρίστος «α» καθαρή» (απαλό κυμάτισμα, ίσον μία οκτάβα κάτω) · v37 4-11-2026: σταθερό ψάλσιμο (καμία νότα δεν χάνεται) + φωνή «Χρίστος «μμμ» καθαρή» + η σελίδα ανοίγει ακριβώς εκεί που διαλέγεις · (v36: νέα φωνή + χτύποι/λεπτό με αριθμό) -->
 <html lang="el">
 <head><script>
@@ -224,9 +225,9 @@
 <div class="bar" id="mainBar" style="display:none">
   <button class="play" id="playBtn">▶ Ψάλλε</button>
   <button class="oct" id="apBtn">🎵 Απήχημα</button>
-  <button class="tbtn" id="tMinus" type="button" aria-label="Πιο αργά">−5</button><label>Ταχύτητα <input type="range" id="tempo" min="30" max="240" step="1" value="70"> <input type="number" id="tempoNum" min="30" max="240" step="1" inputmode="numeric" value="70" style="width:4.2em;font-size:20px;font-weight:700;text-align:center;padding:4px;border-radius:10px" aria-label="Χτύποι το λεπτό"><b id="tempoLbl" hidden>70</b> χτύποι/λεπτό</label><button class="tbtn" id="tPlus" type="button" aria-label="Πιο γρήγορα">+5</button> <label style="white-space:nowrap"><input type="checkbox" id="agAuto" checked style="width:22px;height:22px;vertical-align:middle"> Αυτόματη αγωγή</label> <b id="agLbl" style="color:#e2bd5e"></b>
+  <button class="tbtn" id="tMinus" type="button" aria-label="Πιο αργά">−5</button><label>Ταχύτητα <input type="range" id="tempo" min="30" max="240" step="1" value="80"> <input type="number" id="tempoNum" min="30" max="240" step="1" inputmode="numeric" value="80" style="width:4.2em;font-size:20px;font-weight:700;text-align:center;padding:4px;border-radius:10px" aria-label="Χτύποι το λεπτό"><b id="tempoLbl" hidden>70</b> χτύποι/λεπτό</label><button class="tbtn" id="tPlus" type="button" aria-label="Πιο γρήγορα">+5</button> <label style="white-space:nowrap"><input type="checkbox" id="agAuto" checked style="width:22px;height:22px;vertical-align:middle"> Αυτόματη αγωγή</label> <b id="agLbl" style="color:#e2bd5e"></b> <b id="fxLbl" style="color:#9fe0a8"></b> <label style="white-space:nowrap">Κανονική <input type="number" id="tempoBase" min="30" max="240" step="1" inputmode="numeric" style="width:3.6em;font-size:18px;font-weight:700;text-align:center;padding:3px;border-radius:10px" aria-label="Κανονική ταχύτητα ύμνου (χτύποι το λεπτό)"></label>
   <button class="oct" id="octDown">▼ Οκτάβα</button>
-  <label>Τονικότητα <input type="range" id="pitch" min="0" max="1" step="0.0005" value="0.2"><span id="pitchLbl"></span></label>
+  <label>Τονικότητα <input type="range" id="pitch" min="0" max="1" step="0.016666666666666666" value="0.2"><span id="pitchLbl"></span></label> <button class="tbtn" id="pitchNom" type="button" title="Η κανονική τονικότητα της φωνής">⟲ Κανονική</button>
   <button class="oct" id="octUp">▲ Οκτάβα</button>
   <button class="oct" id="editMode">✏️ Διόρθωση</button>
   <label class="loopchk"><input type="checkbox" id="loopOn" style="width:24px;height:24px"> 🔁 Επανάληψη</label>
@@ -234,9 +235,9 @@
   <label><input type="checkbox" id="isonOn" style="width:22px;height:22px" onchange="try{localStorage.setItem('okt-ison-on',this.checked?'1':'0')}catch(e){}"> Ίσον</label><script>/* (21-11-2026, v43) το ίσον μπαίνει μόνο όταν το διαλέξεις */try{if(localStorage.getItem("okt-ison-on")==="1")document.getElementById("isonOn").checked=true;}catch(e){}</script>
   <label>Οκτάβα ίσου <select id="isoOct" style="font-size:18px;padding:4px;border-radius:10px"><option value="0.5">1 οκτάβα κάτω</option><option value="1" selected>ίδια με τη μελωδία</option><option value="2">1 οκτάβα πάνω</option></select></label>
   <label>Ένταση ίσου <input type="range" id="isonVol" min="0" max="3" step="0.05" value="1"><b id="isonVolLbl"></b></label>
-  <label>Φωνή <select id="voiceSel" style="font-size:18px;padding:6px;border-radius:10px"><option value="christos_aa">🎙 Χρίστος «α» καθαρή</option><option value="christos_az">🎙 Χρίστος «α» ζωντανή (νέα)</option><option value="christos_mm">🎙 Χρίστος «μμμ» καθαρή</option><option value="christos_v">🎙 Χρίστος με λόγια</option><option value="christos_s">🎙 Χρίστος · νέα φωνή (δοκιμαστική)</option><option value="christos_par">🎙 Χρίστος · παραλλαγή</option><option value="christos">🎙 Χρίστος «α»</option><option value="christos_m">🎙 Χρίστος «μμμ»</option><option value="psaltis">🎙 Ψάλτης «α»</option><option value="psaltis_m">🎙 Ψάλτης «μμμ»</option><option value="xorodia_a">🎶 Χορωδία «ααα»</option><option value="xorodia_ou">🎶 Χορωδία «ουου»</option><option value="piano">🎹 Πιάνο</option><option value="apech">🎙 Φωνή απηχήματος</option><option value="mine">🎤 Η φωνή μου</option><option value="synth">🎹 Συνθετική</option></select></label>
+  <label>Φωνή <select id="voiceSel" style="font-size:18px;padding:6px;border-radius:10px"><option value="fsynth_a">🎼 Συνθετική φωνή ψάλτη «α» (ακριβής)</option><option value="fsynth_v">🎼 Συνθετική φωνή ψάλτη με φωνήεντα (ακριβής)</option><option value="christos_g">🎙 Χρίστος «α» συνεχής (νέα)</option><option value="christos_aa">🎙 Χρίστος «α» καθαρή</option><option value="christos_az">🎙 Χρίστος «α» ζωντανή (νέα)</option><option value="christos_mm">🎙 Χρίστος «μμμ» καθαρή</option><option value="christos_v">🎙 Χρίστος με λόγια (νέα έκδοση 4)</option><option value="christos_s">🎙 Χρίστος · νέα φωνή (δοκιμαστική)</option><option value="christos_par">🎙 Χρίστος · παραλλαγή</option><option value="christos">🎙 Χρίστος «α»</option><option value="christos_m">🎙 Χρίστος «μμμ»</option><option value="psaltis">🎙 Ψάλτης «α»</option><option value="psaltis_m">🎙 Ψάλτης «μμμ»</option><option value="xorodia_a">🎶 Χορωδία «ααα»</option><option value="xorodia_ou">🎶 Χορωδία «ουου»</option><option value="piano">🎹 Πιάνο</option><option value="apech">🎙 Φωνή απηχήματος</option><option value="mine">🎤 Η φωνή μου</option><option value="synth">🎹 Συνθετική</option></select></label>
   <label>⛪ Ναός <input type="range" id="revAmt" min="0" max="0.8" step="0.05" value="0.3"></label>
-  <small style="opacity:.7">v47 · 22-11-2026</small>
+  <small style="opacity:.7">v51 · 13-12-2026</small>
 </div>
 
 <div id="menu"><div class="box">
@@ -266,8 +267,8 @@
 <script src="foni-christos-par.js?v=2"></script>
 <script src="foni-christos-aa.js?v=2"></script>
 <script src="foni-christos-mm.js?v=1"></script>
-<script src="foni.js?v=16"></script>
-<script src="anagnostis-vivlion.js?v=9"></script>
+<script src="foni.js?v=17"></script>
+<script src="anagnostis-vivlion.js?v=11"></script>
 <script>
 /* (8-11-2026) ΕΥΡΕΣΗ χωρίς ορθογραφία: η=ι=υ=ει=οι, ω=ο, αι=ε, διπλά γράμματα = ένα, χωρίς τόνους.
    Βρίσκει ΜΟΝΟ από την αρχή λέξης/συλλαβής, όχι από τη μέση. */
@@ -322,11 +323,15 @@ function evTitleHit(title,qwords){
 /* (8-11-2026) ΑΥΤΟΜΑΤΗ ΧΡΟΝΙΚΗ ΑΓΩΓΗ: όταν το βιβλίο έχει σημάδι αγωγής («χ» με αργό/γοργό κ.λπ.),
    η ταχύτητα αλλάζει μόνη της με τις αναλογίες του Neanes (αργή 80 · μέτρια 100 · γοργή 168 · γοργότερη 208).
    Η «μέτρια» είναι η δική σου ταχύτητα από τη μπάρα, ώστε όλα να μένουν στον ρυθμό που σου αρέσει. */
-const AG_B={"-2":56,"-1":80,"0":100,"1":168,"2":208,"3":250}, AG_N={"-2":"Αργότερη","-1":"Αργή","0":"Μέτρια","1":"Γοργή","2":"Γοργότερη","3":"Πολύ γοργή"};
+const AG_B={"-2":56,"-1":80,"0":100,"1":168,"2":208,"3":250}, AG_N={"-2":"Αργότερη","-1":"Αργή","0":"Αργοσύντομη (κανονική)","1":"Γοργή","2":"Γοργότερη","3":"Πολύ γοργή"};
 let lastTg=null;
 function agAuto(){const c=document.getElementById("agAuto");return !!(c&&c.checked);}
+function showAgNormal(){const l=document.getElementById("agLbl");if(!l)return;l.textContent="⏱ Κανονική · "+Math.round(Number(document.getElementById("tempo").value))+" χτύποι/λ.";}
 function nBeat(n,beat){if(agAuto()&&n.tg!=null&&AG_B[n.tg])return beat*100/AG_B[n.tg];return beat*(n.tf||1);}
 function showAg(g){const l=document.getElementById("agLbl");if(!l)return;const v=Math.round(Number(document.getElementById("tempo").value)*AG_B[g]/100);l.textContent="⏱ "+(AG_N[g]||"")+" · "+v+" χτύποι/λ.";}
+const FX_N={hard:"σκληρό χρωματικό (Πλ. Β΄)",soft:"μαλακό χρωματικό (Β΄)",dia:"διατονικό",zygos:"Ζυγός",kliton:"Κλιτόν",spathi:"Σπάθη",g:"Γ΄ (εναρμόνιο)",vary:"Βαρύς"};
+let lastFx=null;
+function showFx(t){const l=document.getElementById("fxLbl");if(!l)return;l.textContent=t?("🎼 Κλίμακα: "+t):"";}
 function BOOT(D){
 const G={"ison": {"c": "", "w": 1.524, "a": {"yfenAbove": [0.93, 0.641], "yfenBelow": [0.929, -0.04], "koronis": [0.783, 0.801], "endofonon": [0.802, -0.062], "measureNumber": [0.172, 0.753], "isonIndicator": [0.792, 0.913], "gorgonBottom": [0.713, 0.125], "heteronConnecting": [1.7, -0.019], "heteron": [1.027, 0.207], "omalonConnecting": [1.471, 0.133], "omalon": [1.031, 0.133], "apli": [0.803, 0.052], "antikenoma": [0.82, 0.165], "noteTop": [0.314, 0.676], "fthoraBottom": [0.789, 0.209], "fthoraTop": [0.788, 0.507], "diesis": [0.4, 0.133], "yfesis": [1.316, 0.619], "psifiston": [0.84, 0.113], "klasmaTop": [0.873, 0.487], "gorgonTop": [0.786, 0.505]}}, "oligon": {"c": "", "w": 1.515, "a": {"yfenAbove": [0.93, 0.641], "yfenBelow": [0.929, -0.04], "koronis": [0.686, 0.801], "endofonon": [0.802, -0.062], "measureNumber": [0.172, 0.753], "isonIndicator": [0.792, 0.913], "gorgonBottom": [0.667, 0.125], "heteronConnecting": [1.692, -0.019], "heteron": [1.087, 0.227], "omalon": [1.031, 0.133], "omalonConnecting": [1.471, 0.133], "apli": [0.803, 0.052], "antikenoma": [0.82, 0.165], "noteTop": [0.314, 0.676], "fthoraTop": [0.788, 0.507], "fthoraBottom": [0.789, 0.209], "diesis": [0.4, 0.133], "yfesis": [1.316, 0.619], "klasmaTop": [0.793, 0.487], "psifiston": [0.84, 0.113], "gorgonTop": [0.78, 0.5]}}, "apostrofos": {"c": "", "w": 0.703, "a": {"omalonConnecting": [1.044, 0.089], "yfenAbove": [0.47, 0.891], "yfenBelow": [0.509, -0.04], "koronis": [0.37, 0.891], "endofonon": [0.502, -0.126], "heteronConnecting": [0.879, -0.019], "measureNumber": [0.172, 0.783], "isonIndicator": [0.366, 0.939], "gorgonBottom": [0.348, -0.018], "apli": [0.5, 0.013], "antikenoma": [0.461, 0.101], "noteTop": [0.17, 0.643], "fthoraTop": [0.386, 0.642], "fthoraBottom": [0.34, 0.099], "gorgonTop": [0.4, 0.58], "diesis": [0.233, 0.1], "yfesis": [0.648, 0.557], "klasmaTop": [0.408, 0.567]}}, "petasti": {"c": "", "w": 1.243, "a": {"yfenAbove": [0.792, 1.049], "yfenBelow": [0.769, -0.04], "koronis": [0.73, 1.046], "endofonon": [0.772, -0.127], "heteronConnecting": [1.316, -0.019], "yfesis": [1.113, 0.691], "measureNumber": [0.172, 0.743], "isonIndicator": [0.664, 0.913], "apli": [0.765, -0.026], "antikenoma": [0.713, 0.062], "fthoraBottom": [0.352, 0.162], "noteTop": [0.214, 0.636], "fthoraTop": [0.656, 0.6], "diesis": [0.464, 0.147], "psifiston": [0.795, 0.14], "klasmaBottom": [0.8, 0.083]}}, "elafron": {"c": "", "w": 1.243, "a": {"yfenAbove": [0.65, 0.901], "yfenBelow": [0.659, -0.04], "koronis": [0.56, 0.746], "endofonon": [0.632, -0.037], "measureNumber": [0.172, 0.613], "isonIndicator": [0.528, 0.939], "gorgonBottom": [0.487, -0.018], "heteronConnecting": [1.42, -0.019], "omalonConnecting": [1.241, 0.089], "apli": [0.588, -0.043], "antikenoma": [0.566, 0.07], "noteTop": [0.242, 0.703], "fthoraTop": [0.518, 0.66], "fthoraBottom": [0.609, 0.07], "gorgonTop": [0.627, 0.58], "diesis": [0.427, 0.02], "yfesis": [0.98, 0.536], "klasmaTop": [0.56, 0.62]}}, "yporroi": {"c": "", "w": 0.4, "a": {"diesisSecondary": [0.587, 0.887], "yfesisSecondary": [-0.019, -0.223], "yfesis": [0.308, 0.609], "barline": [0.286, 0.59], "yfenAbove": [0.217, 0.887], "yfenBelow": [0.159, -0.04], "koronis": [0.21, 0.881], "endofonon": [0.192, -0.146], "heteronConnecting": [0.583, -0.019], "measureNumber": [0.072, 0.483], "isonIndicator": [0.212, 0.913], "heteron": [0.316, -0.086], "apli": [0.161, 0.012], "antikenoma": [0.197, 0.1], "noteTop": [0.156, 0.675], "fthoraTop": [0.308, 0.609], "fthoraBottom": [0.148, 0.101], "diesis": [0.267, 0.06], "gorgonTop": [0.4, 0.527]}}, "oligonKentimaBelow": {"c": "", "w": 1.515, "a": {"apli": [0.763, -0.168], "gorgonBottom": [0.45, 0.125], "yfenAbove": [0.93, 0.641], "yfenBelow": [0.929, -0.2], "koronis": [0.783, 0.801], "endofonon": [0.802, -0.062], "measureNumber": [0.172, 0.753], "isonIndicator": [0.792, 0.913], "heteronConnecting": [1.692, -0.051], "heteron": [1.027, -0.033], "omalon": [1.033, -0.067], "omalonConnecting": [1.473, -0.053], "antikenoma": [0.82, -0.055], "noteTop": [0.314, 0.676], "fthoraTop": [0.788, 0.507], "fthoraBottom": [0.42, 0.107], "diesis": [0.4, 0.133], "yfesis": [1.316, 0.619], "klasmaTop": [0.793, 0.487], "gorgonTop": [0.78, 0.5], "psifiston": [0.84, 0.113]}}, "klasmaAbove": {"c": "", "w": 0.0, "a": {"klasmaTop": [0.084, 0.604]}}, "gorgonAbove": {"c": "", "w": 0.0, "a": {"gorgonTop": [0.0, 0.8]}}, "diesis2": {"c": "", "w": 0.0, "a": {"diesis": [0.196, 0.612]}}, "diesis4": {"c": "", "w": 0.0, "a": {"diesis": [0.177, 0.682]}}, "diesis6": {"c": "", "w": 0.0, "a": {"diesis": [0.152, 0.652]}}, "diesis8": {"c": "", "w": 0.0, "a": {"diesis": [0.012, 0.553]}}, "yfesis2": {"c": "", "w": 0.0, "a": {"yfesis": [-0.213, 0.452]}}, "yfesis4": {"c": "", "w": 0.0, "a": {"yfesis": [-0.134, 0.429]}}, "yfesis6": {"c": "", "w": 0.0, "a": {"yfesis": [-0.153, 0.456]}}, "yfesis8": {"c": "", "w": 0.0, "a": {"yfesis": [-0.159, 0.44]}}, "isonIndicatorNi": {"c": "", "w": 0.0, "a": {"isonIndicator": [0.0, 0.996]}}, "isonIndicatorPa": {"c": "", "w": 0.0, "a": {"isonIndicator": [0.0, 0.996]}}, "isonIndicatorVou": {"c": "", "w": 0.0, "a": {"isonIndicator": [0.0, 0.996]}}, "isonIndicatorGa": {"c": "", "w": 0.0, "a": {"isonIndicator": [0.0, 0.996]}}, "isonIndicatorDi": {"c": "", "w": 0.0, "a": {"isonIndicator": [0.0, 0.996]}}, "isonIndicatorKe": {"c": "", "w": 0.0, "a": {"isonIndicator": [0.0, 0.996]}}, "isonIndicatorZo": {"c": "", "w": 0.0, "a": {"isonIndicator": [0.0, 0.996]}}, "martyriaNoteNi": {"c": "", "w": 0.731, "a": {"barline": [0.517, 0.59], "agogi": [0.517, 0.417], "martyriaBottom": [0.487, -0.03], "fthoraTop": [0.517, 0.588]}}, "martyriaNotePa": {"c": "", "w": 0.737, "a": {"barline": [0.517, 0.59], "agogi": [0.517, 0.448], "martyriaBottom": [0.52, -0.047], "fthoraTop": [0.517, 0.59]}}, "martyriaNoteVou": {"c": "", "w": 0.701, "a": {"barline": [0.517, 0.59], "agogi": [0.517, 0.523], "martyriaBottom": [0.453, -0.04], "fthoraTop": [0.517, 0.651]}}, "martyriaNoteGa": {"c": "", "w": 0.692, "a": {"barline": [0.517, 0.59], "agogi": [0.517, 0.529], "martyriaBottom": [0.493, -0.027], "fthoraTop": [0.515, 0.613]}}, "martyriaNoteDi": {"c": "", "w": 0.738, "a": {"barline": [0.517, 0.59], "agogi": [0.539, 0.548], "martyriaBottom": [0.533, -0.027], "fthoraTop": [0.54, 0.653]}}, "martyriaNoteKe": {"c": "", "w": 0.746, "a": {"barline": [0.517, 0.59], "agogi": [0.517, 0.449], "fthoraTop": [0.517, 0.59], "martyriaBottom": [0.507, -0.027]}}, "martyriaNoteZo": {"c": "", "w": 0.783, "a": {"barline": [0.517, 0.59], "agogi": [0.517, 0.541], "martyriaBottom": [0.527, -0.033], "fthoraTop": [0.517, 0.64]}}, "martyriaDeltaBelow": {"c": "", "w": 0.0, "a": {"martyriaBottom": [0.002, 0.298]}}, "martyriaAlphaBelow": {"c": "", "w": 0.0, "a": {"martyriaBottom": [0.002, 0.328]}}, "martyriaLegetosBelow": {"c": "", "w": 0.0, "a": {"martyriaBottom": [0.002, 0.298]}}, "martyriaNanaBelow": {"c": "", "w": 0.0, "a": {"martyriaBottom": [0.002, 0.248]}}, "martyriaDeltaDottedBelow": {"c": "", "w": 0.0, "a": {"martyriaBottom": [0.002, 0.398]}}, "martyriaAlphaDottedBelow": {"c": "", "w": 0.0, "a": {"martyriaBottom": [0.001, 0.427]}}, "modeWordEchos": {"c": "", "w": 1.588, "a": {}}, "modeFourth": {"c": "", "w": 0.98, "a": {}}, "modeDi": {"c": "", "w": 1.073, "a": {"fthoraTop": [0.634, 0.94], "modeTop": [0.617, 0.981]}}, "petastiIson": {"c": "", "w": 1.318, "a": {"yfenAbove": [0.792, 1.049], "yfenBelow": [0.729, -0.04], "koronis": [0.73, 1.046], "endofonon": [0.772, -0.127], "heteronConnecting": [1.316, -0.019], "yfesis": [1.179, 0.915], "psifiston": [0.854, 0.14], "measureNumber": [0.172, 1.073], "isonIndicator": [0.714, 1.096], "apli": [0.765, -0.026], "antikenoma": [0.713, 0.062], "fthoraBottom": [0.352, 0.162], "noteTop": [0.298, 1.04], "fthoraTop": [0.734, 0.846], "diesis": [0.464, 0.147], "klasmaBottom": [0.8, 0.083]}}, "petastiOligon": {"c": "", "w": 1.367, "a": {"yfenAbove": [0.792, 1.049], "yfenBelow": [0.789, -0.04], "koronis": [0.73, 1.046], "endofonon": [0.772, -0.127], "heteronConnecting": [1.316, -0.019], "yfesis": [1.113, 0.991], "psifiston": [0.86, 0.14], "measureNumber": [0.172, 0.953], "isonIndicator": [0.724, 0.913], "apli": [0.785, -0.026], "antikenoma": [0.713, 0.062], "fthoraBottom": [0.352, 0.162], "noteTop": [0.214, 0.916], "fthoraTop": [0.734, 0.846], "klasmaBottom": [0.8, 0.083], "diesis": [0.464, 0.147]}}, "oligonKentimaMiddle": {"c": "", "w": 1.794, "a": {"gorgonBottom": [0.667, 0.125], "yfenAbove": [0.93, 0.641], "yfenBelow": [0.929, -0.04], "koronis": [0.783, 0.801], "endofonon": [0.802, -0.062], "measureNumber": [0.172, 0.753], "isonIndicator": [0.792, 0.913], "heteronConnecting": [1.97, -0.019], "heteron": [1.087, 0.227], "omalon": [1.031, 0.133], "omalonConnecting": [1.681, 0.133], "antikenoma": [0.82, 0.165], "apli": [0.803, 0.052], "noteTop": [0.314, 0.676], "fthoraTop": [0.788, 0.507], "fthoraBottom": [0.789, 0.209], "diesis": [0.4, 0.133], "yfesis": [1.316, 0.619], "klasmaTop": [0.793, 0.487], "gorgonTop": [0.708, 0.459], "psifiston": [0.84, 0.113]}}, "oligonKentimataAbove": {"c": "", "w": 1.465, "a": {"fthoraTopSecondary": [0.24, 0.48], "yfenAbove": [0.93, 0.901], "yfenBelow": [0.929, -0.04], "endofonon": [0.772, -0.047], "heteronConnecting": [1.594, -0.019], "omalonConnecting": [1.59, 0.13], "measureNumber": [0.172, 0.753], "isonIndicator": [0.71, 1.126], "antikenoma": [0.82, 0.165], "noteTop": [0.262, 0.561], "fthoraBottom": [0.746, 0.194], "fthoraTop": [0.767, 0.791], "diesis": [0.4, 0.133], "yfesis": [1.316, 0.619], "psifiston": [0.84, 0.113], "gorgonTop": [0.842, 0.767]}}, "antikenoma": {"c": "", "w": 0.0, "a": {"antikenoma": [0.008, 0.113]}}, "oligonYpsiliRight": {"c": "", "w": 1.515, "a": {"gorgonBottom": [0.667, 0.125], "yfenAbove": [0.93, 1.203], "yfenBelow": [0.929, -0.04], "koronis": [0.783, 0.801], "endofonon": [0.802, -0.062], "measureNumber": [0.172, 0.753], "isonIndicator": [0.792, 1.098], "heteronConnecting": [1.692, -0.019], "heteron": [1.087, 0.227], "omalon": [1.031, 0.133], "omalonConnecting": [1.471, 0.133], "antikenoma": [0.82, 0.165], "apli": [0.803, 0.052], "noteTop": [0.314, 0.676], "fthoraTop": [0.557, 0.489], "fthoraBottom": [0.789, 0.209], "diesis": [0.4, 0.133], "yfesis": [1.316, 0.619], "klasmaTop": [0.598, 0.487], "klasmaBottom": [0.785, 0.16], "gorgonTop": [0.708, 0.5], "psifiston": [0.84, 0.113]}}, "oligonKentimataBelow": {"c": "", "w": 1.515, "a": {"diesisSecondary": [1.596, 0.897], "yfesisSecondary": [0.425, -0.145], "barline": [0.277, 0.59], "yfenAbove": [0.93, 0.641], "yfenBelow": [0.929, -0.2], "koronis": [0.686, 0.801], "endofonon": [0.772, -0.277], "heteron": [1.087, 0.227], "heteronConnecting": [1.684, -0.138], "apli": [0.803, -0.198], "measureNumber": [0.172, 0.753], "diesis": [0.71, 0.133], "isonIndicator": [0.71, 0.913], "omalonConnecting": [1.46, -0.04], "omalon": [1.04, -0.12], "antikenoma": [0.82, -0.085], "noteTop": [0.262, 0.561], "fthoraBottom": [0.384, 0.16], "fthoraTop": [0.743, 0.515], "yfesis": [1.316, 0.619], "klasmaTop": [0.793, 0.487], "gorgonTop": [0.763, 0.505], "psifiston": [0.84, 0.113]}}};
 const FS=54; // μέγεθος χαρακτήρων
@@ -443,19 +448,19 @@ function compute(){
     const first=flat.length;secNotes++;
     // (7-11-2026, v41) η φθορά ισχύει ΚΑΙ για τη νότα πάνω στην οποία είναι γραμμένη· και όταν ονομάζει την ίδια τη νότα
     // (π.χ. διατονικός Νη΄ πάνω στον Νη΄), η νότα παίρνει το σωστό ύψος του νέου γένους — όχι το ύψος του προηγούμενου (αλλιώς παραφωνία)
-    let nsc=null,loc=null;
+    let nsc=null,loc=null,fxN=null;
     if(s[11]){const f=s[11],G=SCALES[f[0]],fc=cur+steps.reduce((a,b)=>a+b,0),r0=((fc%7)+7)%7;
       nsc=(G&&(f[1]===r0||G.length===4))?G:fthScale(sc,f,fc,SCALES[hk]);
       // (21-11-2026, v46) Η ΥΦΕΣΗ ΤΟΥ ΖΩ είναι αλλοίωση (σαν δίεση/ύφεση): ισχύει ΜΟΝΟ για τη νότα όπου γράφεται
       // (και όσο η φωνή μένει πάνω της, π.χ. με ίσον). Πριν έμενε για όλο τον ύμνο και χαμήλωνε και άλλους Ζω πιο κάτω.
-      if(f[0]==="zwyf"){loc=nsc;nsc=null;}}
+      if(f[0]==="zwyf"){loc=nsc;nsc=null;}else if(FX_N[f[0]])fxN=FX_N[f[0]];}
     steps.forEach((st,k)=>{cur+=st;idxs.push(cur);if(nsc&&k===steps.length-1)sc=nsc;
       if(locHold&&cur!==locHold.idx)locHold=null;          // η φωνή έφυγε από τη νότα: η ύφεση τελείωσε
       if(loc&&k===steps.length-1)locHold={idx:cur,sc:loc};
       const scN=(locHold&&locHold.idx===cur)?locHold.sc:sc;
       let d=(B.half&&steps.length>1)?0.5:1;
       if(pend>0){d=pd;pend--;}
-      flat.push({l,i,idx:cur,dur:d,acc:(k===0?s[4]:0),pet:(B.pet&&k===0)?1:0,ison:(ison==="M"?cur:ison),isoM:ison==="M",tf,tg:tgv,sc:scN,isc:(ison==="M"?scN:isc)});});
+      flat.push({l,i,idx:cur,fx:(fxN&&k===steps.length-1)?fxN:undefined,dur:d,acc:(k===0?s[4]:0),pet:(B.pet&&k===0)?1:0,ison:(ison==="M"?cur:ison),isoM:ison==="M",tf,tg:tgv,sc:scN,isc:(ison==="M"?scN:isc)});});
     s._notes=idxs;
     // (v41) η φθορά εφαρμόστηκε ήδη πιο πάνω (nsc)
     if(s[9]){const f0=flat[first];f0.dur=0.5;f0.pet=1;}
@@ -520,8 +525,12 @@ function render(){
 const PMIN=49,PMAX=1568;
 const pitchEl=document.getElementById("pitch");
 function diHz(){return PMIN*Math.pow(PMAX/PMIN,Number(pitchEl.value));}
-function showPitch(){const h=diHz();const oct=Math.round(Math.log2(h/98)*10)/10;document.getElementById("pitchLbl").textContent=(oct===0?"μέση":(oct>0?"+":"")+oct+" οκτ.");}
+// (13-12-2026) η Τονικότητα κουμπώνει σε ημιτόνια: κάθε θέση είναι ακριβής νότα (Δι = Σολ, Λα…) και φαίνεται το όνομά της
+const NOTE_GR=["Σολ","Σολ♯","Λα","Σι♭","Σι","Ντο","Ντο♯","Ρε","Μι♭","Μι","Φα","Φα♯"];
+function showPitch(){const h=diHz();const st=Math.round(12*Math.log2(h/PMIN));const oct=Math.round(Math.log2(h/98)*10)/10;
+  document.getElementById("pitchLbl").textContent="Δι = "+NOTE_GR[((st%12)+12)%12]+" ("+Math.round(h)+" Hz"+(oct===0?", μέση":"")+")";}
 pitchEl.oninput=showPitch;
+document.getElementById("pitchNom").onclick=()=>{try{window.__pitchNominal&&window.__pitchNominal();}catch(e){}};
 function moveOct(d){const span=Math.log2(PMAX/PMIN);let v=Number(pitchEl.value)+d/span;pitchEl.value=Math.max(0,Math.min(1,v));showPitch();}
 document.getElementById("octDown").onclick=()=>moveOct(-1);
 document.getElementById("octUp").onclick=()=>moveOct(1);
@@ -557,13 +566,18 @@ async function loadVoice(){const k=voiceSel();
     try{await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="foni-christos-syl.js?v=1";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});}catch(e){}
     if(m)m.textContent="";
     if(!window.FONI_SYL){document.getElementById("voiceSel").value="christos_par";if(m)m.textContent="⚠ Η νέα φωνή δεν κατέβηκε (δες ότι υπάρχει το αρχείο foni-christos-syl.js δίπλα στη σελίδα) — ψάλλει η «Χρίστος · παραλλαγή».";return loadVoice();}}
+  // (10-12-2026) «Χρίστος «α» συνεχής»: τα δείγματα (1,7 MB) κατεβαίνουν μόνο όταν διαλέξεις αυτή τη φωνή
+  if(k==="christos_g"&&!(window.FONI_SETS&&FONI_SETS.christos_g)){const m=document.getElementById("msg");if(m)m.textContent="⏳ Φέρνω τη φωνή «Χρίστος «α» συνεχής»…";
+    try{await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="foni-christos-g.js?v=1";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});}catch(e){}
+    if(m)m.textContent="";
+    if(!(window.FONI_SETS&&FONI_SETS.christos_g)){document.getElementById("voiceSel").value="christos_aa";if(m)m.textContent="⚠ Η φωνή «συνεχής» δεν κατέβηκε (δες τη σύνδεση) — ψάλλει η «Χρίστος «α» καθαρή».";return loadVoice();}}
   // (13-11-2026) «Χρίστος με λόγια», έκδοση 2: τα δείγματα (12 MB) κατεβαίνουν μόνο όταν διαλέξεις αυτή τη φωνή
   if(k==="christos_v"&&!(window.FONI_SETS&&FONI_SETS.christos_v)){const m=document.getElementById("msg");if(m)m.textContent="⏳ Φέρνω τη φωνή «Χρίστος με λόγια»…";
-    try{await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="foni-christos-logia.js?v=4";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});}catch(e){}
+    try{await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="foni-christos-logia.js?v=5";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});}catch(e){}
     if(m)m.textContent="";
     if(!(window.FONI_SETS&&FONI_SETS.christos_v)){document.getElementById("voiceSel").value="christos_par";if(m)m.textContent="⚠ Η φωνή «με λόγια» δεν κατέβηκε (δες τη σύνδεση) — ψάλλει η «Χρίστος · παραλλαγή».";return loadVoice();}}if(window.Foni){ensureCtx();Foni.setup(ctx);Foni.setReverb(Number(document.getElementById("revAmt").value));}
   if((k.indexOf("xorodia")===0||k.indexOf("psaltis")===0||k.indexOf("christos")===0)&&!isChoir()){choirFail();return loadVoice();}   // εφεδρική φωνή αν δεν φόρτωσε η χορωδία
-  if(isChoir()){try{if(k!=="piano")await Foni.load(k);if((k==="christos_par"||k==="christos_v"||k==="christos_s"||k==="christos_aa")&&Foni.has("christos"))await Foni.load("christos");if(k==="christos_az"&&Foni.has("christos_aa"))await Foni.load("christos_aa");if(Foni.has("xorodia_ou"))await Foni.load("xorodia_ou");}catch(e){choirFail();return loadVoice();}return;}
+  if(isChoir()){try{if(k!=="piano")await Foni.load(k);if((k==="christos_par"||k==="christos_v"||k==="christos_s"||k==="christos_aa")&&Foni.has("christos"))await Foni.load("christos");if((k==="christos_az"||k==="christos_g")&&Foni.has("christos_aa"))await Foni.load("christos_aa");if(Foni.has("xorodia_ou"))await Foni.load("xorodia_ou");}catch(e){choirFail();return loadVoice();}return;}
   if(k==="synth")return;if(voiceBuf&&voiceKey===k)return;ensureCtx();
   const V=VOICES[k];VOICE_F0=V.f0;voiceKey=k;voiceBuf=null;
   const bin=atob(V.b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
@@ -613,21 +627,37 @@ if(!document.getElementById('voiceSel').value)document.getElementById('voiceSel'
   try{if(!localStorage.getItem('okt-logia-v2')){localStorage.setItem('okt-logia-v1','1');localStorage.setItem('okt-logia-v2','1');localStorage.setItem('okt-voice-logia','0');vs.value='christos_par';}   // (31-10-2026 β) ο Χρίστος προτιμά τη «παραλλαγή»
     if(localStorage.getItem('okt-voice-logia')==='1')vs.value='christos_v';
     if(localStorage.getItem('okt-voice-syl')==='1')vs.value='christos_s';
+    if(localStorage.getItem('okt-voice-g')==='1')vs.value='christos_g';
     // (4-11-2026, v37) κύρια φωνή: «Χρίστος «μμμ» καθαρή» (αν δεν διάλεξες άλλη)
     // (5-11-2026, v38) κύρια φωνή: «Χρίστος «α» καθαρή» — ή η «μμμ» καθαρή, αν αυτήν διάλεξες τελευταία
     {const cl=localStorage.getItem('okt-voice-clean');if(cl!=='0'){const w=cl==='christos_mm'?'christos_mm':cl==='christos_az'?'christos_az':'christos_aa';if(window.FONI_SETS&&FONI_SETS[w])vs.value=w;}}}catch(e){}
+  vs.addEventListener('change',()=>{try{localStorage.setItem('okt-voice-g',vs.value==='christos_g'?'1':'0');}catch(e){}});
   vs.addEventListener('change',()=>{try{localStorage.setItem('okt-voice-logia',vs.value==='christos_v'?'1':'0');if(vs.value==='christos_v')localStorage.setItem('okt-voice2','christos_par');}catch(e){}});
   const fit=()=>{try{const pe=document.getElementById('pitch');if(vs.value==='christos_par'&&pe&&Math.abs(Number(pe.value)-Number(pe.defaultValue))<1e-6){pe.value=String(Number(pe.defaultValue)+0.12);pe.dispatchEvent(new Event('input'));return;}const v=vs.value,up=v.indexOf('christos')===0?0.06:(v.indexOf('psaltis')===0?0.12:0);
     if(up&&pe&&Math.abs(Number(pe.value)-Number(pe.defaultValue))<1e-6){pe.value=String(Math.min(Number(pe.max)||1,Number(pe.defaultValue)+up));pe.dispatchEvent(new Event('input'));}}catch(e){}};
   // (4-11-2026, v37) η «μμμ» καθαρή ψάλλει στη δική σου οκτάβα (Δι 195 Hz): εκεί ακούγεται φυσική
   const MMV=String(Math.log(195.3/49)/Math.log(1568/49));
-  const fitMM=()=>{try{const pe=document.getElementById('pitch');if(!pe)return;if(vs.value==='christos_mm'||vs.value==='christos_aa'||vs.value==='christos_az'){pe.value=MMV;pe.dispatchEvent(new Event('input'));}else if(Math.abs(Number(pe.value)-Number(MMV))<0.002){pe.value=pe.defaultValue;fit();pe.dispatchEvent(new Event('input'));}}catch(e){}};
+  const MMG=String(Math.log(130.8/49)/Math.log(1568/49));   // (11-12-2026) η συνεχής φωνή «α»: Δι στα 130,8 Hz (πιο κοντά στη φυσική φωνή του Χρίστου, πιο γεμάτη)
+  const fitMM=()=>{try{const pe=document.getElementById('pitch');if(!pe)return;if(vs.value==='christos_g'||vs.value.indexOf('fsynth')===0){pe.value=MMG;pe.dispatchEvent(new Event('input'));}else if(vs.value==='christos_mm'||vs.value==='christos_aa'||vs.value==='christos_az'){pe.value=MMV;pe.dispatchEvent(new Event('input'));}else if(Math.abs(Number(pe.value)-Number(MMV))<0.002||Math.abs(Number(pe.value)-Number(MMG))<0.002){pe.value=pe.defaultValue;fit();pe.dispatchEvent(new Event('input'));}}catch(e){}};
+  // (13-12-2026) κύρια φωνή: η συνθετική φωνή ψάλτη (ακριβές ύψος, δεν φαλτσάρει)· θυμάται αν διάλεξες άλλη
+  try{const fs=localStorage.getItem('okt-voice-fs');if(fs===null||fs==='fsynth_a'||fs==='fsynth_v'){vs.value=fs||'fsynth_a';localStorage.setItem('okt-voice-fs',vs.value);}}catch(e){}
+  vs.addEventListener('change',()=>{try{localStorage.setItem('okt-voice-fs',vs.value.indexOf('fsynth')===0?vs.value:'0');}catch(e){}});
+  window.__pitchNominal=()=>{const pe=document.getElementById('pitch');if(!pe)return;const v=vs.value;
+    if(v==='christos_g'||v.indexOf('fsynth')===0)pe.value=MMG;else if(v==='christos_mm'||v==='christos_aa'||v==='christos_az')pe.value=MMV;else{pe.value=pe.defaultValue;fit();}
+    pe.dispatchEvent(new Event('input'));};
   fitMM();vs.addEventListener('change',fitMM);fit();vs.addEventListener('change',fit);
   vs.addEventListener('change',()=>{try{localStorage.setItem('okt-voice-clean',(vs.value==='christos_mm'||vs.value==='christos_aa'||vs.value==='christos_az')?vs.value:'0');}catch(e){}});})();
 
 try{const r=localStorage.getItem('okt-rev');if(r!==null)document.getElementById('revAmt').value=r;}catch(e){}
-(function(){const c=document.getElementById("agAuto");if(!c)return;try{const v=localStorage.getItem("okt-agauto");if(v!==null)c.checked=v==="1";}catch(e){}c.onchange=()=>{try{localStorage.setItem("okt-agauto",c.checked?"1":"0");}catch(e){}if(!c.checked){const l=document.getElementById("agLbl");if(l)l.textContent="";}};})();
-(function(){const t=document.getElementById("tempo"),l=document.getElementById("tempoLbl");try{const v=localStorage.getItem("okt-bpm");if(v)t.value=v;}catch(e){}const u=()=>{l.textContent=t.value;try{localStorage.setItem("okt-bpm",t.value);}catch(e){}};t.addEventListener("input",u);u();
+(function(){const c=document.getElementById("agAuto");if(!c)return;try{c.checked=true;   /* (13-12-2026) η αυτόματη αγωγή ξεκινά πάντα ενεργή */}catch(e){}c.onchange=()=>{try{localStorage.setItem("okt-agauto",c.checked?"1":"0");}catch(e){}if(!c.checked){const l=document.getElementById("agLbl");if(l)l.textContent="";}};})();
+(function(){const t=document.getElementById("tempo"),l=document.getElementById("tempoLbl");
+  // (10-12-2026) ΚΑΝΟΝΙΚΗ ΤΑΧΥΤΗΤΑ: κάθε ύμνος ξεκινά στην κανονική (προεπιλογή 80 χτύποι/λεπτό). Ό,τι αλλάξεις εσύ ισχύει μόνο για τον ύμνο που παίζει·
+  // στον επόμενο ύμνο (ή όταν ξανανοίξεις τη σελίδα) επιστρέφει στην κανονική. Η παλιά αποθηκευμένη ταχύτητα δεν χρησιμοποιείται πια.
+  window.OKT_BASE=function(){let b=80;try{const v=Number(localStorage.getItem("okt-bpm-base"));if(v>=30&&v<=240)b=Math.round(v);}catch(e){}return b;};
+  t.value=String(OKT_BASE());
+  window.oktTempoReset=function(){const n=document.getElementById("tempoNum");t.value=String(OKT_BASE());t.dispatchEvent(new Event("input"));if(n)n.value=t.value;};
+  const u=()=>{l.textContent=t.value;};t.addEventListener("input",u);u();
+  {const tb=document.getElementById("tempoBase");if(tb){tb.value=String(OKT_BASE());tb.onchange=()=>{let v=Math.round(Number(tb.value));if(!(v>=30))v=80;v=Math.min(240,v);tb.value=String(v);try{localStorage.setItem("okt-bpm-base",String(v));}catch(e){}oktTempoReset();};}}
   // (4-11-2026) γράφεις τον αριθμό που θέλεις (π.χ. 82 ή 95)
   const n=document.getElementById("tempoNum");if(n){const sync=()=>{n.value=t.value;};sync();t.addEventListener("input",sync);
     const set=()=>{let v=Math.round(Number(n.value));if(!(v>=30))v=Number(t.value)||70;v=Math.min(240,v);t.value=String(v);n.value=String(v);t.dispatchEvent(new Event("input"));};
@@ -679,11 +709,21 @@ function choirIsonLevel(){return 0.33*isonVol();}
 // η νότα δεν «χάνεται» σιωπηλά: παίρνει την κλίμακα του ήχου (διατονική) και μένει μέσα στα ακουστά όρια.
 function safeF(idx,acc,sc){let f=freq(idx,acc,sc);if(!isFinite(f)||f<=0)f=freq(Number.isFinite(idx)?idx:4,isFinite(acc)?acc:0,null);if(!isFinite(f)||f<=0)f=diHz();
   while(f<40)f*=2;while(f>1600)f/=2;return f;}
+function hymnOfL(l){for(let k=0;k<SECT.length;k++)if(l>=SECT[k].l0&&l<=SECT[k].l1)return k;return -1;}
+// (10-12-2026) Κάθε ύμνος ξεκινά στην κανονική ταχύτητα. Αν άλλαξες εσύ την ταχύτητα, ισχύει μόνο για τον ύμνο που παίζει:
+// όταν η ψαλμωδία περάσει σε επόμενο ύμνο, επιστρέφει στην κανονική (και αλλάζει και το νούμερο στη μπάρα).
+function oktHymnStart(list){let h0=-1;for(const n of list){if(!n.rest&&n.l!==undefined){h0=hymnOfL(n.l);break;}}
+  if(window.__lastHymn!==undefined&&window.__lastHymn!==h0&&h0>=0){try{oktTempoReset();}catch(e){}}
+  if(h0>=0)window.__lastHymn=h0;return h0;}
+function hymnBeats(h0,beat){const nb=60/OKT_BASE();let seen=h0;
+  return (n,t)=>{if(h0<0||n.l===undefined)return beat;const h=hymnOfL(n.l);if(h<0||h===h0)return beat;
+    if(h!==seen){seen=h;window.__lastHymn=h;try{setTimeout(()=>{try{oktTempoReset();}catch(e){}},Math.max(0,(t-ctx.currentTime)*1000));}catch(e){}}
+    return nb;};}
 function playChoir(list,onEnd){
   stopAll();ensureCtx();Foni.setup(ctx);
-  const beat=(60/Number(document.getElementById("tempo").value));
+  const h0=oktHymnStart(list);const beat=(60/Number(document.getElementById("tempo").value));const hb=hymnBeats(h0,beat);
   const isoMul=Number((document.getElementById("isoOct")||{}).value||1)||1;
-  const key=voiceSel(), isoKey=(key==="christos_az"||key==="christos_aa")?"christos_aa":key==="christos_mm"?"christos_mm":key.indexOf("christos")===0?"christos":key.indexOf("psaltis")===0?"psaltis":(Foni.has("xorodia_ou")?"xorodia_ou":key);
+  const key=voiceSel(), isoKey=key.indexOf("fsynth")===0?"fsynth_a":(key==="christos_az"||key==="christos_aa"||key==="christos_g")?"christos_aa":key==="christos_mm"?"christos_mm":key.indexOf("christos")===0?"christos":key.indexOf("psaltis")===0?"psaltis":(Foni.has("xorodia_ou")?"xorodia_ou":key);
   const mel=key==="piano"?Foni.piano(0.5):Foni.line(key,0.62);
   const iso=document.getElementById("isonOn").checked?Foni.line(isoKey,choirIsonLevel()):null;
   choirLines={mel,iso};voice={choir:1};setPlayBtn();
@@ -699,7 +739,7 @@ function playChoir(list,onEnd){
   const BR_FN={"και":1,"εις":1,"γαρ":1,"μοι":1,"ημων":1,"υμων":1,"ημας":1,"υμας":1};   // μόνο λέξεις που δεν βρίσκονται μέσα σε άλλες (όχι «τον»: αυ-τον)
   const brPlain=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Za-zΑ-Ωα-ωςϊϋ]/g,"").replace(/ς/g,"ς");
   const brSyl=n=>{const c=data[n.l]&&data[n.l][n.i];return (c&&typeof c[0]==="string")?c[0]:"";};
-  const brOn=window.Foni&&(key==="christos_aa"||key==="christos_mm"||key==="christos_az");
+  const brOn=window.Foni&&(key.indexOf("fsynth")===0||key==="christos_aa"||key==="christos_mm"||key==="christos_az"||key==="christos_g");
   const brStart=new Set();
   if(brOn){let prevKey=null,prevSyl="";
     list.forEach((n,k)=>{if(n.rest)return;const sk=n.l+"-"+n.i;if(sk===prevKey)return;prevKey=sk;
@@ -708,11 +748,12 @@ function playChoir(list,onEnd){
       const melisma=vow&&pv&&pv.endsWith(lo);                        // ίδιο φωνήεν που συνεχίζει: μέσα στη συλλαβή
       if(pv&&!melisma&&(/ς$/.test(pv)||/^[Α-Ω]/.test(pl)||BR_FN[lo]))brStart.add(k);
       prevSyl=pl;});}
-  lastTg=null;
+  lastTg=null;lastFx=null;showFx("");
   const brNext=k=>{for(let j=k+1;j<list.length;j++){if(list[j].rest)return -1;const a=list[j],b=list[k];if(a.l===b.l&&a.i===b.i)continue;return j;}return -1;};
   list.forEach((n,k)=>{
-    let dur=n.sec?n.sec:nBeat(n,beat)*n.dur;
-    if(!n.rest&&agAuto()&&n.tg!=null&&n.tg!==lastTg){const g=n.tg;ev.push({t,run:()=>showAg(g)});lastTg=g;}
+    let dur=n.sec?n.sec:nBeat(n,hb(n,t))*n.dur;
+    if(!n.rest&&agAuto()&&n.tg!=null&&n.tg!==lastTg){const g=n.tg;ev.push({t,run:()=>showAg(g)});lastTg=g;}else if(!n.rest&&agAuto()&&n.tg==null&&lastTg!=null){lastTg=null;ev.push({t,run:()=>showAgNormal()});}
+    if(!n.rest&&n.fx&&n.fx!==lastFx){const fx=n.fx;ev.push({t,run:()=>showFx(fx)});lastFx=fx;}
     if(n.rest){const tr=t;ev.push({t:tr,run:()=>mel.rest()});t+=dur;return;}
     const f=safeF(n.idx,n.acc,n.sc),tn=t,pet=n.pet;
     const sk=n.l+"-"+n.i,cell=(data[n.l]&&data[n.l][n.i])||null,syl=(cell&&typeof cell[0]==="string")?cell[0]:"",newSyl=sk!==lastSk&&!!syl.trim();lastSk=sk;   // (22-10-2026) η συλλαβή, για τον «Ψάλτη με λόγια»
@@ -736,14 +777,14 @@ function playChoir(list,onEnd){
 function play(list,onEnd){
   if(isChoir())return playChoir(list,onEnd);
   stopAll();ensureCtx();
-  const beat=(60/Number(document.getElementById("tempo").value));
+  const h0=oktHymnStart(list);const beat=(60/Number(document.getElementById("tempo").value));const hb=hymnBeats(h0,beat);
   const mine=useMine();
   voice=mine?makeSampleVoice():makeSynthVoice();setPlayBtn();
   const V=mine?0.62:0.42, Vlow=mine?0.45:0.26;
   if(document.getElementById("isonOn").checked)isonV=mine?makeSampleVoice():makeSynthIson();
   let t=ctx.currentTime+0.15;try{window.__metSync&&__metSync(t-ctx.currentTime);}catch(e){}
   list.forEach((n,k)=>{
-    const dur=n.sec?n.sec:nBeat(n,beat)*n.dur;
+    const dur=n.sec?n.sec:nBeat(n,hb(n,t))*n.dur;
     if(n.rest){voice.out.gain.setTargetAtTime(0,t,0.03);t+=dur;return;}
     const f=freq(n.idx,n.acc,n.sc);const P=voice.params,c=voice.conv;
     P.forEach(p=>{if(k===0)p.setValueAtTime(c(f),t);else p.setTargetAtTime(c(f),t,0.03);});
@@ -897,7 +938,7 @@ document.getElementById("copyBtn").onclick=async()=>{
   const sel=document.getElementById("secSel");
   sel.innerHTML='<option value="">— Όλη η ακολουθία —</option>'+SECT.map((s,k)=>`<option value="${k}">${k+1}. ${s.t} · ${s.mode}${s.guess?" (;)":""}</option>`).join("");
   sel.onchange=()=>{
-    stopAll();resumeId=null;setPlayBtn();
+    stopAll();resumeId=null;setPlayBtn();try{oktTempoReset();window.__lastHymn=sel.value===""?undefined:Number(sel.value);}catch(e){}
     if(sel.value===""){selStart=null;selEnd=null;render();window.scrollTo({top:0,behavior:"smooth"});return;}
     const S0=SECT[Number(sel.value)];
     render();
@@ -1080,7 +1121,9 @@ render();
       b.style.cssText="font-size:20px;padding:12px 18px;border-radius:14px;border:3px solid #2e9d57;background:#e3f5ea;color:#123;font-weight:800";b.onclick=goFull;st.appendChild(b);}
     if(!playing())setTimeout(()=>{if(!playing())goFull();},1500);}
   // (22-10-2026, v26) ΟΛΟ το βιβλίο: διαβάζει τις αποθηκευμένες σελίδες μία-μία και τις ενώνει (χωρίς να γεμίζει η μνήμη)
-  const FV="f2",fullKey=key=>"full:"+key+":"+RV+":"+FV;
+  // (13-12-2026) «f3»: τα βιβλία που άνοιξες εσύ (όχι της κοινής βιβλιοθήκης) ξαναχτίζονται μία φορά με τον νέο αναγνώστη
+  // (φθορά πάνω από μαρτυρία, ήχος από τον τίτλο της σελίδας, σημάδια αγωγής). Τα βιβλία της κοινής βιβλιοθήκης ανανεώνονται με το «mv».
+  const FV="f2",fullKey=key=>"full:"+key+":"+RV+":"+((libPath&&/^vivlia\//.test(libPath))?FV:"f3");
   const idle=()=>new Promise(r=>setTimeout(r,0));
   function cleanTitles(D){D.sect.forEach(S=>{const t=String(S.t||"");const c=t.replace(/(\S+\s+){0,3}\d{4}\s*σ\.?\s*\d+[*#]*\s*[-·]?/g,"").replace(/\s+/g," ").trim();if(c.length>2)S.t=c;});}
   async function buildFull(u8,key,n,prog){const B=MRB.builder();
