@@ -241,7 +241,7 @@
   <label>Ένταση ίσου <input type="range" id="isonVol" min="0" max="3" step="0.05" value="1"><b id="isonVolLbl"></b></label>
   <label>Φωνή <select id="voiceSel" style="font-size:18px;padding:6px;border-radius:10px"><option value="fsynth_w">🎼 Συνθετική φωνή ψάλτη βαθιά και ζεστή (με φωνήεντα)</option><option value="fsynth_a">🎼 Συνθετική φωνή ψάλτη «α» (ακριβής)</option><option value="fsynth_v">🎼 Συνθετική φωνή ψάλτη με φωνήεντα (ακριβής)</option><option value="christos_g">🎙 Χρίστος «α» συνεχής (νέα)</option><option value="christos_aa">🎙 Χρίστος «α» καθαρή</option><option value="christos_az">🎙 Χρίστος «α» ζωντανή (νέα)</option><option value="christos_mm">🎙 Χρίστος «μμμ» καθαρή</option><option value="christos_v">🎙 Χρίστος με λόγια (νέα έκδοση 4)</option><option value="christos_s">🎙 Χρίστος · νέα φωνή (δοκιμαστική)</option><option value="christos_par">🎙 Χρίστος · παραλλαγή</option><option value="christos">🎙 Χρίστος «α»</option><option value="christos_m">🎙 Χρίστος «μμμ»</option><option value="psaltis">🎙 Ψάλτης «α»</option><option value="psaltis_m">🎙 Ψάλτης «μμμ»</option><option value="xorodia_a">🎶 Χορωδία «ααα»</option><option value="xorodia_ou">🎶 Χορωδία «ουου»</option><option value="piano">🎹 Πιάνο</option><option value="apech">🎙 Φωνή απηχήματος</option><option value="mine">🎤 Η φωνή μου</option><option value="synth">🎹 Συνθετική</option></select></label>
   <label>⛪ Ναός <input type="range" id="revAmt" min="0" max="0.8" step="0.05" value="0.3"></label>
-  <small style="opacity:.7">v55 · 13-12-2026</small>
+  <small style="opacity:.7">v56 · 14-12-2026</small>
 </div>
 
 <div id="menu"><div class="box">
@@ -843,6 +843,8 @@ document.getElementById("apBtn").onclick=()=>{   // (20-10-2026) το απήχη
   if(isPlaying())stopAll();
   const ss=document.getElementById("secSel");let k=ss&&ss.value!==""?Number(ss.value):-1;
   if(k<0){const cid=resumeId||hlCurId;if(cid){const L=Number(cid.split("-")[0]);k=SECT.findIndex(S=>L>=S.l0&&L<=S.l1);}}   // (21-10-2026) ο ύμνος όπου βρίσκεσαι
+  // (14-12-2026) χωρίς επιλεγμένη συλλαβή: ο ύμνος που αρχίζει στην κορυφή της σελίδας που βλέπεις (όχι ο τελευταίος της σελίδας)
+  if(k<0){try{const vp=window.__okt&&__okt.visiblePage?__okt.visiblePage():null;if(vp){const pi=PAGES.findIndex(P=>P.pageNo>=vp);if(pi>=0&&LINES_OF[pi]&&LINES_OF[pi].length){const L0=LINES_OF[pi][0];k=SECT.findIndex(S=>L0>=S.l0&&L0<=S.l1);}}}catch(e){}}
   if(k<0){const gp=D.gp||0;k=0;SECT.forEach((S,q)=>{const pg=PAGES[LINEPG[S.l0]];if(pg&&pg.pageNo<=gp)k=q;});}
   const S=SECT[k]||SECT[0],md=(S&&S.mode)||"";
   const id={"Δ΄ Λέγετος":"dl","Α΄":"a","Β΄":"b","Γ΄":"g","Δ΄":"d","Πλ. Α΄":"pa","Πλ. Β΄":"pb","Βαρύς":"v","Πλ. Δ΄":"pd"}[md];
