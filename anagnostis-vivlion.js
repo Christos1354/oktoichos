@@ -729,11 +729,13 @@ window.MR_MK_EZ={"spec":{"EZPsaltica":{"21":["f",[-1],0,0],"23":["f",[-3],0,0],"
       if (!mode && note !== null && topMode) mode = topMode;   // (12-12-2026) «Ἦχος Πα» + τίτλος σελίδας
       // (14-12-2026) φθορά πάνω από τη βάση στην επικεφαλίδα (π.χ. «Ἦχος β΄ Πα» με τη φθορά του Πλ. Β΄ πάνω από τον Πα):
       // ο ήχος ψάλλεται με την κλίμακα εκείνης της φθοράς (Β΄ ειρμολογικός → σκληρό χρωματικό του Πλ. Β΄)
-      if (mode && P.paths) {
+      if (mode && P.paths && (mode[0] === "Β΄" || mode[0] === "Πλ. Β΄")) {   // (14-12-2026) μόνο για Β΄/Πλ. Β΄: σε άλλους ήχους η φθορά δίπλα στην επικεφαλίδα συχνά ανήκει στην πρώτη νότα
         const fh = P.paths.find(q => q.cls && q.cls.role === "fth" && /^(hard|soft|dia|g|zygos|kliton|spathi|vary)$/.test(q.cls.g || "") && q.x0 > l.x0 && q.x0 < l.x1 + 80 && q.y1 > l.y0 - 30 && q.y0 < l.y1 + 4);
         if (fh && fh.cls.g !== mode[1]) mode = [mode[0], fh.cls.g];
+        // (14-12-2026) «Ἦχος β΄ Πα» με τη φθορά του Πλ. Β΄: ψάλλεται και λέγεται Πλ. Β΄ (και το απήχημα είναι του Πλ. Β΄)
         const hc = (P.chars || []).find(c => c.hsc && c.x0 > l.x0 - 4 && c.x0 < l.x1 + 80 && c.y1 > l.y0 - 8 && c.y0 < l.y1 + 8);
-        if (hc) mode = [mode[0], hc.hsc];
+        if (hc && (hc.hsc === "hard" || hc.hsc === "soft")) mode = [mode[0], hc.hsc];
+        if (mode[0] === "Β΄" && mode[1] === "hard") mode = ["Πλ. Β΄", "hard"];
       }
       out.push({ page: pageNo, y: l.y0, title, mode, note });
     });
