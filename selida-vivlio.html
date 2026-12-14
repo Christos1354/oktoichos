@@ -272,7 +272,7 @@
 <script src="foni-christos-aa.js?v=2"></script>
 <script src="foni-christos-mm.js?v=1"></script>
 <script src="foni.js?v=18"></script>
-<script src="anagnostis-vivlion.js?v=15"></script>
+<script src="anagnostis-vivlion.js?v=16"></script>
 <script>
 /* (8-11-2026) ΕΥΡΕΣΗ χωρίς ορθογραφία: η=ι=υ=ει=οι, ω=ο, αι=ε, διπλά γράμματα = ένα, χωρίς τόνους.
    Βρίσκει ΜΟΝΟ από την αρχή λέξης/συλλαβής, όχι από τη μέση. */
@@ -1129,7 +1129,7 @@ render();
   // (22-10-2026, v26) ΟΛΟ το βιβλίο: διαβάζει τις αποθηκευμένες σελίδες μία-μία και τις ενώνει (χωρίς να γεμίζει η μνήμη)
   // (13-12-2026) «f3»: τα βιβλία που άνοιξες εσύ (όχι της κοινής βιβλιοθήκης) ξαναχτίζονται μία φορά με τον νέο αναγνώστη
   // (φθορά πάνω από μαρτυρία, ήχος από τον τίτλο της σελίδας, σημάδια αγωγής). Τα βιβλία της κοινής βιβλιοθήκης ανανεώνονται με το «mv».
-  const FV="f2",fullKey=key=>"full:"+key+":"+RV+":"+((libPath&&/^vivlia\//.test(libPath))?FV:"f3");
+  const FV="f2",fullKey=key=>"full:"+key+":"+RV+":"+((libPath&&/^vivlia\//.test(libPath))?FV:"f3"+(window.MR_VER?"."+window.MR_VER:""));
   const idle=()=>new Promise(r=>setTimeout(r,0));
   function cleanTitles(D){D.sect.forEach(S=>{const t=String(S.t||"");const c=t.replace(/(\S+\s+){0,3}\d{4}\s*σ\.?\s*\d+[*#]*\s*[-·]?/g,"").replace(/\s+/g," ").trim();if(c.length>2)S.t=c;});}
   async function buildFull(u8,key,n,prog){const B=MRB.builder();
@@ -1206,6 +1206,9 @@ render();
       let PRE=null;
       // (31-10-2026) «mv» = έκδοση της έτοιμης μουσικής στην κοινή βιβλιοθήκη: όταν βγει καλύτερη ανάγνωση, κάθε συσκευή την παίρνει
       let MV=0;try{const L=JSON.parse(localStorage.getItem("okt-lib"))||{};const e=(L.books||[]).find(x=>x&&x.pdf===libPath);if(e&&e.mv)MV=e.mv;}catch(e){}
+      // (14-12-2026) η έκδοση της έτοιμης μουσικής ελέγχεται ΚΑΙ απευθείας στην κοινή βιβλιοθήκη, ώστε το βιβλίο να ενημερώνεται
+      // ακόμη κι αν ανοίξει χωρίς να περάσεις πρώτα από τη βιβλιοθήκη (π.χ. από σελιδοδείκτη ή από ανοιχτή καρτέλα)
+      if(libPath&&/^vivlia\/.+\.pdf$/i.test(libPath)){try{const r=await fetch("library.json",{cache:"no-store"});if(r.ok){const L2=await r.json();const e2=(L2.books||[]).find(x=>x&&x.pdf===libPath);if(e2&&e2.mv&&e2.mv>MV)MV=e2.mv;}}catch(e){}}
       if((!meta||(MV&&meta.mv!==MV))&&libPath&&/^vivlia\/.+\.pdf$/i.test(libPath)){msg("Φέρνω το έτοιμο βιβλίο…");
         try{const r=await fetch(libPath.replace(/\.pdf$/i,".json")+(MV?"?v="+MV:""));if(r.ok){const J=await r.json();
           if(J&&J.n&&J.D&&J.D.lines&&J.D.lines.length){PRE=J;meta={n:J.n,all:1,mv:MV||undefined};
