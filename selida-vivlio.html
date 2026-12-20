@@ -268,12 +268,12 @@
 </div></div>
 
 <script src="foni-xorodia.js?v=3"></script>
-<script src="foni-psaltis.js?v=2"></script>
-<script src="foni-christos.js?v=1"></script>
+<script src="foni-psaltis.js?v=3"></script>
+<script src="foni-christos.js?v=2"></script>
 <script src="foni-christos-par.js?v=2"></script>
 <script src="foni-christos-aa.js?v=2"></script>
 <script src="foni-christos-mm.js?v=1"></script>
-<script src="foni.js?v=19"></script>
+<script src="foni.js?v=20"></script>
 <script src="anagnostis-vivlion.js?v=16"></script>
 <script>
 /* (8-11-2026) ΕΥΡΕΣΗ χωρίς ορθογραφία: η=ι=υ=ει=οι, ω=ο, αι=ε, διπλά γράμματα = ένα, χωρίς τόνους.
@@ -588,7 +588,7 @@ async function loadVoice(){const k=voiceSel();
     if(!(window.FONI_SETS&&FONI_SETS.christos_g)){document.getElementById("voiceSel").value="christos_aa";if(m)m.textContent="⚠ Η φωνή «συνεχής» δεν κατέβηκε (δες τη σύνδεση) — ψάλλει η «Χρίστος «α» καθαρή».";return loadVoice();}}
   // (13-11-2026) «Χρίστος με λόγια», έκδοση 2: τα δείγματα (12 MB) κατεβαίνουν μόνο όταν διαλέξεις αυτή τη φωνή
   if(k==="christos_v"&&!(window.FONI_SETS&&FONI_SETS.christos_v)){const m=document.getElementById("msg");if(m)m.textContent="⏳ Φέρνω τη φωνή «Χρίστος με λόγια»…";
-    try{await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="foni-christos-logia.js?v=5";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});}catch(e){}
+    try{await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="foni-christos-logia.js?v=6";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});}catch(e){}
     if(m)m.textContent="";
     if(!(window.FONI_SETS&&FONI_SETS.christos_v)){document.getElementById("voiceSel").value="christos_par";if(m)m.textContent="⚠ Η φωνή «με λόγια» δεν κατέβηκε (δες τη σύνδεση) — ψάλλει η «Χρίστος · παραλλαγή».";return loadVoice();}}if(window.Foni){ensureCtx();Foni.setup(ctx);Foni.setReverb(Number(document.getElementById("revAmt").value));}
   if((k.indexOf("xorodia")===0||k.indexOf("psaltis")===0||k.indexOf("christos")===0)&&!isChoir()){choirFail();return loadVoice();}   // εφεδρική φωνή αν δεν φόρτωσε η χορωδία
@@ -745,7 +745,7 @@ function playChoir(list,onEnd){
   // (19-10-2026) Οι νότες ετοιμάζονται λίγο-λίγο (1,5″ μπροστά), όχι όλες μαζί: αλλιώς σε μεγάλες σελίδες
   // το κινητό/ο υπολογιστής «πνίγεται» από χιλιάδες ήχους και η φωνή κόβεται ή δεν ακούγεται.
   let t=ctx.currentTime+0.6,isoT=null,isoF=0,isoN=null;try{window.__metSync&&__metSync(t-ctx.currentTime);}catch(e){}
-  let __m0,lastSk=null;const ev=[];
+  let __m0,lastSk=null,lastSylRaw="";const ev=[];
   // (29-10-2026) το ίσον σε κομμάτια ως 1,5″ (δεμένα μεταξύ τους): ακολουθεί ομαλά την Τονικότητα την ώρα που ψάλλει
   const flushIso=(tEnd)=>{if(iso&&isoT!==null&&tEnd>isoT){const N=isoN;let a=isoT,first=true;while(a<tEnd-1e-6){const aa=a,d=Math.min(1.5,tEnd-a),last=aa+d>=tEnd-1e-6,o=first?{soft:true,tail:last?0.35:0.07}:{tail:last?0.35:0.07};ev.push({t:aa,run:dt=>{let fi=safeF(N.idx,0,N.sc)*isoMul;while(fi<(isoMul<1?60:80))fi*=2;iso.note(aa+dt,fi,d,o);}});a+=d;first=false;}}isoT=null;};
   // (5-11-2026, v38) «Ανάσα» στο τέλος κάθε λέξης (όχι σε κάθε συλλαβή): η τελευταία νότα της λέξης κλείνει λίγο νωρίτερα
@@ -771,9 +771,9 @@ function playChoir(list,onEnd){
     if(!n.rest&&n.fx&&n.fx!==lastFx){const fx=n.fx;ev.push({t,run:()=>showFx(fx)});lastFx=fx;}
     if(n.rest){const tr=t;ev.push({t:tr,run:()=>mel.rest()});t+=dur;return;}
     const f=safeF(n.idx,n.acc,n.sc),tn=t,pet=n.pet;
-    const sk=n.l+"-"+n.i,cell=(data[n.l]&&data[n.l][n.i])||null,syl=(cell&&typeof cell[0]==="string")?cell[0]:"",newSyl=sk!==lastSk&&!!syl.trim();lastSk=sk;   // (22-10-2026) η συλλαβή, για τον «Ψάλτη με λόγια»
+    const sk=n.l+"-"+n.i,cell=(data[n.l]&&data[n.l][n.i])||null,syl0=(cell&&typeof cell[0]==="string")?cell[0]:"",newSyl=sk!==lastSk&&!!syl0.trim();lastSk=sk;const prevSyl=lastSylRaw,syl=newSyl&&window.Foni&&Foni.sylFix?Foni.sylFix(syl0,prevSyl):syl0;if(newSyl)lastSylRaw=(syl!==syl0&&syl.length===1)?syl+"υ":syl0;   // (20-12-2026) «Πνε-υμα» → «πνε-βμα», όχι «πνι»   // (22-10-2026) η συλλαβή, για τον «Ψάλτη με λόγια»
     const nj=brOn?brNext(k):-1,brk=nj>=0&&brStart.has(nj),pdur=brk?dur-Math.min(0.14,dur*0.3):dur,det=brOn&&brStart.has(k);
-    ev.push({t:tn,run:dt=>mel.note(tn+dt,safeF(n.idx,n.acc,n.sc),pdur,{detached:det,tail:brk?0.07:undefined,nm:["Ni","Pa","Vou","Ga","Di","Ke","Zo"][((n.idx%7)+7)%7],pet,syl:newSyl?syl:"",newSyl})});
+    ev.push({t:tn,run:dt=>mel.note(tn+dt,safeF(n.idx,n.acc,n.sc),pdur,{detached:det,tail:brk?0.07:undefined,nm:["Ni","Pa","Vou","Ga","Di","Ke","Zo"][((n.idx%7)+7)%7],pet,syl:newSyl?syl:"",prevSyl:newSyl?prevSyl:"",newSyl})});
     if(iso){const isc=n.isc||n.sc,fi=safeF(n.ison,0,isc);if(isoT===null||Math.abs(fi-isoF)>0.5){flushIso(t);isoT=t;isoF=fi;isoN={idx:n.ison,sc:isc};}}   // (7-11-2026, v40) το ίσον δεν αλλάζει ύψος στις φθορές της μελωδίας
     if(n.l>=0){const th=t,hid=n.l+"-"+n.i;ev.push({t:th,run:dt=>hlMark(th+dt,hid)});}
     t+=dur;

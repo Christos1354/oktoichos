@@ -549,6 +549,20 @@
     const lc = after.length ? after[after.length - 1] : null;
     return { main: on.length ? on[on.length - 1] : null, extra: on.slice(-3, -1), v: T[vi].v, coda: lc === "s" || lc === "ks" || lc === "ps" ? "s" : (lc === "n" ? "n" : null) };
   }
+  // (20-12-2026) Προφορά στα βιβλία: τα βιβλία χωρίζουν το «Πνεύματι» σε «Πνε-ευ-μα-τι» ή «Πνε-υμα-τι».
+  // Το «υ» που ακολουθεί «α/ε/η» της προηγούμενης συλλαβής είναι το δεύτερο μισό του «αυ/ευ» και λέγεται «β» ή «φ», όχι «ι».
+  // «υ» μόνο του (μέλισμα): συνεχίζει το ίδιο φωνήεν. Διορθώνει και το «µ» (σύμβολο «μικρό») σε «μ».
+  function sylFix(syl, prev) {
+    const s = String(syl || "").replace(/\u00b5/g, "μ");
+    const p = String(prev || "").replace(/\u00b5/g, "μ").normalize("NFD").replace(/[\u0300-\u036f\u0345]/g, "").toLowerCase().replace(/[^α-ως]/g, "");
+    const x = s.normalize("NFD").replace(/[\u0300-\u0307\u0309-\u036f\u0345]/g, "").toLowerCase();   // κρατά τα διαλυτικά (ϋ = ι)
+    if (!/^υ(?!\u0308)/.test(x) || !/[αεη]$/.test(p)) return s;
+    const rest = x.slice(1).replace(/[^α-ως]/g, "");
+    if (/^[αεηιουω]/.test(rest)) return s;
+    if (!rest) return p.slice(-1);
+    return (/^[πτκφθσξψχς]/.test(rest) ? "φ" : "β") + rest;
+  }
+  const endsAuEu = prev => /[αεη]υ$/.test(String(prev || "").normalize("NFD").replace(/[\u0300-\u036f\u0345]/g, "").toLowerCase().replace(/[^α-ως]/g, ""));
   function lySet() { const S = window.FONI_SETS && window.FONI_SETS.christos_v; return S && S.logia ? S.logia : null; }
   function lyBuf(n) { if (!n._b || n._b.ctx !== ctx) n._b = { ctx, b: window.FONI_ADPCM(ctx, n) }; return n._b.b; }
   function lyPick(arr, f) { let s = arr[0], bd = 1e9; for (const x of arr) { const d = Math.abs(Math.log(f / x.hz)); if (d < bd) { bd = d; s = x; } } return s; }
@@ -609,6 +623,7 @@
         const S = lySet(); if (!S || dead || !isFinite(f) || f <= 0 || !isFinite(t) || !isFinite(dur)) return; opts = opts || {};
         const end = t + dur, legato = cur && !opts.detached && Math.abs(t - cur.lastEnd) < 0.03;
         let P = opts.newSyl && opts.syl ? lyParse(opts.syl) : null;
+        if (P && P.main && opts.prevSyl && endsAuEu(opts.prevSyl) && P.extra.indexOf("v") < 0 && P.extra.indexOf("f") < 0) P.extra = [/^(p|t|k|f|th|s|x|ts|ks|ps)$/.test(P.main) ? "f" : "v"].concat(P.extra).slice(-2);   // (20-12-2026) «Πνευ-μα» = πνεβ-μα
         // συλλαβή χωρίς σύμφωνο με το ίδιο φωνήεν, δεμένη: συνεχίζει το ίδιο φωνήεν με ένα μικρό «άρθρωμα»
         if (P && legato && !P.main && !P.extra.length && P.v === cur.v) {
           const g = cur.rec.g.gain, a = Math.max(t - 0.03, ctx.currentTime);
@@ -749,9 +764,10 @@
     a: [730, 1090, 2440], e: [530, 1840, 2480], i: [300, 2200, 3000], o: [500, 850, 2450], u: [330, 800, 2380] };
   function fsVowel(syl) {
     const s = String(syl || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^α-ως]/g, "");
-    const m = /(ου|αι|ει|οι|υι|[αεηιουω])[^αεηιουω]*$/.exec(s);
+    const m = /(ου|αι|ει|οι|υι|αυ|ευ|ηυ|[αεηιουω])[^αεηιουω]*$/.exec(s);   // (20-12-2026) «αυ/ευ/ηυ» = α/ε/ι (πριν: «Πνευ» ακουγόταν «πνι»)
     if (!m) return null;
     const v = m[1];
+    if (v === "αυ") return "a"; if (v === "ευ") return "e"; if (v === "ηυ") return "i";
     return v === "ου" ? "u" : v === "αι" ? "e" : (v === "ει" || v === "οι" || v === "υι" || v === "η" || v === "ι" || v === "υ") ? "i" : (v === "ο" || v === "ω") ? "o" : v === "ε" ? "e" : "a";
   }
   const fsWaves = {}; let fsNoiseCtx = null, fsNoise = null;
@@ -863,5 +879,5 @@
     active.clear();
   }
 
-  window.Foni = { _ly: lyParse, setup, load, has, line, piano, stopAll, setReverb, _ps: { psMarks, psPrep, psRender, vowelOf, parseSyl, plan }, input: () => bus, sets: () => Object.keys(window.FONI_SETS || {}) };
+  window.Foni = { _ly: lyParse, sylFix, setup, load, has, line, piano, stopAll, setReverb, _ps: { psMarks, psPrep, psRender, vowelOf, parseSyl, plan }, input: () => bus, sets: () => Object.keys(window.FONI_SETS || {}) };
 })();
