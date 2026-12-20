@@ -1078,7 +1078,12 @@ document.getElementById("copyBtn").onclick=async()=>{
       new MutationObserver(()=>{if(wrap.dataset.fl==="1"&&!br.children.length&&FQI>=0){wrap.dataset.fl="";wrap.style.cssText="margin:8px 0";}}).observe(br,{childList:true});},50);
     // ήρθες από την Εύρεση της Βιβλιοθήκης: η λέξη χρωματίζεται αμέσως στη σελίδα
     const uq=new URLSearchParams(location.search).get("q");
-    if(uq){bq.value=uq;const sp=Number(new URLSearchParams(location.search).get("page")||0);setTimeout(()=>fqRun(sp||1),900);}}
+    if(uq){bq.value=uq;const sp=Number(new URLSearchParams(location.search).get("page")||0);
+      // (20-12-2026, 14:40) ξαναδοκιμάζει ώσπου να φορτώσει η σελίδα (κινητό, μεγάλο βιβλίο): η φράση έρχεται μπροστά σου χρωματισμένη
+      let tries=0;const go=()=>{tries++;FQX=null;fqRun(sp||1);if(FQH.length){br.innerHTML="";return;}
+        if(tries<20){setTimeout(go,700);return;}
+        const fo=document.getElementById("fqOpen");if(fo&&bq.parentElement.dataset.fl!=="1")fo.click();};
+      setTimeout(go,900);}}
   window.__okt={jumpTo:(pn)=>{let pg=PAGES.findIndex(P=>P.pageNo>=pn);if(pg<0)pg=PAGES.length-1;wake(pg);wake(pg+1);
       const l=LINES_OF[pg][0];let id=null;if(l!==undefined){const i=data[l].findIndex(x=>Array.isArray(x));if(i>=0)id=l+"-"+i;}
       selStart=null;selEnd=null;resumeId=id;setPlayBtn();setTimeout(()=>pageEls[pg].scrollIntoView({block:"start"}),60);return pg;},
