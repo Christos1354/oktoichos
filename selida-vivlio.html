@@ -268,12 +268,12 @@
 </div></div>
 
 <script src="foni-xorodia.js?v=3"></script>
-<script src="foni-psaltis.js?v=3"></script>
-<script src="foni-christos.js?v=2"></script>
+<script src="foni-psaltis.js?v=4"></script>
+<script src="foni-christos.js?v=3"></script>
 <script src="foni-christos-par.js?v=2"></script>
 <script src="foni-christos-aa.js?v=2"></script>
 <script src="foni-christos-mm.js?v=1"></script>
-<script src="foni.js?v=20"></script>
+<script src="foni.js?v=21"></script>
 <script src="anagnostis-vivlion.js?v=16"></script>
 <script>
 /* (8-11-2026) ΕΥΡΕΣΗ χωρίς ορθογραφία: η=ι=υ=ει=οι, ω=ο, αι=ε, διπλά γράμματα = ένα, χωρίς τόνους.
@@ -588,7 +588,7 @@ async function loadVoice(){const k=voiceSel();
     if(!(window.FONI_SETS&&FONI_SETS.christos_g)){document.getElementById("voiceSel").value="christos_aa";if(m)m.textContent="⚠ Η φωνή «συνεχής» δεν κατέβηκε (δες τη σύνδεση) — ψάλλει η «Χρίστος «α» καθαρή».";return loadVoice();}}
   // (13-11-2026) «Χρίστος με λόγια», έκδοση 2: τα δείγματα (12 MB) κατεβαίνουν μόνο όταν διαλέξεις αυτή τη φωνή
   if(k==="christos_v"&&!(window.FONI_SETS&&FONI_SETS.christos_v)){const m=document.getElementById("msg");if(m)m.textContent="⏳ Φέρνω τη φωνή «Χρίστος με λόγια»…";
-    try{await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="foni-christos-logia.js?v=6";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});}catch(e){}
+    try{await new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="foni-christos-logia.js?v=7";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});}catch(e){}
     if(m)m.textContent="";
     if(!(window.FONI_SETS&&FONI_SETS.christos_v)){document.getElementById("voiceSel").value="christos_par";if(m)m.textContent="⚠ Η φωνή «με λόγια» δεν κατέβηκε (δες τη σύνδεση) — ψάλλει η «Χρίστος · παραλλαγή».";return loadVoice();}}if(window.Foni){ensureCtx();Foni.setup(ctx);Foni.setReverb(Number(document.getElementById("revAmt").value));}
   if((k.indexOf("xorodia")===0||k.indexOf("psaltis")===0||k.indexOf("christos")===0)&&!isChoir()){choirFail();return loadVoice();}   // εφεδρική φωνή αν δεν φόρτωσε η χορωδία
@@ -606,9 +606,9 @@ function makeSampleVoice(level){
   return {kind:"s",params:[s.playbackRate],conv:f=>f/VOICE_F0,out,stop:()=>s.stop(),level:level};
 }
 function makeSynthVoice(){
-  const o1=ctx.createOscillator();o1.type="sawtooth";o1.detune.value=-2;   // (20-12-2026) ±2 σεντς γύρω από τη σωστή νότα, χωρίς τρέμολο: ακριβές ύψος
-  const o2=ctx.createOscillator();o2.type="sawtooth";o2.detune.value=2;
-  const vib=ctx.createOscillator();vib.frequency.value=5.3;const vg=ctx.createGain();vg.gain.value=0;vib.connect(vg);vg.connect(o1.detune);vg.connect(o2.detune);
+  const o1=ctx.createOscillator();o1.type="sawtooth";   // (20-12-2026, 14:30) επαναφορά με επιφύλαξη: ξανά το κυματισμό όπως πριν τις 12:46
+  const o2=ctx.createOscillator();o2.type="sawtooth";o2.detune.value=6;
+  const vib=ctx.createOscillator();vib.frequency.value=5.3;const vg=ctx.createGain();vg.gain.value=5;vib.connect(vg);vg.connect(o1.detune);vg.connect(o2.detune);
   const src=ctx.createGain();src.gain.value=0.5;o1.connect(src);o2.connect(src);
   const out=ctx.createGain();out.gain.value=0;
   [[700,7,1.0],[1150,9,0.55],[2600,12,0.18]].forEach(([f,q,gn])=>{const b=ctx.createBiquadFilter();b.type="bandpass";b.frequency.value=f;b.Q.value=q;const g=ctx.createGain();g.gain.value=gn;src.connect(b);b.connect(g);g.connect(out);});
