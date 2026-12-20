@@ -107,7 +107,7 @@
     g.gain.setValueAtTime(0, t0);
     g.gain.linearRampToValueAtTime(level, t0 + fadeIn);
     // (9-11-2026, v44) πεταστή: ΚΑΝΕΝΑ ανέβασμα στο ύψος — μόνο ένα διακριτικό, καθαρό «άνοιγμα» της φωνής
-    if (opts && opts.pet && t1 > t0 + fadeIn + 0.2) { const a = t0 + fadeIn; g.gain.setValueAtTime(level, a); g.gain.linearRampToValueAtTime(level * 1.15, a + 0.06); g.gain.linearRampToValueAtTime(level, a + 0.2); }
+    if (opts && opts.pet && t1 > t0 + fadeIn + 0.2) { const a = t0 + fadeIn; g.gain.setValueAtTime(level, a); g.gain.linearRampToValueAtTime(level * 1.05, a + 0.1); g.gain.linearRampToValueAtTime(level, a + 0.2); }
     g.gain.setValueAtTime(level, Math.max(t0 + fadeIn + ((opts && opts.pet && t1 > t0 + fadeIn + 0.2) ? 0.2 : 0), t1));
     g.gain.linearRampToValueAtTime(0, t1 + fadeOut);
     const st0 = Math.max(0, t0 - pre);
@@ -722,7 +722,7 @@
         }
         if (opts.pet && dur > 0.2) {   // πεταστή: ήπιο, καθαρό «άνοιγμα» της φωνής (χωρίς άνοδο ύψους)
           const L = this.level * 1, a = Math.max(ctx.currentTime, t);
-          try { lg.gain.setValueAtTime(L, a); lg.gain.linearRampToValueAtTime(L * 1.12, a + 0.06); lg.gain.linearRampToValueAtTime(L, a + 0.2); } catch (e) { }
+          try { lg.gain.setValueAtTime(L, a); lg.gain.linearRampToValueAtTime(L * 1.05, a + 0.1); lg.gain.linearRampToValueAtTime(L, a + 0.2); } catch (e) { }
         }
         fadeEnd(cur, end, tail);
       },
@@ -742,8 +742,9 @@
   const FS_KEYS = { fsynth_a: 0, fsynth_v: 1, fsynth_w: 1 };
   // (13-12-2026) ρυθμίσεις χρώματος: fsynth_w = «βαθιά και ζεστή»: φορμάντες λίγο χαμηλότερα (μεγαλύτερο «σώμα»), πιο μαλακές
   // ψηλές αρμονικές, περισσότερο στήθος, πιο αργό και πιο ήπιο τρέμολο. Το ύψος μένει μαθηματικά ακριβές, όπως και στις άλλες.
-  const FS_CFG = { fsynth_a: { fk: 1, roll: 1.15, chest: 0.45, vib: 4, vr: 5.1, lp: 0 }, fsynth_v: { fk: 1, roll: 1.15, chest: 0.45, vib: 4, vr: 5.1, lp: 0 },
-    fsynth_w: { fk: 0.88, roll: 1.45, chest: 0.9, vib: 3, vr: 4.6, lp: 3400 } };
+  // (20-12-2026) ΧΩΡΙΣ τρέμολο (vib: 0): κάθε νότα κρατά ΑΥΣΤΗΡΑ τη συχνότητά της · πεταστή με πολύ ήπιο άνοιγμα (+5%), όχι απότομο
+  const FS_CFG = { fsynth_a: { fk: 1, roll: 1.15, chest: 0.45, vib: 0, vr: 5.1, lp: 0 }, fsynth_v: { fk: 1, roll: 1.15, chest: 0.45, vib: 0, vr: 5.1, lp: 0 },
+    fsynth_w: { fk: 0.88, roll: 1.45, chest: 0.9, vib: 0, vr: 4.6, lp: 3400 } };
   const FS_VOW = {   // ανδρική φωνή: [F1, F2, F3] σε Hz
     a: [730, 1090, 2440], e: [530, 1840, 2480], i: [300, 2200, 3000], o: [500, 850, 2450], u: [330, 800, 2380] };
   function fsVowel(syl) {
@@ -840,7 +841,7 @@
         }
         if (opts.pet && dur > 0.2) {   // πεταστή: ήπιο «άνοιγμα»
           const L = this.level * 0.75, a = Math.max(ctx.currentTime, t);
-          try { lg.gain.setValueAtTime(L, a); lg.gain.linearRampToValueAtTime(L * 1.12, a + 0.06); lg.gain.linearRampToValueAtTime(L, a + 0.2); } catch (e) { }
+          try { lg.gain.setValueAtTime(L, a); lg.gain.linearRampToValueAtTime(L * 1.05, a + 0.1); lg.gain.linearRampToValueAtTime(L, a + 0.2); } catch (e) { }
         }
         arm(cur, tail);
       },

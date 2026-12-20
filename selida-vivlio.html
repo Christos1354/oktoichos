@@ -91,6 +91,8 @@
   .pgno{position:absolute;right:8px;top:-32px;pointer-events:none;background:rgba(14,24,56,.85);color:#e2bd5e;font-weight:bold;border-radius:10px;padding:2px 10px;font-size:16px}
   .hb{position:absolute;border-radius:10px;cursor:pointer}
   .hb.now{background:rgba(142,92,196,.20);outline:4px solid rgba(142,92,196,.85)}
+  .hb.fq{background:rgba(255,213,74,.42);outline:3px solid rgba(230,160,0,.95)}
+  .hb.fqnow{background:rgba(255,150,0,.5);outline:5px solid #e65c00}
   .hb.mine:not(.now){box-shadow:inset 0 -5px 0 rgba(30,111,217,.55)}
   .fixb{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:#fff;border:3px solid #1e6fd9;border-radius:10px;padding:0 4px;pointer-events:none;z-index:4;box-shadow:0 2px 8px rgba(0,0,0,.35)}
   .fixb svg{height:34px;width:auto;display:block}
@@ -229,7 +231,7 @@
 <div class="bar" id="mainBar" style="display:none">
   <button class="play" id="playBtn">▶ Ψάλλε</button>
   <button class="oct" id="apBtn">🎵 Απήχημα</button>
-  <button class="tbtn" id="tMinus" type="button" aria-label="Πιο αργά">−5</button><label>Ταχύτητα <input type="range" id="tempo" min="30" max="240" step="1" value="80"> <input type="number" id="tempoNum" min="30" max="240" step="1" inputmode="numeric" value="80" style="width:4.2em;font-size:20px;font-weight:700;text-align:center;padding:4px;border-radius:10px" aria-label="Χτύποι το λεπτό"><b id="tempoLbl" hidden>70</b> χτύποι/λεπτό</label><button class="tbtn" id="tPlus" type="button" aria-label="Πιο γρήγορα">+5</button> <label style="white-space:nowrap"><input type="checkbox" id="agAuto" checked style="width:22px;height:22px;vertical-align:middle"> Αυτόματη αγωγή</label> <b id="agLbl" style="color:#e2bd5e"></b> <b id="fxLbl" style="color:#9fe0a8"></b> <label style="white-space:nowrap">Κανονική <input type="number" id="tempoBase" min="30" max="240" step="1" inputmode="numeric" style="width:3.6em;font-size:18px;font-weight:700;text-align:center;padding:3px;border-radius:10px" aria-label="Κανονική ταχύτητα ύμνου (χτύποι το λεπτό)"></label>
+  <button class="tbtn" id="tMinus" type="button" aria-label="Πιο αργά">−5</button><label>Ταχύτητα <input type="range" id="tempo" min="30" max="240" step="1" value="130"> <input type="number" id="tempoNum" min="30" max="240" step="1" inputmode="numeric" value="130" style="width:4.2em;font-size:20px;font-weight:700;text-align:center;padding:4px;border-radius:10px" aria-label="Χτύποι το λεπτό"><b id="tempoLbl" hidden>70</b> χτύποι/λεπτό</label><button class="tbtn" id="tPlus" type="button" aria-label="Πιο γρήγορα">+5</button> <label style="white-space:nowrap"><input type="checkbox" id="agAuto" checked style="width:22px;height:22px;vertical-align:middle"> Αυτόματη αγωγή</label> <b id="agLbl" style="color:#e2bd5e"></b> <b id="fxLbl" style="color:#9fe0a8"></b> <label style="white-space:nowrap">Κανονική <input type="number" id="tempoBase" min="30" max="240" step="1" inputmode="numeric" style="width:3.6em;font-size:18px;font-weight:700;text-align:center;padding:3px;border-radius:10px" aria-label="Κανονική ταχύτητα ύμνου (χτύποι το λεπτό)"></label>
   <button class="oct" id="octDown">▼ Οκτάβα</button>
   <label>Τονικότητα <input type="range" id="pitch" min="0" max="1" step="0.016666666666666666" value="0.2"><span id="pitchLbl"></span></label> <button class="tbtn" id="pitchNom" type="button" title="Η κανονική τονικότητα της φωνής">⟲ Κανονική</button>
   <button class="oct" id="octUp">▲ Οκτάβα</button>
@@ -271,7 +273,7 @@
 <script src="foni-christos-par.js?v=2"></script>
 <script src="foni-christos-aa.js?v=2"></script>
 <script src="foni-christos-mm.js?v=1"></script>
-<script src="foni.js?v=18"></script>
+<script src="foni.js?v=19"></script>
 <script src="anagnostis-vivlion.js?v=16"></script>
 <script>
 /* (8-11-2026) ΕΥΡΕΣΗ χωρίς ορθογραφία: η=ι=υ=ει=οι, ω=ο, αι=ε, διπλά γράμματα = ένα, χωρίς τόνους.
@@ -313,11 +315,17 @@ function evIndex(D){
 }
 // βρίσκει τη φράση q σε κωδικοποιημένο κείμενο, μόνο σε αρχή συλλαβής
 function evQ(q){ return evFold(q).replace(/\s+/g,"").replace(/(.)\1+/g,"$1"); }
-function evHit(code,qq){
-  const low=code.toLowerCase(); let i=low.indexOf(qq);
-  while(i>=0){ const c=code[i]; if(c!==c.toLowerCase()) return true; i=low.indexOf(qq,i+1); }
-  return false;
+// (20-12-2026) «γγ», «γκ» και «γ» ταιριάζουν μεταξύ τους (στο βιβλίο το «άγ-γε-λοι» είναι σε δύο συλλαβές)
+const evRxC={};
+function evRx(qq){ if(!evRxC[qq]){ let s=""; for(const ch of qq) s+=(ch==="g"||ch==="γ")?"(?:g|γκ|γ)":ch.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); evRxC[qq]=s; } return new RegExp(evRxC[qq],"g"); }
+// όλες οι θέσεις όπου βρίσκεται η φράση, μόνο σε αρχή συλλαβής: [[αρχή,τέλος],…]
+function evAll(code,qq,max){
+  const low=code.toLowerCase(), rx=evRx(qq), out=[]; let m;
+  while((m=rx.exec(low))&&out.length<(max||1e9)){ const i=m.index; if(!m[0].length){ rx.lastIndex++; continue; }
+    if(code[i]!==low[i]){ out.push([i,i+m[0].length]); rx.lastIndex=i+m[0].length; } else rx.lastIndex=i+1; }
+  return out;
 }
+function evHit(code,qq){ return evAll(code,qq,1).length>0; }
 // για τίτλους: κάθε λέξη της εύρεσης να είναι αρχή κάποιας λέξης του τίτλου
 function evTitleHit(title,qwords){
   const tw=evFold(title).split(/\s+/).filter(Boolean);
@@ -336,7 +344,8 @@ function showAg(g){const l=document.getElementById("agLbl");if(!l)return;const v
 const FX_N={hard:"σκληρό χρωματικό (Πλ. Β΄)",soft:"μαλακό χρωματικό (Β΄)",dia:"διατονικό",zygos:"Ζυγός",kliton:"Κλιτόν",spathi:"Σπάθη",g:"Γ΄ (εναρμόνιο)",vary:"Βαρύς"};
 let lastFx=null;
 function showFx(t){const l=document.getElementById("fxLbl");if(!l)return;l.textContent=t?("🎼 Κλίμακα: "+t):"";}
-function BOOT(D){
+function BOOT(D){var FQS={},FQN={};   // (20-12-2026) εύρεση: χρωματισμένες συλλαβές
+
 const G={"ison": {"c": "", "w": 1.524, "a": {"yfenAbove": [0.93, 0.641], "yfenBelow": [0.929, -0.04], "koronis": [0.783, 0.801], "endofonon": [0.802, -0.062], "measureNumber": [0.172, 0.753], "isonIndicator": [0.792, 0.913], "gorgonBottom": [0.713, 0.125], "heteronConnecting": [1.7, -0.019], "heteron": [1.027, 0.207], "omalonConnecting": [1.471, 0.133], "omalon": [1.031, 0.133], "apli": [0.803, 0.052], "antikenoma": [0.82, 0.165], "noteTop": [0.314, 0.676], "fthoraBottom": [0.789, 0.209], "fthoraTop": [0.788, 0.507], "diesis": [0.4, 0.133], "yfesis": [1.316, 0.619], "psifiston": [0.84, 0.113], "klasmaTop": [0.873, 0.487], "gorgonTop": [0.786, 0.505]}}, "oligon": {"c": "", "w": 1.515, "a": {"yfenAbove": [0.93, 0.641], "yfenBelow": [0.929, -0.04], "koronis": [0.686, 0.801], "endofonon": [0.802, -0.062], "measureNumber": [0.172, 0.753], "isonIndicator": [0.792, 0.913], "gorgonBottom": [0.667, 0.125], "heteronConnecting": [1.692, -0.019], "heteron": [1.087, 0.227], "omalon": [1.031, 0.133], "omalonConnecting": [1.471, 0.133], "apli": [0.803, 0.052], "antikenoma": [0.82, 0.165], "noteTop": [0.314, 0.676], "fthoraTop": [0.788, 0.507], "fthoraBottom": [0.789, 0.209], "diesis": [0.4, 0.133], "yfesis": [1.316, 0.619], "klasmaTop": [0.793, 0.487], "psifiston": [0.84, 0.113], "gorgonTop": [0.78, 0.5]}}, "apostrofos": {"c": "", "w": 0.703, "a": {"omalonConnecting": [1.044, 0.089], "yfenAbove": [0.47, 0.891], "yfenBelow": [0.509, -0.04], "koronis": [0.37, 0.891], "endofonon": [0.502, -0.126], "heteronConnecting": [0.879, -0.019], "measureNumber": [0.172, 0.783], "isonIndicator": [0.366, 0.939], "gorgonBottom": [0.348, -0.018], "apli": [0.5, 0.013], "antikenoma": [0.461, 0.101], "noteTop": [0.17, 0.643], "fthoraTop": [0.386, 0.642], "fthoraBottom": [0.34, 0.099], "gorgonTop": [0.4, 0.58], "diesis": [0.233, 0.1], "yfesis": [0.648, 0.557], "klasmaTop": [0.408, 0.567]}}, "petasti": {"c": "", "w": 1.243, "a": {"yfenAbove": [0.792, 1.049], "yfenBelow": [0.769, -0.04], "koronis": [0.73, 1.046], "endofonon": [0.772, -0.127], "heteronConnecting": [1.316, -0.019], "yfesis": [1.113, 0.691], "measureNumber": [0.172, 0.743], "isonIndicator": [0.664, 0.913], "apli": [0.765, -0.026], "antikenoma": [0.713, 0.062], "fthoraBottom": [0.352, 0.162], "noteTop": [0.214, 0.636], "fthoraTop": [0.656, 0.6], "diesis": [0.464, 0.147], "psifiston": [0.795, 0.14], "klasmaBottom": [0.8, 0.083]}}, "elafron": {"c": "", "w": 1.243, "a": {"yfenAbove": [0.65, 0.901], "yfenBelow": [0.659, -0.04], "koronis": [0.56, 0.746], "endofonon": [0.632, -0.037], "measureNumber": [0.172, 0.613], "isonIndicator": [0.528, 0.939], "gorgonBottom": [0.487, -0.018], "heteronConnecting": [1.42, -0.019], "omalonConnecting": [1.241, 0.089], "apli": [0.588, -0.043], "antikenoma": [0.566, 0.07], "noteTop": [0.242, 0.703], "fthoraTop": [0.518, 0.66], "fthoraBottom": [0.609, 0.07], "gorgonTop": [0.627, 0.58], "diesis": [0.427, 0.02], "yfesis": [0.98, 0.536], "klasmaTop": [0.56, 0.62]}}, "yporroi": {"c": "", "w": 0.4, "a": {"diesisSecondary": [0.587, 0.887], "yfesisSecondary": [-0.019, -0.223], "yfesis": [0.308, 0.609], "barline": [0.286, 0.59], "yfenAbove": [0.217, 0.887], "yfenBelow": [0.159, -0.04], "koronis": [0.21, 0.881], "endofonon": [0.192, -0.146], "heteronConnecting": [0.583, -0.019], "measureNumber": [0.072, 0.483], "isonIndicator": [0.212, 0.913], "heteron": [0.316, -0.086], "apli": [0.161, 0.012], "antikenoma": [0.197, 0.1], "noteTop": [0.156, 0.675], "fthoraTop": [0.308, 0.609], "fthoraBottom": [0.148, 0.101], "diesis": [0.267, 0.06], "gorgonTop": [0.4, 0.527]}}, "oligonKentimaBelow": {"c": "", "w": 1.515, "a": {"apli": [0.763, -0.168], "gorgonBottom": [0.45, 0.125], "yfenAbove": [0.93, 0.641], "yfenBelow": [0.929, -0.2], "koronis": [0.783, 0.801], "endofonon": [0.802, -0.062], "measureNumber": [0.172, 0.753], "isonIndicator": [0.792, 0.913], "heteronConnecting": [1.692, -0.051], "heteron": [1.027, -0.033], "omalon": [1.033, -0.067], "omalonConnecting": [1.473, -0.053], "antikenoma": [0.82, -0.055], "noteTop": [0.314, 0.676], "fthoraTop": [0.788, 0.507], "fthoraBottom": [0.42, 0.107], "diesis": [0.4, 0.133], "yfesis": [1.316, 0.619], "klasmaTop": [0.793, 0.487], "gorgonTop": [0.78, 0.5], "psifiston": [0.84, 0.113]}}, "klasmaAbove": {"c": "", "w": 0.0, "a": {"klasmaTop": [0.084, 0.604]}}, "gorgonAbove": {"c": "", "w": 0.0, "a": {"gorgonTop": [0.0, 0.8]}}, "diesis2": {"c": "", "w": 0.0, "a": {"diesis": [0.196, 0.612]}}, "diesis4": {"c": "", "w": 0.0, "a": {"diesis": [0.177, 0.682]}}, "diesis6": {"c": "", "w": 0.0, "a": {"diesis": [0.152, 0.652]}}, "diesis8": {"c": "", "w": 0.0, "a": {"diesis": [0.012, 0.553]}}, "yfesis2": {"c": "", "w": 0.0, "a": {"yfesis": [-0.213, 0.452]}}, "yfesis4": {"c": "", "w": 0.0, "a": {"yfesis": [-0.134, 0.429]}}, "yfesis6": {"c": "", "w": 0.0, "a": {"yfesis": [-0.153, 0.456]}}, "yfesis8": {"c": "", "w": 0.0, "a": {"yfesis": [-0.159, 0.44]}}, "isonIndicatorNi": {"c": "", "w": 0.0, "a": {"isonIndicator": [0.0, 0.996]}}, "isonIndicatorPa": {"c": "", "w": 0.0, "a": {"isonIndicator": [0.0, 0.996]}}, "isonIndicatorVou": {"c": "", "w": 0.0, "a": {"isonIndicator": [0.0, 0.996]}}, "isonIndicatorGa": {"c": "", "w": 0.0, "a": {"isonIndicator": [0.0, 0.996]}}, "isonIndicatorDi": {"c": "", "w": 0.0, "a": {"isonIndicator": [0.0, 0.996]}}, "isonIndicatorKe": {"c": "", "w": 0.0, "a": {"isonIndicator": [0.0, 0.996]}}, "isonIndicatorZo": {"c": "", "w": 0.0, "a": {"isonIndicator": [0.0, 0.996]}}, "martyriaNoteNi": {"c": "", "w": 0.731, "a": {"barline": [0.517, 0.59], "agogi": [0.517, 0.417], "martyriaBottom": [0.487, -0.03], "fthoraTop": [0.517, 0.588]}}, "martyriaNotePa": {"c": "", "w": 0.737, "a": {"barline": [0.517, 0.59], "agogi": [0.517, 0.448], "martyriaBottom": [0.52, -0.047], "fthoraTop": [0.517, 0.59]}}, "martyriaNoteVou": {"c": "", "w": 0.701, "a": {"barline": [0.517, 0.59], "agogi": [0.517, 0.523], "martyriaBottom": [0.453, -0.04], "fthoraTop": [0.517, 0.651]}}, "martyriaNoteGa": {"c": "", "w": 0.692, "a": {"barline": [0.517, 0.59], "agogi": [0.517, 0.529], "martyriaBottom": [0.493, -0.027], "fthoraTop": [0.515, 0.613]}}, "martyriaNoteDi": {"c": "", "w": 0.738, "a": {"barline": [0.517, 0.59], "agogi": [0.539, 0.548], "martyriaBottom": [0.533, -0.027], "fthoraTop": [0.54, 0.653]}}, "martyriaNoteKe": {"c": "", "w": 0.746, "a": {"barline": [0.517, 0.59], "agogi": [0.517, 0.449], "fthoraTop": [0.517, 0.59], "martyriaBottom": [0.507, -0.027]}}, "martyriaNoteZo": {"c": "", "w": 0.783, "a": {"barline": [0.517, 0.59], "agogi": [0.517, 0.541], "martyriaBottom": [0.527, -0.033], "fthoraTop": [0.517, 0.64]}}, "martyriaDeltaBelow": {"c": "", "w": 0.0, "a": {"martyriaBottom": [0.002, 0.298]}}, "martyriaAlphaBelow": {"c": "", "w": 0.0, "a": {"martyriaBottom": [0.002, 0.328]}}, "martyriaLegetosBelow": {"c": "", "w": 0.0, "a": {"martyriaBottom": [0.002, 0.298]}}, "martyriaNanaBelow": {"c": "", "w": 0.0, "a": {"martyriaBottom": [0.002, 0.248]}}, "martyriaDeltaDottedBelow": {"c": "", "w": 0.0, "a": {"martyriaBottom": [0.002, 0.398]}}, "martyriaAlphaDottedBelow": {"c": "", "w": 0.0, "a": {"martyriaBottom": [0.001, 0.427]}}, "modeWordEchos": {"c": "", "w": 1.588, "a": {}}, "modeFourth": {"c": "", "w": 0.98, "a": {}}, "modeDi": {"c": "", "w": 1.073, "a": {"fthoraTop": [0.634, 0.94], "modeTop": [0.617, 0.981]}}, "petastiIson": {"c": "", "w": 1.318, "a": {"yfenAbove": [0.792, 1.049], "yfenBelow": [0.729, -0.04], "koronis": [0.73, 1.046], "endofonon": [0.772, -0.127], "heteronConnecting": [1.316, -0.019], "yfesis": [1.179, 0.915], "psifiston": [0.854, 0.14], "measureNumber": [0.172, 1.073], "isonIndicator": [0.714, 1.096], "apli": [0.765, -0.026], "antikenoma": [0.713, 0.062], "fthoraBottom": [0.352, 0.162], "noteTop": [0.298, 1.04], "fthoraTop": [0.734, 0.846], "diesis": [0.464, 0.147], "klasmaBottom": [0.8, 0.083]}}, "petastiOligon": {"c": "", "w": 1.367, "a": {"yfenAbove": [0.792, 1.049], "yfenBelow": [0.789, -0.04], "koronis": [0.73, 1.046], "endofonon": [0.772, -0.127], "heteronConnecting": [1.316, -0.019], "yfesis": [1.113, 0.991], "psifiston": [0.86, 0.14], "measureNumber": [0.172, 0.953], "isonIndicator": [0.724, 0.913], "apli": [0.785, -0.026], "antikenoma": [0.713, 0.062], "fthoraBottom": [0.352, 0.162], "noteTop": [0.214, 0.916], "fthoraTop": [0.734, 0.846], "klasmaBottom": [0.8, 0.083], "diesis": [0.464, 0.147]}}, "oligonKentimaMiddle": {"c": "", "w": 1.794, "a": {"gorgonBottom": [0.667, 0.125], "yfenAbove": [0.93, 0.641], "yfenBelow": [0.929, -0.04], "koronis": [0.783, 0.801], "endofonon": [0.802, -0.062], "measureNumber": [0.172, 0.753], "isonIndicator": [0.792, 0.913], "heteronConnecting": [1.97, -0.019], "heteron": [1.087, 0.227], "omalon": [1.031, 0.133], "omalonConnecting": [1.681, 0.133], "antikenoma": [0.82, 0.165], "apli": [0.803, 0.052], "noteTop": [0.314, 0.676], "fthoraTop": [0.788, 0.507], "fthoraBottom": [0.789, 0.209], "diesis": [0.4, 0.133], "yfesis": [1.316, 0.619], "klasmaTop": [0.793, 0.487], "gorgonTop": [0.708, 0.459], "psifiston": [0.84, 0.113]}}, "oligonKentimataAbove": {"c": "", "w": 1.465, "a": {"fthoraTopSecondary": [0.24, 0.48], "yfenAbove": [0.93, 0.901], "yfenBelow": [0.929, -0.04], "endofonon": [0.772, -0.047], "heteronConnecting": [1.594, -0.019], "omalonConnecting": [1.59, 0.13], "measureNumber": [0.172, 0.753], "isonIndicator": [0.71, 1.126], "antikenoma": [0.82, 0.165], "noteTop": [0.262, 0.561], "fthoraBottom": [0.746, 0.194], "fthoraTop": [0.767, 0.791], "diesis": [0.4, 0.133], "yfesis": [1.316, 0.619], "psifiston": [0.84, 0.113], "gorgonTop": [0.842, 0.767]}}, "antikenoma": {"c": "", "w": 0.0, "a": {"antikenoma": [0.008, 0.113]}}, "oligonYpsiliRight": {"c": "", "w": 1.515, "a": {"gorgonBottom": [0.667, 0.125], "yfenAbove": [0.93, 1.203], "yfenBelow": [0.929, -0.04], "koronis": [0.783, 0.801], "endofonon": [0.802, -0.062], "measureNumber": [0.172, 0.753], "isonIndicator": [0.792, 1.098], "heteronConnecting": [1.692, -0.019], "heteron": [1.087, 0.227], "omalon": [1.031, 0.133], "omalonConnecting": [1.471, 0.133], "antikenoma": [0.82, 0.165], "apli": [0.803, 0.052], "noteTop": [0.314, 0.676], "fthoraTop": [0.557, 0.489], "fthoraBottom": [0.789, 0.209], "diesis": [0.4, 0.133], "yfesis": [1.316, 0.619], "klasmaTop": [0.598, 0.487], "klasmaBottom": [0.785, 0.16], "gorgonTop": [0.708, 0.5], "psifiston": [0.84, 0.113]}}, "oligonKentimataBelow": {"c": "", "w": 1.515, "a": {"diesisSecondary": [1.596, 0.897], "yfesisSecondary": [0.425, -0.145], "barline": [0.277, 0.59], "yfenAbove": [0.93, 0.641], "yfenBelow": [0.929, -0.2], "koronis": [0.686, 0.801], "endofonon": [0.772, -0.277], "heteron": [1.087, 0.227], "heteronConnecting": [1.684, -0.138], "apli": [0.803, -0.198], "measureNumber": [0.172, 0.753], "diesis": [0.71, 0.133], "isonIndicator": [0.71, 0.913], "omalonConnecting": [1.46, -0.04], "omalon": [1.04, -0.12], "antikenoma": [0.82, -0.085], "noteTop": [0.262, 0.561], "fthoraBottom": [0.384, 0.16], "fthoraTop": [0.743, 0.515], "yfesis": [1.316, 0.619], "klasmaTop": [0.793, 0.487], "gorgonTop": [0.763, 0.505], "psifiston": [0.84, 0.113]}}};
 const FS=54; // μέγεθος χαρακτήρων
 const NAMES=["Νη","Πα","Βου","Γα","Δι","Κε","Ζω"];
@@ -505,7 +514,7 @@ function mkBoxes(pg){const P=PAGES[pg],pe=pageEls[pg];
   pe.querySelectorAll(".hb").forEach(e=>{delete cols[e.dataset.id];e.remove();});
   for(const l of LINES_OF[pg]){let k=0;data[l].forEach((s,i)=>{if(!Array.isArray(s))return;const b=BOX[l][k++];if(!b)return;const id=l+"-"+i,pos=posOf[id];
     const d=document.createElement("div");d.dataset.id=id;
-    d.className="hb"+(edits[id]?" mine":(s[8]?" q":""))+(pos===selStart?" st":"")+(pos===selEnd?" en":"")+((selStart!==null||selEnd!==null)&&pos>=(selStart??0)&&pos<=(selEnd??1e9)?" inrange":"")+(id===hlCurId?" now":"");
+    d.className="hb"+(edits[id]?" mine":(s[8]?" q":""))+(pos===selStart?" st":"")+(pos===selEnd?" en":"")+((selStart!==null||selEnd!==null)&&pos>=(selStart??0)&&pos<=(selEnd??1e9)?" inrange":"")+(id===hlCurId?" now":"")+(FQS[id]?" fq":"")+(FQN[id]?" fqnow":"");
     d.style.left=(b[0]/P.w*100)+"%";d.style.top=(b[1]/P.h*100)+"%";d.style.width=(b[2]/P.w*100)+"%";d.style.height=(b[3]/P.h*100)+"%";
     d.title="«"+s[0]+"»";wireBox(d,l,i,pos);pe.appendChild(d);cols[id]=d;
     if(edits[id]){try{const bd=document.createElement("div");bd.className="fixb";bd.innerHTML=neumeSVG(s);d.appendChild(bd);}catch(e){}}});}}
@@ -597,9 +606,9 @@ function makeSampleVoice(level){
   return {kind:"s",params:[s.playbackRate],conv:f=>f/VOICE_F0,out,stop:()=>s.stop(),level:level};
 }
 function makeSynthVoice(){
-  const o1=ctx.createOscillator();o1.type="sawtooth";
-  const o2=ctx.createOscillator();o2.type="sawtooth";o2.detune.value=6;
-  const vib=ctx.createOscillator();vib.frequency.value=5.3;const vg=ctx.createGain();vg.gain.value=5;vib.connect(vg);vg.connect(o1.detune);vg.connect(o2.detune);
+  const o1=ctx.createOscillator();o1.type="sawtooth";o1.detune.value=-2;   // (20-12-2026) ±2 σεντς γύρω από τη σωστή νότα, χωρίς τρέμολο: ακριβές ύψος
+  const o2=ctx.createOscillator();o2.type="sawtooth";o2.detune.value=2;
+  const vib=ctx.createOscillator();vib.frequency.value=5.3;const vg=ctx.createGain();vg.gain.value=0;vib.connect(vg);vg.connect(o1.detune);vg.connect(o2.detune);
   const src=ctx.createGain();src.gain.value=0.5;o1.connect(src);o2.connect(src);
   const out=ctx.createGain();out.gain.value=0;
   [[700,7,1.0],[1150,9,0.55],[2600,12,0.18]].forEach(([f,q,gn])=>{const b=ctx.createBiquadFilter();b.type="bandpass";b.frequency.value=f;b.Q.value=q;const g=ctx.createGain();g.gain.value=gn;src.connect(b);b.connect(g);g.connect(out);});
@@ -657,13 +666,13 @@ if(!document.getElementById('voiceSel').value)document.getElementById('voiceSel'
 try{const r=localStorage.getItem('okt-rev');if(r!==null)document.getElementById('revAmt').value=r;}catch(e){}
 (function(){const c=document.getElementById("agAuto");if(!c)return;try{c.checked=true;   /* (13-12-2026) η αυτόματη αγωγή ξεκινά πάντα ενεργή */}catch(e){}c.onchange=()=>{try{localStorage.setItem("okt-agauto",c.checked?"1":"0");}catch(e){}if(!c.checked){const l=document.getElementById("agLbl");if(l)l.textContent="";}};})();
 (function(){const t=document.getElementById("tempo"),l=document.getElementById("tempoLbl");
-  // (10-12-2026) ΚΑΝΟΝΙΚΗ ΤΑΧΥΤΗΤΑ: κάθε ύμνος ξεκινά στην κανονική (προεπιλογή 80 χτύποι/λεπτό). Ό,τι αλλάξεις εσύ ισχύει μόνο για τον ύμνο που παίζει·
+  // (10-12-2026) ΚΑΝΟΝΙΚΗ ΤΑΧΥΤΗΤΑ: κάθε ύμνος ξεκινά στην κανονική (προεπιλογή 130 χτύποι/λεπτό = μέτρια ταχύτητα · 20-12-2026). Ό,τι αλλάξεις εσύ ισχύει μόνο για τον ύμνο που παίζει·
   // στον επόμενο ύμνο (ή όταν ξανανοίξεις τη σελίδα) επιστρέφει στην κανονική. Η παλιά αποθηκευμένη ταχύτητα δεν χρησιμοποιείται πια.
-  window.OKT_BASE=function(){let b=80;try{const v=Number(localStorage.getItem("okt-bpm-base"));if(v>=30&&v<=240)b=Math.round(v);}catch(e){}return b;};
+  window.OKT_BASE=function(){let b=130;try{if(localStorage.getItem("okt-bpm-v130")!=="1"){localStorage.removeItem("okt-bpm-base");localStorage.setItem("okt-bpm-v130","1");}const v=Number(localStorage.getItem("okt-bpm-base"));if(v>=30&&v<=240)b=Math.round(v);}catch(e){}return b;};
   t.value=String(OKT_BASE());
   window.oktTempoReset=function(){const n=document.getElementById("tempoNum");t.value=String(OKT_BASE());t.dispatchEvent(new Event("input"));if(n)n.value=t.value;};
   const u=()=>{l.textContent=t.value;};t.addEventListener("input",u);u();
-  {const tb=document.getElementById("tempoBase");if(tb){tb.value=String(OKT_BASE());tb.onchange=()=>{let v=Math.round(Number(tb.value));if(!(v>=30))v=80;v=Math.min(240,v);tb.value=String(v);try{localStorage.setItem("okt-bpm-base",String(v));}catch(e){}oktTempoReset();};}}
+  {const tb=document.getElementById("tempoBase");if(tb){tb.value=String(OKT_BASE());tb.onchange=()=>{let v=Math.round(Number(tb.value));if(!(v>=30))v=130;v=Math.min(240,v);tb.value=String(v);try{localStorage.setItem("okt-bpm-base",String(v));}catch(e){}oktTempoReset();};}}
   // (4-11-2026) γράφεις τον αριθμό που θέλεις (π.χ. 82 ή 95)
   const n=document.getElementById("tempoNum");if(n){const sync=()=>{n.value=t.value;};sync();t.addEventListener("input",sync);
     const set=()=>{let v=Math.round(Number(n.value));if(!(v>=30))v=Number(t.value)||70;v=Math.min(240,v);t.value=String(v);n.value=String(v);t.dispatchEvent(new Event("input"));};
@@ -994,17 +1003,74 @@ document.getElementById("copyBtn").onclick=async()=>{
       const pn=(PAGES[LINEPG[l]]||{}).pageNo;stopAll();if(window.__oktReload&&pn)__oktReload(pn);else location.reload();};}
   if(cutUndo){let n0=0;try{n0=(JSON.parse(localStorage.getItem(CUTK)||"[]")||[]).length;}catch(e){}cutUndo.style.display=n0?"":"none";
     cutUndo.onclick=()=>{try{localStorage.removeItem(CUTK);}catch(e){}stopAll();const vp=window.__okt&&__okt.visiblePage?__okt.visiblePage():null;if(window.__oktReload&&vp)__oktReload(vp);else location.reload();};}
-  // (8-11-2026) 🔍 ΕΥΡΕΣΗ ΣΤΟ ΒΙΒΛΙΟ: λέξη ή στίχος, χωρίς ορθογραφία, από την αρχή της λέξης/συλλαβής
+  // (20-12-2026) 🔍 ΕΥΡΕΣΗ ΣΤΟ ΒΙΒΛΙΟ με ΕΠΙΣΗΜΑΝΣΗ: βρίσκει τη λέξη ή τη φράση ακριβώς πάνω στη σελίδα και τη χρωματίζει.
+  // Χωρίς ορθογραφία (η=ι=υ=ει=οι, ω=ο, αι=ε, χωρίς τόνους), μόνο από την αρχή συλλαβής. Ψάχνει και πέρα από το τέλος της γραμμής.
   const bq=document.getElementById("bkQ"),br=document.getElementById("bkRes");
-  if(bq&&br){let tq=0;bq.oninput=()=>{clearTimeout(tq);tq=setTimeout(()=>{br.innerHTML="";const qq=evQ(bq.value);if(qq.length<3)return;
-      const ix=window.__evBook||(()=>{try{return window.__evBook=evIndex({pages:PAGES.map(P=>({pageNo:P.pageNo,lines:P.lines})),lines:ORIGINAL,sect:SECT});}catch(e){return null;}})();
-      if(!ix){br.textContent="Η εύρεση δεν είναι έτοιμη ακόμα.";return;}
-      const hits=ix.p.filter(p=>evHit(p[1],qq)).slice(0,40);
-      if(!hits.length){br.innerHTML='<p style="font-size:19px;margin:6px">Δεν βρέθηκε σε αυτό το βιβλίο.</p>';return;}
-      hits.forEach(p=>{const b=document.createElement("button");b.type="button";const sc=ix.s&&ix.s[p[2]];
-        b.style.cssText="display:block;width:100%;text-align:left;font-size:19px;padding:10px 12px;margin:4px 0;border-radius:12px;border:2px solid #e2bd5e;background:#172a5e;color:#f6ecd4";
-        b.textContent="📄 Σελίδα "+p[0]+(sc&&sc[0]?" · "+String(sc[0]).slice(0,40):"")+(sc&&sc[1]?" · "+sc[1]:"");
-        b.onclick=()=>{br.innerHTML="";const ps=window.__okt.pages();if(ps.indexOf(p[0])>=0)__okt.jumpTo(p[0]);else if(window.__oktReload)__oktReload(p[0]);else __okt.jumpTo(p[0]);};br.appendChild(b);});},350);};}
+  let FQX=null,FQH=[],FQI=-1;
+  function fqBuild(){const it=[];data.forEach((line,l)=>line.forEach((s,i)=>{if(Array.isArray(s)&&typeof s[0]==="string")it.push({s:s[0],id:l+"-"+i,l});}));
+    const ch=[],own=[],pos=[],first=[];
+    it.forEach((x,ix)=>{const f=evFold(x.s).replace(/\s+/g,"");let fst=true,p=-1,ownN=0,col=false;
+      for(const c of f){if(ch.length&&ch[ch.length-1].toLowerCase()===c){if(fst){ch[ch.length-1]=ch[ch.length-1].toUpperCase();col=true;fst=false;}if(p<0)p=ch.length-1;continue;}
+        ch.push(fst?c.toUpperCase():c);own.push(ix);ownN++;if(p<0)p=ch.length-1;fst=false;}
+      pos.push(p);x.own=ownN;x.col=col;});
+    const code=ch.join(""),PK=[],PV=[];pos.forEach((p,k)=>{if(p>=0){PK.push(k);PV.push(p);}});return {it,code,low:code.toLowerCase(),pos,PK,PV};}
+  function fqFind(qq){const X=FQX||(FQX=fqBuild()),out=[];
+    evAll(X.code,qq,300).forEach(([i,e])=>{let lo=0,hi=X.PV.length;
+        while(lo<hi){const m=(lo+hi)>>1;if(X.PV[m]<i)lo=m+1;else hi=m;}
+        const ids=[];let a=-1,b=-1;for(let j=lo;j<X.PV.length&&X.PV[j]<e;j++){const k=X.PK[j];if(a<0)a=k;b=k;ids.push(X.it[k].id);}
+        if(a>=0){const P=PAGES[LINEPG[X.it[a].l]];out.push({a,b,ids,page:P?P.pageNo:0});}});
+    return out;}
+  function fqSnip(h){const X=FQX,toks=[];for(let k=Math.max(0,h.a-9);k<=Math.min(X.it.length-1,h.b+9);k++){const x=X.it[k];if(!x.own)continue;
+      let raw=String(x.s).trim().toLowerCase();const hit=k>=h.a&&k<=h.b;
+      if(x.col&&toks.length){raw=raw.slice(1);const t=toks[toks.length-1];t.t+=raw;t.h=t.h||hit;}else toks.push({t:raw,h:hit});}
+    return toks.map(t=>t.h?'<mark style="background:#ffd54a;color:#0e1838;border-radius:4px;padding:0 2px;font-weight:800">'+esc2(t.t)+'</mark>':esc2(t.t)).join(" ");}
+  function esc2(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+  function fqPaint(){Object.keys(cols).forEach(id=>{const d=cols[id];if(!d)return;d.classList.toggle("fq",!!FQS[id]);d.classList.toggle("fqnow",!!FQN[id]);});}
+  function fqClear(){FQS={};FQN={};FQH=[];FQI=-1;fqPaint();const nb=document.getElementById("fqBar");if(nb)nb.style.display="none";}
+  function fqBar(){let nb=document.getElementById("fqBar");
+    if(!nb){nb=document.createElement("div");nb.id="fqBar";
+      nb.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:60;display:none;gap:6px;align-items:center;background:rgba(14,24,56,.97);border:3px solid #ffd54a;border-radius:18px;padding:6px 8px;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:98vw;flex-wrap:nowrap;justify-content:center;white-space:nowrap";
+      const B=(t,f,bg)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.style.cssText="font-size:20px;font-weight:800;padding:8px 11px;border-radius:12px;border:3px solid #e2bd5e;background:"+(bg||"#172a5e")+";color:"+(bg?"#0e1838":"#f6ecd4")+";cursor:pointer";b.onclick=f;nb.appendChild(b);return b;};
+      B("◀",()=>fqGo(FQI-1));const lab=document.createElement("b");lab.id="fqLab";lab.style.cssText="font-size:18px;color:#ffd54a;text-align:center;line-height:1.15";nb.appendChild(lab);
+      B("▶",()=>fqGo(FQI+1));B("▶ Ψάλλε",()=>{const h=FQH[FQI];if(!h)return;const pb=document.getElementById("playBtn");if(!pb)return;if(/Σταμάτα/.test(pb.textContent))pb.click();selStart=null;selEnd=null;resumeId=h.ids[0];setPlayBtn();pb.click();},"#e2bd5e");
+      B("✕",()=>{fqClear();});document.body.appendChild(nb);}
+    return nb;}
+  function fqGo(k){if(!FQH.length)return;FQI=(k+FQH.length)%FQH.length;const h=FQH[FQI];FQN={};h.ids.forEach(id=>FQN[id]=1);
+    const pg=LINEPG[Number(h.ids[0].split("-")[0])];wake(pg-1);wake(pg);wake(pg+1);fqPaint();
+    const nb=fqBar();nb.style.display="flex";const lab=document.getElementById("fqLab");lab.innerHTML=(FQI+1)+" / "+FQH.length+"<br>σελ. "+h.page;
+    if(!document.getElementById("playBtn")||!/Σταμάτα/.test(document.getElementById("playBtn").textContent)){selStart=null;selEnd=null;resumeId=h.ids[0];setPlayBtn();}
+    setTimeout(()=>{const d=cols[h.ids[0]];if(d)d.scrollIntoView({block:"center",behavior:"smooth"});else if(pageEls[pg])pageEls[pg].scrollIntoView({block:"start"});},120);}
+  function fqRun(startPage){br.innerHTML="";const qq=evQ(bq.value);if(qq.length<2){fqClear();return;}
+    let hits=[];try{hits=fqFind(qq);}catch(e){console.error(e);}
+    FQS={};hits.forEach(h=>h.ids.forEach(id=>FQS[id]=1));FQH=hits;FQN={};fqPaint();
+    // σελίδες έξω από όσες είναι φορτωμένες τώρα (μεγάλο βιβλίο στο κινητό): από το ευρετήριο όλου του βιβλίου
+    const have=new Set(PAGES.map(P=>P.pageNo)),far=[];
+    try{const ix=window.__evBook;if(ix&&ix.p)ix.p.forEach(p=>{if(!have.has(p[0])&&evHit(p[1],qq))far.push(p);});}catch(e){}
+    const head=document.createElement("p");head.style.cssText="font-size:20px;margin:8px 4px;font-weight:800;color:#0e1838";
+    head.textContent=hits.length||far.length?"✓ Βρέθηκε "+(hits.length+far.length)+(hits.length+far.length===1?" φορά":" φορές")+" · πάτα για να πας εκεί":"Δεν βρέθηκε σε αυτό το βιβλίο.";br.appendChild(head);
+    const box=document.createElement("div");box.style.cssText="max-height:46vh;overflow:auto";br.appendChild(box);
+    hits.slice(0,120).forEach((h,k)=>{const b=document.createElement("button");b.type="button";
+      b.style.cssText="display:block;width:100%;text-align:left;font-size:20px;line-height:1.5;padding:10px 12px;margin:4px 0;border-radius:12px;border:2px solid #e2bd5e;background:#172a5e;color:#f6ecd4;cursor:pointer";
+      b.innerHTML='<b style="color:#e2bd5e">📄 σελ. '+h.page+'</b> · …'+fqSnip(h)+'…';b.onclick=()=>{br.innerHTML="";fqGo(k);};box.appendChild(b);});
+    far.slice(0,60).forEach(p=>{const b=document.createElement("button");b.type="button";const sc=ix2(p);
+      b.style.cssText="display:block;width:100%;text-align:left;font-size:20px;padding:10px 12px;margin:4px 0;border-radius:12px;border:2px solid #e2bd5e;background:#172a5e;color:#f6ecd4;cursor:pointer";
+      b.textContent="📄 Σελίδα "+p[0]+(sc?" · "+sc:"")+" (ανοίγει εκεί, με επισήμανση)";b.onclick=()=>{if(window.__oktReload){const u=new URL(location.href);u.searchParams.set("q",bq.value);history.replaceState(null,"",u.toString());__oktReload(p[0]);}};box.appendChild(b);});
+    if(hits.length){let k=0;if(startPage){const j=hits.findIndex(h=>h.page>=startPage);if(j>=0)k=j;}if(startPage){br.innerHTML="";fqGo(k);}}
+    try{const u=new URL(location.href);u.searchParams.set("q",bq.value);history.replaceState(null,"",u.toString());}catch(e){}}
+  function ix2(p){try{const s=window.__evBook.s[p[2]];return s?String(s[0]||"").slice(0,40)+(s[1]?" · "+s[1]:""):"";}catch(e){return "";}}
+  if(bq&&br){let tq=0;bq.oninput=()=>{clearTimeout(tq);tq=setTimeout(()=>fqRun(0),350);};
+    bq.onkeydown=e=>{if(e.key==="Enter"){clearTimeout(tq);fqRun(0);if(FQH.length){br.innerHTML="";fqGo(0);}}};
+    // κουμπί 🔍 πάνω στη σταθερή μπάρα: φέρνει την εύρεση μπροστά σου, χωρίς να χάσεις τη θέση σου
+    setTimeout(()=>{const nv=document.getElementById("pgNav"),wrap=bq.parentElement;if(!nv||document.getElementById("fqOpen"))return;
+      const b=document.createElement("button");b.type="button";b.id="fqOpen";b.textContent="🔍";b.title="Εύρεση στο βιβλίο";b.setAttribute("aria-label","Εύρεση στο βιβλίο");b.style.cssText="font-size:22px;padding:8px 12px;border-radius:14px;border:3px solid #ffd54a;background:#ffd54a;color:#0e1838;font-weight:800;cursor:pointer";
+      b.onclick=()=>{const on=wrap.dataset.fl==="1";if(on){wrap.dataset.fl="";wrap.style.cssText="margin:8px 0";return;}
+        const r=nv.getBoundingClientRect();wrap.dataset.fl="1";wrap.style.cssText="position:fixed;left:8px;right:8px;top:"+(r.bottom+4)+"px;z-index:55;background:#fffaf0;border:3px solid #e2bd5e;border-radius:16px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:900px;margin:0 auto";bq.focus();};
+      const okB=document.getElementById("goPgB");if(okB&&okB.parentElement)okB.parentElement.appendChild(b);else nv.appendChild(b);
+      br.addEventListener("click",()=>{if(wrap.dataset.fl==="1"&&!br.children.length){wrap.dataset.fl="";wrap.style.cssText="margin:8px 0";}});
+      new MutationObserver(()=>{if(wrap.dataset.fl==="1"&&!br.children.length&&FQI>=0){wrap.dataset.fl="";wrap.style.cssText="margin:8px 0";}}).observe(br,{childList:true});},50);
+    // ήρθες από την Εύρεση της Βιβλιοθήκης: η λέξη χρωματίζεται αμέσως στη σελίδα
+    const uq=new URLSearchParams(location.search).get("q");
+    if(uq){bq.value=uq;const sp=Number(new URLSearchParams(location.search).get("page")||0);setTimeout(()=>fqRun(sp||1),900);}}
   window.__okt={jumpTo:(pn)=>{let pg=PAGES.findIndex(P=>P.pageNo>=pn);if(pg<0)pg=PAGES.length-1;wake(pg);wake(pg+1);
       const l=LINES_OF[pg][0];let id=null;if(l!==undefined){const i=data[l].findIndex(x=>Array.isArray(x));if(i>=0)id=l+"-"+i;}
       selStart=null;selEnd=null;resumeId=id;setPlayBtn();setTimeout(()=>pageEls[pg].scrollIntoView({block:"start"}),60);return pg;},
