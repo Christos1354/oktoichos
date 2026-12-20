@@ -91,8 +91,8 @@
   .pgno{position:absolute;right:8px;top:-32px;pointer-events:none;background:rgba(14,24,56,.85);color:#e2bd5e;font-weight:bold;border-radius:10px;padding:2px 10px;font-size:16px}
   .hb{position:absolute;border-radius:10px;cursor:pointer}
   .hb.now{background:rgba(142,92,196,.20);outline:4px solid rgba(142,92,196,.85)}
-  .hb.fq{background:rgba(255,213,74,.42);outline:3px solid rgba(230,160,0,.95)}
-  .hb.fqnow{background:rgba(255,150,0,.5);outline:5px solid #e65c00}
+  .fqmark{position:absolute;pointer-events:none;background:rgba(255,230,0,.55);mix-blend-mode:multiply;border-radius:4px;z-index:2}
+  .fqmark.cur{background:rgba(255,200,0,.85);box-shadow:0 0 0 2px rgba(255,170,0,.6)}
   .hb.mine:not(.now){box-shadow:inset 0 -5px 0 rgba(30,111,217,.55)}
   .fixb{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:#fff;border:3px solid #1e6fd9;border-radius:10px;padding:0 4px;pointer-events:none;z-index:4;box-shadow:0 2px 8px rgba(0,0,0,.35)}
   .fixb svg{height:34px;width:auto;display:block}
@@ -1025,7 +1025,15 @@ document.getElementById("copyBtn").onclick=async()=>{
       if(x.col&&toks.length){raw=raw.slice(1);const t=toks[toks.length-1];t.t+=raw;t.h=t.h||hit;}else toks.push({t:raw,h:hit});}
     return toks.map(t=>t.h?'<mark style="background:#ffd54a;color:#0e1838;border-radius:4px;padding:0 2px;font-weight:800">'+esc2(t.t)+'</mark>':esc2(t.t)).join(" ");}
   function esc2(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
-  function fqPaint(){Object.keys(cols).forEach(id=>{const d=cols[id];if(!d)return;d.classList.toggle("fq",!!FQS[id]);d.classList.toggle("fqnow",!!FQN[id]);});}
+  // (20-12-2026) επισήμανση σαν μαρκαδόρος: μία συνεχής κίτρινη λωρίδα πάνω στα λόγια, για κάθε γραμμή της λέξης
+  function fqBoxOf(id){const [l,i]=id.split("-").map(Number);let k=0;for(let j=0;j<i;j++)if(Array.isArray(data[l][j]))k++;return BOX[l]&&BOX[l][k];}
+  function fqPaint(){document.querySelectorAll(".fqmark").forEach(e=>e.remove());
+    FQH.forEach((h,hk)=>{const by={};h.ids.forEach(id=>{const l=Number(id.split("-")[0]);const b=fqBoxOf(id);if(!b)return;(by[l]=by[l]||[]).push(b);});
+      Object.keys(by).forEach(l=>{const bs=by[l],pg=LINEPG[Number(l)],P=PAGES[pg],pe=pageEls[pg];if(!P||!pe)return;
+        const x0=Math.min(...bs.map(b=>b[0])),x1=Math.max(...bs.map(b=>b[0]+b[2])),y0=Math.min(...bs.map(b=>b[1])),y1=Math.max(...bs.map(b=>b[1]+b[3]));
+        const hgt=(y1-y0)*0.42,top=y1-hgt;   // τα λόγια είναι στο κάτω μέρος της στήλης
+        const d=document.createElement("div");d.className="fqmark"+(hk===FQI?" cur":"");
+        d.style.left=((x0-2)/P.w*100)+"%";d.style.top=(top/P.h*100)+"%";d.style.width=((x1-x0+4)/P.w*100)+"%";d.style.height=(hgt/P.h*100)+"%";pe.appendChild(d);});});}
   function fqClear(){FQS={};FQN={};FQH=[];FQI=-1;fqPaint();const nb=document.getElementById("fqBar");if(nb)nb.style.display="none";}
   function fqBar(){let nb=document.getElementById("fqBar");
     if(!nb){nb=document.createElement("div");nb.id="fqBar";
