@@ -68,28 +68,8 @@
 .stopall{font-size:clamp(13px,4vw,16px)!important;letter-spacing:0!important;white-space:nowrap;padding-left:2px!important;padding-right:2px!important}
 .dockrow .chip[hidden]{display:none}
 </style>
+<!-- λουκέτο · 23-12-2026 --><script async src="https://cdn.jsdelivr.net/gh/Christos1354/ypografi@main/louketo.js" data-app="Οκτώηχος" data-arxika="NAI"></script>
 </head><body>
-<script>
-/* (8-11-2026) ΚΩΔΙΚΟΣ ΕΙΣΟΔΟΥ: την πρώτη φορά σε κάθε συσκευή ζητά τον κωδικό (αρχικός 1354). Αλλάζει από τη Βιβλιοθήκη. */
-(function(){
-  var H=function(t){var h=2166136261;t="okt:"+t;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);};
-  window.__oktPinHash=H;
-  var want,ok; try{ want=localStorage.getItem("okt-pin-h")||H("1354"); ok=localStorage.getItem("okt-pin-ok"); }catch(e){ return; }
-  if(ok===want) return;
-  var d=document.createElement("div"); d.id="pinGate";
-  d.style.cssText="position:fixed;inset:0;z-index:100000;background:#0e1838;color:#f6ecd4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;font-family:-apple-system,Arial,sans-serif;text-align:center";
-  d.innerHTML='<div style="font-size:64px">🔒</div><div style="font-size:30px;font-weight:800;color:#e2bd5e">Οκτώηχος</div><div style="font-size:22px">Γράψε τον κωδικό για να ανοίξει</div>'+
-    '<input id="pinIn" type="password" inputmode="numeric" autocomplete="off" style="font-size:40px;width:220px;text-align:center;padding:12px;border-radius:16px;border:3px solid #e2bd5e;letter-spacing:8px">'+
-    '<button id="pinGo" type="button" style="font-size:26px;font-weight:800;padding:14px 40px;border-radius:16px;border:3px solid #e2bd5e;background:#e2bd5e;color:#0e1838">Άνοιγμα</button><div id="pinMsg" style="font-size:21px;color:#ff9a8a;min-height:26px"></div>';
-  document.body.appendChild(d); document.documentElement.style.overflow="hidden";
-  var go=function(){ var v=(document.getElementById("pinIn").value||"").trim();
-    if(H(v)===want){ try{ localStorage.setItem("okt-pin-ok",want); }catch(e){} d.remove(); document.documentElement.style.overflow=""; }
-    else{ document.getElementById("pinMsg").textContent="Λάθος κωδικός. Δοκίμασε ξανά."; document.getElementById("pinIn").value=""; } };
-  document.getElementById("pinGo").onclick=go;
-  document.getElementById("pinIn").onkeydown=function(e){ if(e.key==="Enter") go(); };
-  setTimeout(function(){ try{ document.getElementById("pinIn").focus(); }catch(e){} },300);
-})();
-</script>
 <title>Οκτώηχος</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Noto+Sans:wght@400;600;800&display=swap">
@@ -3057,9 +3037,7 @@ function renderLib(){
       <p class="hint" id="shareMsg" style="font-size:18px;white-space:pre-line"></p>
       <div id="ghBox" style="margin-top:10px;display:flex;flex-direction:column;gap:10px"></div></section>
     <section class="restore"><p class="label">🔒 ΚΩΔΙΚΟΣ ΕΙΣΟΔΟΥ</p>
-      <p class="hint" style="font-size:18px">Η εφαρμογή ζητά κωδικό την πρώτη φορά σε κάθε συσκευή.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="pinNew" type="password" inputmode="numeric" autocomplete="off" placeholder="νέος κωδικός" style="font-size:22px;width:170px;padding:10px;border-radius:12px;border:2px solid #e2bd5e"><button class="btn small solid" id="pinSave" type="button">Αλλαγή κωδικού</button></div>
-      <p class="hint" id="pinMsg2" style="font-size:18px"></p></section>
+      <p class="hint" style="font-size:18px">Η εφαρμογή ζητά κωδικό την πρώτη φορά σε κάθε συσκευή. Ο κωδικός είναι ο ίδιος για όλες τις εφαρμογές.</p></section>
     <section class="restore"><p class="label">ΑΝΤΙΓΡΑΦΟ ΑΣΦΑΛΕΙΑΣ</p>
       <div class="btnrow"><button class="btn small" id="btnCopy" type="button">Αντιγραφή όλων</button><button class="btn small" id="btnPasteOpen" type="button">Επικόλληση αντιγράφου</button></div>
       <div id="pasteBox" hidden style="margin-top:10px;display:flex;flex-direction:column;gap:10px">
@@ -3165,10 +3143,6 @@ function renderLib(){
   };
   try{ const shT=new Set((lib.books||[]).filter(b=>b&&(b.shared||/^vivlia\//.test(b.pdf||""))).map(b=>fold(b.title))); const n=localOnlyBooks().filter(b=>!shT.has(fold(b.title))).length; /* (2-11-2026) δεν μετρά όσα υπάρχουν ήδη στην κοινή */ $("shareInfo").textContent=n?("Σε αυτή τη συσκευή υπάρχουν "+n+" βιβλία που δεν τα έχουν οι άλλες συσκευές (π.χ. το iPhone και το Safari)."):"Όλα τα βιβλία αυτής της συσκευής είναι ήδη στην κοινή βιβλιοθήκη ✓"; if(!n) $("btnShareBooks").style.display="none"; }catch(e){}
   $("btnShareBooks").onclick=()=>shareBooks(ghKey()?"gh":"");
-  $("pinSave").onclick=()=>{ const v=($("pinNew").value||"").trim(); if(v.length<4){ $("pinMsg2").textContent="Τουλάχιστον 4 ψηφία ή γράμματα."; return; }
-    if(!confirm("Νέος κωδικός: "+v+"\nΓράψ' τον κάπου να μην τον ξεχάσεις. Να αλλάξει σε αυτή τη συσκευή;")) return;
-    try{ const h=window.__oktPinHash(v); localStorage.setItem("okt-pin-h",h); localStorage.setItem("okt-pin-ok",h); }catch(e){}
-    $("pinNew").value=""; $("pinMsg2").textContent="✓ Ο κωδικός άλλαξε σε αυτή τη συσκευή."; };
   (function ghUI(){ const box=$("ghBox"); if(!box) return;
     const big="font-size:20px;padding:12px;border-radius:12px";
     if(ghKey()){
