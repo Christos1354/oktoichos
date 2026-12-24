@@ -1,4 +1,4 @@
-window.MR_VER=17;   // (14-12-2026) έκδοση του αναγνώστη: όταν αλλάζει, τα βιβλία που άνοιξες εσύ ξαναδιαβάζονται μία φορά
+window.MR_VER=18;   // (14-12-2026) έκδοση του αναγνώστη: όταν αλλάζει, τα βιβλία που άνοιξες εσύ ξαναδιαβάζονται μία φορά
 // (22-11-2026) + αρχίγραμμα (μεγάλο πρώτο γράμμα ύμνου)
 // Οκτώηχος · αναγνώστης PDF βυζαντινής σημειογραφίας (Μελωδός + γραμματοσειρά Word + γραμματοσειρές «ΜΚ», 19-10-2026 · τεχνοτροπία «ANNA», 31-10-2026). Ελέγχθηκε σε 201/201 και 168/168 μαρτυρίες.
 // Πρότυπα σχημάτων: γραμματοσειρά Μελωδού (157) + βυζαντινή γραμματοσειρά εγγράφων Word (136)
@@ -70,19 +70,36 @@ window.MR_MK_EZ={"spec":{"EZPsaltica":{"21":["f",[-1],0,0],"23":["f",[-3],0,0],"
   // (14-12-2026) «Πα» της επικεφαλίδας με τη φθορά του Πλ. Β΄ από πάνω (BZIson 5f): π.χ. «Ἦχος β΄ Πα» των ειρμολογικών → σκληρό χρωματικό
   if (MK.spec.BZIson && MK.spec.BZIson['5f']) MK.spec.BZIson['5f'] = ['h', 'Πα', 'hard'];
   // (24-12-2026 β) «Δι» και «Βου» της επικεφαλίδας με τη φθορά του Β΄ ενσωματωμένη (2b, 3d): μαλακό χρωματικό, όποιος κι αν είναι ο ήχος
-  if (MK.box.BZIson && !MK.box.BZIson['50']) MK.box.BZIson['50'] = [0.3, 0, 1.0, 0.72];   // πού ακριβώς γράφεται το σκέτο «Δι», για να φαίνεται ποια φθορά είναι από πάνω του
+  // (24-12-2026, v58) ΠΛΗΡΗΣ ΕΛΕΓΧΟΣ ΣΗΜΑΔΙΩΝ: κάθε χαρακτήρας των γραμματοσειρών BZ συγκρίθηκε με το σχήμα του, σε όλα τα βιβλία.
+  (function () {
+    const S = MK.spec, B = MK.box; if (!S.BZByzantina || !S.BZLoipa) return;
+    const F = (st, run) => ["f", st, 0, run ? 1 : 0];
+    Object.assign(S.BZByzantina, { a9: "koronis", d7: F([1, 1]), e4: "digorgon" });
+    Object.assign(S.BZLoipa, { "5c": "rest", "7c": "restdot",                      // βαρεία με απλή = σιωπή ενός χρόνου · κάθε άλλη τελεία +1
+      "3c": "koronis", "3e": "koronis", "4d": "koronis",                              // κορωνίς: η νότα κρατιέται
+      a2: "trigorgon", ad: "trigorgon", a3: "digorgon", "71": "diargon", ac: "gorgon",
+      a4: F([-1, -1]), a0: F([-1, -1, -1]), "9e": F([-1, 1]), "4f": F([-1, -1], 1), "62": F([-8]),
+      "74": F([-1, -1, 1]) });                                                     // υπορροή με κεντήματα πάνω σε ολίγον (πριν: +6 αντί −1)
+    if (S.BZFthores) S.BZFthores["7a"] = ["m", 3];
+    S.BZPalaia = { "73": F([1]), "76": F([1, 1]), "63": F([1, 1]), "66": F([3]), "4a": F([-1, 1]), "4b": F([-2, 1]), "48": F([-1, -1, 1], 1), "58": F([2]) };
+    if (S.BZIson) Object.assign(S.BZIson, { "55": ["i", "Δ"], "49": ["i", "Κ"], "3e": ["i", "Ζ"], "56": ["i", "Π"], "43": ["i", "Ν"], "3c": ["i", "Κ"], "63": ["i", "Ν"], "6e": ["i", "Γ"], "4e": ["i", "Γ"], "22": ["i", "Κ"], "6c": ["i", "Ζ"] });
+    // θέση της τελείας στα παρεστιγμένα γοργά: 1 = πριν, 2 = στη μέση/μετά, 3 = μετά
+    MK.dot = { BZLoipa: { "21": 2, "31": 2, ac: 2, "60": 1, "7e": 1, a1: 1, aa: 1, "23": 1, "33": 1, a7: 1, "24": 2, "34": 2, "25": 3, "35": 3, "26": 1, "37": 1, a6: 1, ad: 2, "39": 4 } };
+    const NB = {"BZByzantina":{"a9":[-0.651,1.615,-0.097,1.911],"d7":[0.084,0.877,1.377,1.317],"54":[-0.768,1.29,-0.441,1.614],"62":[-1.112,0.354,-0.783,0.679],"5a":[0.084,0.302,1.499,1.048],"4e":[-0.663,0.305,-0.305,0.661]},"BZLoipa":{"5c":[0.074,0.583,0.58,1.357],"7c":[0.038,1.021,0.174,1.129],"3c":[-0.879,1.283,-0.325,1.579],"3e":[-0.617,1.336,-0.063,1.632],"a0":[0.085,0.8,1.053,1.152],"a4":[0.074,0.816,0.381,1.104],"a2":[-1.423,1.418,-0.617,1.796],"71":[-1.066,1.238,-0.504,1.605],"ac":[-0.21,1.218,0.256,1.443],"ad":[-0.811,1.226,-0.003,1.618],"9e":[0.082,0.8,1.333,1.152],"68":[0.084,0.877,1.497,1.927],"6a":[0.084,0.877,1.502,1.993],"6b":[0.059,0.877,1.419,1.993],"48":[0.073,0.788,1.367,2.003],"4f":[0.098,0.877,1.758,1.511],"62":[0.068,0.858,1.053,1.771],"22":[-0.03,0.788,1.368,2.003],"26":[-0.663,1.417,0.285,1.796],"30":[0.084,0.877,1.421,1.494],"37":[-0.975,1.226,-0.003,1.618],"39":[-0.811,1.226,0.15,1.618],"47":[0.073,0.788,1.261,1.88],"63":[0.076,0.789,1.178,1.776],"67":[0.084,0.877,1.444,1.818],"5f":[0.084,0.877,1.421,1.392],"3d":[0.084,0.877,1.421,1.521],"5e":[-0.521,1.417,0.285,1.796]},"BZFthores":{"7a":[0.36,0.195,0.659,0.552],"45":[-0.512,0.267,-0.081,0.692],"58":[-0.4,0.648,0.008,1.058],"65":[-0.985,0.292,-0.549,0.721],"69":[-0.965,0.364,-0.532,0.791],"70":[-0.955,0.26,-0.465,0.729],"5a":[-0.474,0.645,0.126,1.076],"4c":[-0.405,1.264,-0.024,1.939],"3f":[-0.443,0.222,-0.106,0.694],"2d":[-0.925,1.243,-0.439,1.709]},"BZPalaia":{"73":[0.065,0.879,1.417,1.058],"76":[0.084,0.879,1.435,1.352],"63":[0.084,0.594,1.435,1.058],"66":[0.084,0.879,1.435,1.438],"4a":[0.079,0.879,1.43,1.461],"4b":[0.079,0.876,1.947,1.508],"41":[0.07,0.876,1.834,1.488],"58":[0.084,0.302,1.499,1.058],"48":[-0.009,0.874,2.054,1.446]},"BZIson":{"55":[-0.585,1.657,-0.113,1.915],"49":[-0.577,1.657,0.089,1.915],"3e":[-0.528,1.33,-0.227,1.651],"56":[-0.535,1.324,-0.226,1.625],"43":[-0.477,1.328,-0.239,1.645],"3c":[-0.506,1.32,-0.203,1.634],"63":[-1.305,1.322,-1.062,1.642],"6e":[-1.306,1.347,-1.024,1.683],"4e":[-0.521,1.333,-0.239,1.67],"22":[-0.727,1.586,0.134,1.953],"6c":[-1.083,1.61,-0.174,1.953],"72":[-1.164,1.652,-0.62,1.91],"25":[-0.05,0.62,0.711,0.998],"5e":[0.311,0.48,0.934,1.911],"50":[0.333,1.021,0.976,1.521],"26":[0.418,0.444,0.932,1.911],"5d":[0.329,1.021,1.035,1.521]}};
+    for (const f in NB) { B[f] = B[f] || {}; for (const h in NB[f]) if (!B[f][h]) B[f][h] = NB[f][h]; }
+  })();
   // «Γ΄τος/λ» = Λέγετος (25) και ο Δ΄ του Κηλτζανίδη (5e)
   if (MK.spec.BZIson) { if (!MK.spec.BZIson['25']) MK.spec.BZIson['25'] = ['h', 'λέγετος ']; if (!MK.spec.BZIson['5e']) MK.spec.BZIson['5e'] = ['h', 'δ΄ ']; }
   if (MK.spec.BZIson) { if (MK.spec.BZIson['2b']) MK.spec.BZIson['2b'] = ['h', 'Δι', 'soft']; if (MK.spec.BZIson['3d']) MK.spec.BZIson['3d'] = ['h', 'Βου', 'soft']; }
   // (21-11-2026) Γραμματοσειρά «MKIson» / «MKIson2» (Εορτολόγιο, Τριώδιο, Αγρυπνία, Χαιρετισμοί): γράφει τις επικεφαλίδες «Ἦχος … Πα».
   // Παίρνουμε ΜΟΝΟ τις επικεφαλίδες (ίδιοι κωδικοί με την BZIson, και 1–5 = α΄ β΄ γ΄ δ΄ βαρύς) — έτσι κάθε ύμνος παίρνει τον δικό του ήχο/κλίμακα.
   (function () { const B = MK.spec && MK.spec.BZIson, BB = (MK.box && MK.box.BZIson) || {}; if (!B) return; const h = {}, bx = {};
-    for (const k in B) if (Array.isArray(B[k]) && B[k][0] === "h") { h[k] = B[k]; if (BB[k]) bx[k] = BB[k]; }
+    for (const k in B) if (Array.isArray(B[k]) && (B[k][0] === "h" || B[k][0] === "i")) { h[k] = B[k]; if (BB[k]) bx[k] = BB[k]; }
     Object.assign(h, { "31": ["h", "α΄ "], "32": ["h", "β΄ "], "33": ["h", "γ΄ "], "34": ["h", "δ΄ "], "35": ["h", "βαρύς "] });
     Object.assign(bx, { "31": BB["37"], "32": BB["38"], "33": BB["39"], "34": BB["36"], "35": BB["28"] });
     MK.spec.MKIson = h; MK.box.MKIson = bx; })();
   function MKFONT(name) { if (/MK\s*Ison/i.test(name || "")) return "MKIson";
-    { const z = /EZ\s*(Psaltica|Fthora|Oxeia|Special-?\s*II|Special-?\s*I)\b/i.exec(name || ""); if (z) { const t = z[1].replace(/\s+/g, "").toLowerCase(); return t === "psaltica" ? "EZPsaltica" : t === "fthora" ? "EZFthora" : t === "oxeia" ? "EZOxeia" : /ii$/.test(t) ? "EZSpecial-II" : "EZSpecial-I"; } } const m = /BZ\s*(Byzantina|Loipa|Fthores|Ison)/i.exec(name || ""); return m ? "BZ" + m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() : null; }   // και «BZ Byzantina» με κενό
+    { const z = /EZ\s*(Psaltica|Fthora|Oxeia|Special-?\s*II|Special-?\s*I)\b/i.exec(name || ""); if (z) { const t = z[1].replace(/\s+/g, "").toLowerCase(); return t === "psaltica" ? "EZPsaltica" : t === "fthora" ? "EZFthora" : t === "oxeia" ? "EZOxeia" : /ii$/.test(t) ? "EZSpecial-II" : "EZSpecial-I"; } } const m = /BZ\s*(Byzantina|Loipa|Fthores|Ison|Palaia)/i.exec(name || ""); return m ? "BZ" + m[1][0].toUpperCase() + m[1].slice(1).toLowerCase() : null; }   // και «BZ Byzantina» με κενό
   function mkGlyph(f, u, m, fsize, hs, rise, col, size, paths, chars) {
     const code = (u.codePointAt(0) & 0xff).toString(16), sp = (MK.spec[f] || {})[code];
     if (!sp) return;
@@ -90,7 +107,8 @@ window.MR_MK_EZ={"spec":{"EZPsaltica":{"21":["f",[-1],0,0],"23":["f",[-3],0,0],"
     if (!b) b = [-0.6, 0.8, 0.3, 1.4];
     const pts = [[b[0], b[1]], [b[2], b[1]], [b[0], b[3]], [b[2], b[3]]].map(([x, y]) => { const q = ap(m, x * fsize * hs, rise + y * fsize); return [q[0] - m0.X0, m0.Y1 - q[1]]; });
     const r = { x0: Math.min(...pts.map(p => p[0])), x1: Math.max(...pts.map(p => p[0])), y0: Math.min(...pts.map(p => p[1])), y1: Math.max(...pts.map(p => p[1])), col };
-    const add = (cls) => paths.push(Object.assign({}, r, { cls, mk: f + ":" + code }));
+    const dotAt = ((MK.dot || {})[f] || {})[code] || 0;
+    const add = (cls) => paths.push(Object.assign({}, r, { cls: dotAt ? Object.assign({ dot: dotAt }, cls) : cls, mk: f + ":" + code }));
     if (Array.isArray(sp)) {
       if (sp[0] === "f") { add({ role: "fx", st: sp[1], pet: !!sp[2], run: !!sp[3], dist: 0 }); if (sp[4]) add({ role: sp[4], dist: 0 }); }
       else if (sp[0] === "m") add({ role: "mletter", note: sp[1], dist: 0 });
@@ -273,7 +291,7 @@ window.MR_MK_EZ={"spec":{"EZPsaltica":{"21":["f",[-1],0,0],"23":["f",[-3],0,0],"
   const NAMES = ["Νη", "Πα", "Βου", "Γα", "Δι", "Κε", "Ζω"];
   const ISON_TXT = { "Ν": 0, "N": 0, "Π": 1, "Β": 2, "B": 2, "Γ": 3, "Δ": 4, "Κ": 5, "K": 5, "Ζ": 6, "Z": 6, "Μ": "M", "M": "M" };
   const PITCH = new Set(["ison", "oligon", "apo", "elafron", "petasti", "yporroi", "chamili", "kentimata", "fx"]);
-  const MODS = new Set(["kentima", "ypsili", "klasma", "apli", "gorgon", "digorgon", "trigorgon", "rdot", "inner", "fthora", "psif", "omalon", "antik", "acc", "fth", "argon", "diargon"]);
+  const MODS = new Set(["kentima", "ypsili", "klasma", "apli", "gorgon", "digorgon", "trigorgon", "rdot", "inner", "fthora", "psif", "omalon", "antik", "acc", "fth", "argon", "diargon", "koronis"]);
   const REF_L = 20.28;  // μέγεθος γραμμάτων συλλαβών στο πρότυπο βιβλίο
   const UNKNOWN_T = 0.06;
 
@@ -487,6 +505,16 @@ window.MR_MK_EZ={"spec":{"EZPsaltica":{"21":["f",[-1],0,0],"23":["f",[-3],0,0],"
       const k = c.parts.filter(p => p.role === "kentimata");
       if (k.length && c.parts.length > 1) for (const p of k) { c.parts.splice(c.parts.indexOf(p), 1); c.mods.push(p); }
     }
+    // (24-12-2026, v58) ΣΙΩΠΗ: βαρεία με απλή (1 χρόνος), με διπλή (2) κ.λπ. — δική της στήλη, ώστε το γοργό πάνω της να μην πάει στη διπλανή νότα
+    for (const it of its) {
+      if (used.has(it) || (it.role !== "rest" && it.role !== "vareia")) continue;
+      const near = its.filter(q => !used.has(q) && q !== it && (it.role === "rest" ? q.role === "restdot" : (q.role === "apli" || q.role === "rdot" || q.role === "inner")) &&
+        cxf(q.r) > (it.role === "rest" ? it.r.x1 - 1.5 * s : it.r.x0 + 0.3 * W(it.r)) && cxf(q.r) < it.r.x1 + 7 * s && cyf(q.r) > it.r.y0 - 1 * s && cyf(q.r) < it.r.y1 + 1 * s);
+      const n = near.length + (it.role === "rest" ? 1 : 0); if (!n) continue;
+      used.add(it); near.forEach(q => used.add(q));
+      cols.push({ kind: "R", n, parts: [it], r: near.reduce((a, q) => uni(a, q.r), { ...it.r }), mods: [], ison: null });
+    }
+    cols.sort((a, b) => a.r.x0 - b.r.x0);
     const mods = its.filter(it => MODS.has(it.role) && !used.has(it));
     const lostFth = [];   // (12-12-2026) φθορές που δεν βρήκαν νότα: π.χ. γραμμένες πάνω από μαρτυρία
     for (const m of mods) {
@@ -500,7 +528,7 @@ window.MR_MK_EZ={"spec":{"EZPsaltica":{"21":["f",[-1],0,0],"23":["f",[-3],0,0],"
     for (const ch of row.ison) {
       if (!(ch.c in ISON_TXT)) continue;
       const cx = cxf(ch); let best = null;
-      for (const c of cols) { const d = Math.abs(cx - cxf(c.r)); if (best === null || d < best[0]) best = [d, c]; }
+      for (const c of cols) { if (c.kind === "R") continue; const d = Math.abs(cx - cxf(c.r)); if (best === null || d < best[0]) best = [d, c]; }
       if (best) best[1].ison = ISON_TXT[ch.c];
     }
     // συνεχές ελαφρόν
@@ -508,7 +536,7 @@ window.MR_MK_EZ={"spec":{"EZPsaltica":{"21":["f",[-1],0,0],"23":["f",[-3],0,0],"
     const merged = [];
     for (const c of cols) {
       const a = merged[merged.length - 1];
-      if (a && a.parts.length === 1 && a.parts[0].role === "apo" && c.parts.length === 1 && c.parts[0].role === "elafron" &&
+      if (a && a.kind === "N" && c.kind === "N" && a.parts.length === 1 && a.parts[0].role === "apo" && c.parts.length === 1 && c.parts[0].role === "elafron" &&
         c.r.x0 - a.r.x1 < 2.3 * s && !a.mods.some(m => m.role === "klasma" || m.role === "apli")) {
         a.parts.push(...c.parts); a.mods.push(...c.mods); a.r = uni(a.r, c.r); a.running = true;
         if (c.ison !== null) a.ison = c.ison; continue;
@@ -525,7 +553,7 @@ window.MR_MK_EZ={"spec":{"EZPsaltica":{"21":["f",[-1],0,0],"23":["f",[-3],0,0],"
         if (Math.abs(cxf(e.r) - cx) < 0.9 * w + 2 * s && dy > -3 * s && dy < 22 * s && (!mv || dy < mv[0])) mv = [dy, e];
       }
       if (!mv) continue;
-      const nxt = cols.filter(c => c.r.x0 > mv[1].r.x0 + 0.3 * W(mv[1].r)).sort((a, b) => a.r.x0 - b.r.x0)[0];
+      const nxt = cols.filter(c => c.kind === "N" && c.r.x0 > mv[1].r.x0 + 0.3 * W(mv[1].r)).sort((a, b) => a.r.x0 - b.r.x0)[0];
       if (nxt && !nxt.mods.some(q => q.role === "fth" || q.role === "fthora")) nxt.mods.push(m);
     }
     let out = ev.concat(cols.map(c => (c.x = c.r.x0, c))).sort((a, b) => (a.x !== undefined ? a.x : a.r.x0) - (b.x !== undefined ? b.x : b.r.x0));
@@ -677,7 +705,7 @@ window.MR_MK_EZ={"spec":{"EZPsaltica":{"21":["f",[-1],0,0],"23":["f",[-3],0,0],"
 
   // γραμμές κειμένου (για επικεφαλίδες)
   function textLines(P) {
-    const cs = P.chars.filter(c => c.y1 >= 0.063 * P.H).slice().sort((a, b) => a.y1 - b.y1 || a.x0 - b.x0);
+    const cs = P.chars.filter(c => c.y1 >= 0.063 * P.H && c.font !== "Byzantinografos-MK").slice().sort((a, b) => a.y1 - b.y1 || a.x0 - b.x0);
     const lines = [];
     for (const c of cs) {
       let l = lines.find(l => Math.abs(l.y1 - c.y1) < 3);
@@ -869,6 +897,7 @@ window.MR_MK_EZ={"spec":{"EZPsaltica":{"21":["f",[-1],0,0],"23":["f",[-3],0,0],"
         }
         for (const e of evs) {
           if (e.kind === "B") { if (cur !== null) Lr.push({ br: 1 }); continue; }
+          if (e.kind === "R") { const q = e.mods.map(m => m.role), o = { rs: e.n }; if (q.includes("digorgon")) o.g = 2; else if (q.includes("gorgon")) o.g = 1; if (cur !== null || notesSince) Lr.push(o); continue; }   // (v58) σιωπή
           if (e.kind === "T") { const f = TEMPO_F[e.g] || 1; if (tBase === null) tBase = f; Lr.push({ tp: f / tBase, tg: e.g }); continue; }   // (22-10-2026) αγωγή: διάρκεια × συντελεστή
           if (e.kind === "M" && prov) {   // (22-10-2026) πρώτη μαρτυρία μετά από προσωρινή αρχή: διορθώνουμε όλο το κομμάτι
             const d = e.note, ref = secBase !== null ? secBase : d;
@@ -923,6 +952,9 @@ window.MR_MK_EZ={"spec":{"EZPsaltica":{"21":["f",[-1],0,0],"23":["f",[-3],0,0],"
           const accM = e.mods.find(m => m.role === "acc"), fthM = e.mods.find(m => m.role === "fth" || (m.role === "fthora" && m.r.cls && m.r.cls.fth));
           const arg = mr.includes("diargon") ? 2 : mr.includes("argon") ? 1 : 0;
           const arr = [e.syl, code, k, g, accM ? accM.r.cls.v : 0, iso, 1, eq(BASE_ST[code], st) ? null : st, u ? 1 : 0, 0, null, fthM ? (fthM.r.cls.fth ? fthM.r.cls.fth.slice() : [fthM.r.cls.g, fthM.r.cls.n]) : null, arg];
+          // (v58) παρεστιγμένο γοργό (θέση τελείας) και κορωνίς
+          const gm = e.mods.find(m => /gorgon$/.test(m.role) && m.r.cls && m.r.cls.dot), kor = mr.includes("koronis");
+          if (gm || kor) arr.push(gm ? gm.r.cls.dot : 0); if (kor) arr.push(1);
           Lr.push(arr); segCols.push(arr); if (prov) { prov.cells.push(arr); arr[8] = 1; }
           let r = { ...e.r };
           for (const m of e.mods) if (["gorgon", "digorgon", "trigorgon", "klasma", "kentima", "ypsili", "kentimata", "apli"].includes(m.role)) r = { x0: Math.min(r.x0, m.r.x0), y0: Math.min(r.y0, m.r.y0), x1: Math.max(r.x1, m.r.x1), y1: Math.max(r.y1, m.r.y1) };

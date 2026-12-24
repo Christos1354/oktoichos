@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v57 · 24-12-2026 · η φθορά πάνω από τη βάση μετρά σε κάθε ήχο («Ἦχος δ΄ Δι» με σκληρή φθορά) · ο ήχος διαβάζεται και από τα ζωγραφιστά σύμβολα · Πλ. Β΄ από Δι/Βου σε μαλακό χρωματικό -->
+<!-- v58 · 24-12-2026 · σιωπές, κορωνίδες, παρεστιγμένα γοργά, τρίγοργα/δίαργα, σύνθετα σημάδια · v57 · 24-12-2026 · η φθορά πάνω από τη βάση μετρά σε κάθε ήχο («Ἦχος δ΄ Δι» με σκληρή φθορά) · ο ήχος διαβάζεται και από τα ζωγραφιστά σύμβολα · Πλ. Β΄ από Δι/Βου σε μαλακό χρωματικό -->
 <!-- v55 · 13-12-2026 · ο αναγνώστης μαθαίνει τα σημάδια των Αίνων (δίεση/ύφεση, «ϐ», υπογραφές Β΄/Πλ. Β΄)· Αίνοι Α΄-Γ΄ και Εσπερινός Β΄ ξαναδιαβασμένοι -->
 <!-- v54 · 13-12-2026 · δίεση απλή +2, ύφεση απλή −2 (μόνο στη νότα τους)· η διαρκής μένει όπως ήταν -->
 <!-- v53 · 13-12-2026 · Αίνοι Β΄: διέσεις, το «κ» του Πλ. Β΄ και επιστροφή στον Β΄ -->
@@ -255,7 +255,7 @@
 <script src="foni-christos-aa.js?v=2"></script>
 <script src="foni-christos-mm.js?v=1"></script>
 <script src="foni.js?v=21"></script>
-<script src="anagnostis-vivlion.js?v=18"></script>
+<script src="anagnostis-vivlion.js?v=19"></script>
 <script>
 /* (8-11-2026) ΕΥΡΕΣΗ χωρίς ορθογραφία: η=ι=υ=ει=οι, ω=ο, αι=ε, διπλά γράμματα = ένα, χωρίς τόνους.
    Βρίσκει ΜΟΝΟ από την αρχή λέξης/συλλαβής, όχι από τη μέση. */
@@ -421,7 +421,7 @@ let flat=[]; // νότες για αναπαραγωγή
 let checks={};
 const MART_PAUSE=1.5;   // (21-10-2026) δευτερόλεπτα παύσης στη μαρτυρία του τέλους της γραμμής
 function compute(){
-  flat=[];checks={};let tgv=null,cur=START,ison=START,tf=1,sc=SCALES[SECT[0].sc],pend=0,pd=1,isc=sc,hk=SECT[0].sc;
+  flat=[];checks={};let pdQ=[],tgv=null,cur=START,ison=START,tf=1,sc=SCALES[SECT[0].sc],pend=0,pd=1,isc=sc,hk=SECT[0].sc;
   // (21-11-2026, v44) ΧΡΟΝΙΚΗ ΑΓΩΓΗ: ένα σημάδι αγωγής ισχύει ως το τέλος της παραγράφου του (π.χ. το γρήγορο «Δόξα… Και νυν… αμήν»).
   // Στην επόμενη παράγραφο (νέο τροπάριο) η ταχύτητα γυρίζει σε εκείνη του ύμνου — δεν μένει «γοργή» μέχρι το τέλος του βιβλίου.
   // Τέλος παραγράφου = γραμμή που τελειώνει με μαρτυρία και είναι μισογεμάτη (το κείμενο σταματά πριν από το τέλος της γραμμής).
@@ -430,6 +430,8 @@ function compute(){
   data.forEach((line,l)=>line.forEach((s,i)=>{
     if(!Array.isArray(s)){
       if(s.sec!==undefined){hk=SECT[s.sec].sc;sc=SCALES[hk];isc=sc;pend=0;tf=1;tgv=null;secTf=1;secTg=null;secNotes=0;locHold=null;return;}
+      // (24-12-2026, v58) ΣΙΩΠΗ (βαρεία με απλή): η φωνή σωπαίνει για s.rs χρόνους· με γοργό πάνω της μπαίνει στο μισό του προηγούμενου χρόνου
+      if(s.rs){pend=0;const pv=flat[flat.length-1];if(pv){const n=(s.g||0)+1;if(s.g&&!pv.rest)pv.dur=Math.max(1/n,pv.dur-(1-1/n));flat.push({l:pv.l,i:pv.i,rest:1,sil:1,dur:s.g?s.rs-1+1/n:s.rs,idx:pv.idx,ison:pv.ison,tf,tg:tgv,sc});}return;}
       if(s.br){pend=0;const pv=flat[flat.length-1];if(pv&&!pv.rest)flat.push({l:pv.l,i:pv.i,rest:1,dur:0.5,idx:pv.idx,ison:pv.ison,sc});return;}
       if(s.tp){tf=s.tp;if(s.tg!==undefined)tgv=s.tg;if(!secNotes){secTf=tf;secTg=tgv;}} if(s.m===undefined)return;
       if(!s.r&&(LW_[l]===undefined?1:LW_[l])<0.8&&line.slice(i+1).every(x=>!Array.isArray(x))){tf=secTf;tgv=secTg;}   // (v44) τέλος παραγράφου: η αγωγή του ύμνου
@@ -461,16 +463,18 @@ function compute(){
       if(loc&&k===steps.length-1)locHold={idx:cur,sc:loc};
       const scN=(locHold&&locHold.idx===cur)?locHold.sc:sc;
       let d=(B.half&&steps.length>1)?0.5:1;
-      if(pend>0){d=pd;pend--;}
+      if(pend>0){d=pdQ.length?pdQ.shift():pd;pend--;}
       flat.push({l,i,idx:cur,fx:(fxN&&k===steps.length-1)?fxN:undefined,dur:d,acc:(k===0?s[4]:0),pet:(B.pet&&k===0)?1:0,ison:(ison==="M"?cur:ison),isoM:ison==="M",tf,tg:tgv,sc:scN,isc:(ison==="M"?scN:isc)});});
     s._notes=idxs;
     // (v41) η φθορά εφαρμόστηκε ήδη πιο πάνω (nsc)
     if(s[9]){const f0=flat[first];f0.dur=0.5;f0.pet=1;}
     const last=flat[flat.length-1];
     const g=Number(s[3])||0;
-    if(g){const n=g+1;last.dur=1/n;const pv=flat[flat.length-2];if(pv&&!pv.rest)pv.dur=Math.max(1/n,pv.dur-(1-1/n));   // (20-10-2026) γοργόν μετά από κλάσμα: ο προηγούμενος κρατά τον έξτρα χρόνο
+    if(g){const n=g+1,ws=Array(n).fill(1);const dt=Number(s[13])||0;if(dt>=1&&dt<=n)ws[dt-1]=2;const tot=ws.reduce((a,b)=>a+b,0),fr=ws.map(x=>x/tot);pdQ=fr.slice(2);   // (v58) παρεστιγμένο: η νότα με την τελεία παίρνει διπλάσιο μερίδιο
+    last.dur=fr[1];const pv=flat[flat.length-2];if(pv&&!pv.rest)pv.dur=Math.max(fr[0],pv.dur-(1-fr[0]));   // (20-10-2026) γοργόν μετά από κλάσμα: ο προηγούμενος κρατά τον έξτρα χρόνο
     if(g>=2){pend=g-1;pd=1/n;}}
     if(s[2])last.dur+=s[2];
+    if(s[14])last.dur=Math.max(2,last.dur*2);   // (v58) κορωνίς: η νότα κρατιέται διπλάσια
     if(s[12]){const pv=flat[first-1];if(pv&&!pv.rest&&pv.dur>0.5)pv.dur-=0.5;last.dur+=(s[12]===1?0.5:1.5);}   // αργόν: ½ από τον προηγούμενο· διαργόν: και 1 χρόνος ακόμη
   }));
   // (22-10-2026) κάθε ύμνος ψάλλεται στην ίδια περιοχή φωνής: η μεσαία νότα του κοντά στον Δι (η μαρτυρία λέει τον φθόγγο, όχι την οκτάβα)
@@ -1145,7 +1149,7 @@ render();
         b.onclick=()=>{b.remove();try{O.stop();}catch(e){}go();};document.body.appendChild(b);},900);},400);}
   // (20-10-2026) Η μουσική κάθε σελίδας αποθηκεύεται μόνιμα στη συσκευή: τη δεύτερη φορά δεν ξαναδιαβάζεται.
   // Όσο δεν ψάλλει, διαβάζει σιγά-σιγά και κρατά όλο το βιβλίο.
-  const RV="r6";   // άλλαξε ο αναγνώστης (20-10-2026): ξαναδιαβάζει μία φορά
+  const RV="r7";   // άλλαξε ο αναγνώστης (20-10-2026): ξαναδιαβάζει μία φορά
   const pgKey=(key,p)=>"pg:"+key+":"+p+":"+RV, metaKey=key=>"meta:"+key+":"+RV;
   let docP=null;
   // (5-11-2026, v39) λιγότερη μνήμη στο κινητό: όταν το βιβλίο είναι ήδη διαβασμένο ολόκληρο, το PDF δίνεται στον αναγνώστη χωρίς δεύτερο αντίγραφο

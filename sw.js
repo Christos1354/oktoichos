@@ -1,9 +1,9 @@
-// Οκτώηχος · έκδοση v57 (24-12-2026: ο ήχος διαβάζεται και από τα ζωγραφιστά σύμβολα, Πλ. Β΄ ειρμολογικός σε μαλακό χρωματικό)
+// Οκτώηχος · έκδοση v58 (24-12-2026: ο ήχος διαβάζεται και από τα ζωγραφιστά σύμβολα, Πλ. Β΄ ειρμολογικός σε μαλακό χρωματικό)
 // Οκτώηχος: λειτουργία χωρίς διαδίκτυο · έκδοση v31 (22-11-2026: papline.gr, «Ετοίμασε για χωρίς ίντερνετ»)
 // Οκτώηχος: λειτουργία χωρίς διαδίκτυο · έκδοση v30 (30-10-2026: κοινή βιβλιοθήκη, αναγνώστης PDF στον ιστότοπο)
 // (22-10-2026) Σελίδες ΚΑΙ αρχεία .js: πρώτα από το διαδίκτυο (για να έρχεται πάντα η νέα έκδοση),
 // αλλιώς από την αποθήκη. Έτσι σε κάθε ενημέρωση ανεβαίνουν ΜΟΝΟ τα αρχεία που άλλαξαν.
-const CACHE = "oktoichos-v57";
+const CACHE = "oktoichos-v58";
 const CORE = ["./", "./index.html", "./selida-simeron.html", "./selida-megali-paraskevi.html", "./selida-allilouia.html", "./selida-vivlio.html", "./papline.html", "./offline.js", "./anagnostis-vivlion.js", "./foni.js", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./icons/favicon.png", "./pdfjs/pdf.min.js?v=1", "./pdfjs/pdf.worker.min.js?v=1"];
 
 self.addEventListener("install", e => {
