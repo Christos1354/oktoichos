@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- v56 · 24-12-2026 · ο ήχος διαβάζεται και από τα ζωγραφιστά σύμβολα · Πλ. Β΄ από Δι/Βου σε μαλακό χρωματικό -->
 <!-- v55 · 13-12-2026 · ο αναγνώστης μαθαίνει τα σημάδια των Αίνων (δίεση/ύφεση, «ϐ», υπογραφές Β΄/Πλ. Β΄)· Αίνοι Α΄-Γ΄ και Εσπερινός Β΄ ξαναδιαβασμένοι -->
 <!-- v54 · 13-12-2026 · δίεση απλή +2, ύφεση απλή −2 (μόνο στη νότα τους)· η διαρκής μένει όπως ήταν -->
 <!-- v53 · 13-12-2026 · Αίνοι Β΄: διέσεις, το «κ» του Πλ. Β΄ και επιστροφή στον Β΄ -->
@@ -191,8 +192,8 @@
   <div id="pgNav" style="display:none;margin:6px 0;gap:10px;flex-wrap:wrap;justify-content:center"><button type="button" id="pgPrevW" style="font-size:22px;padding:14px 20px;border-radius:14px;border:3px solid #e2bd5e;background:#e2bd5e;color:#0e1838;font-weight:800;cursor:pointer">◀ Προηγούμενες σελίδες</button> <button type="button" id="pgNextW" style="font-size:22px;padding:14px 20px;border-radius:14px;border:3px solid #e2bd5e;background:#e2bd5e;color:#0e1838;font-weight:800;cursor:pointer">Επόμενες σελίδες ▶</button></div>
   <p class="sb" id="bgSave" style="font-size:15px;opacity:.85"></p>
   <p class="sb" id="docSub">Διαλέγεις ύμνο και πατάς ▶ Ψάλλε, ή πατάς μια συλλαβή</p>
-  <div class="secbar"><label for="secSel">🎼 Ύμνος:</label> <select id="secSel"></select><label for="mdSel">Ήχος:</label> <select id="mdSel"><option value="">—</option><option value="Α΄|dia">Α΄</option><option value="Β΄|soft">Β΄</option><option value="Γ΄|g">Γ΄</option><option value="Δ΄|dia">Δ΄</option><option value="Δ΄ Λέγετος|dia">Δ΄ Λέγετος</option><option value="Πλ. Α΄|dia">Πλ. Α΄</option><option value="Πλ. Β΄|hard">Πλ. Β΄</option><option value="Πλ. Β΄|hardBou">Πλ. Β΄ από Βου</option><option value="Βαρύς|vary">Βαρύς</option><option value="Πλ. Δ΄|dia">Πλ. Δ΄</option></select><label for="scSel">Κλίμακα:</label> <select id="scSel"><option value="dia">Διατονική</option><option value="hard">Σκληρή χρωματική (πλ. β΄)</option><option value="hardBou">Σκληρή χρωματική από Βου (πλ. β΄)</option><option value="soft">Μαλακή χρωματική (β΄)</option><option value="g">Εναρμόνια (γ΄, Ζω ύφεση)</option><option value="vary">Βαρύς (εναρμόνιος, όπως ο Γ΄)</option></select><span id="secWho" style="font-size:17px;color:#e2bd5e;width:100%;text-align:center"></span>
-    <label for="cutSel" style="width:100%;text-align:center">✂ Αλλαγή ήχου από τη συλλαβή που πάτησες:</label> <select id="cutSel"><option value="">— διάλεξε νέο ήχο —</option><option value="Α΄|dia">Α΄</option><option value="Β΄|soft">Β΄</option><option value="Γ΄|g">Γ΄</option><option value="Δ΄|dia">Δ΄</option><option value="Δ΄ Λέγετος|dia">Δ΄ Λέγετος</option><option value="Πλ. Α΄|dia">Πλ. Α΄</option><option value="Πλ. Β΄|hard">Πλ. Β΄</option><option value="Πλ. Β΄|hardBou">Πλ. Β΄ από Βου</option><option value="Βαρύς|vary">Βαρύς</option><option value="Πλ. Δ΄|dia">Πλ. Δ΄</option></select> <button type="button" id="cutUndo" class="oct">↩ Αναίρεση αλλαγών ήχου</button></div>
+  <div class="secbar"><label for="secSel">🎼 Ύμνος:</label> <select id="secSel"></select><label for="mdSel">Ήχος:</label> <select id="mdSel"><option value="">—</option><option value="Α΄|dia">Α΄</option><option value="Β΄|soft">Β΄</option><option value="Γ΄|g">Γ΄</option><option value="Δ΄|dia">Δ΄</option><option value="Δ΄ Λέγετος|dia">Δ΄ Λέγετος</option><option value="Πλ. Α΄|dia">Πλ. Α΄</option><option value="Πλ. Β΄|hard">Πλ. Β΄</option><option value="Πλ. Β΄|soft">Πλ. Β΄ μαλακός (από Δι ή Βου)</option><option value="Πλ. Β΄|hardBou">Πλ. Β΄ από Βου</option><option value="Βαρύς|vary">Βαρύς</option><option value="Πλ. Δ΄|dia">Πλ. Δ΄</option><option value="Πλ. Δ΄|dga">Πλ. Δ΄ από Γα</option></select><label for="scSel">Κλίμακα:</label> <select id="scSel"><option value="dia">Διατονική</option><option value="hard">Σκληρή χρωματική (πλ. β΄)</option><option value="hardBou">Σκληρή χρωματική από Βου (πλ. β΄)</option><option value="soft">Μαλακή χρωματική (β΄)</option><option value="g">Εναρμόνια (γ΄, Ζω ύφεση)</option><option value="dga">Διατονική από Γα (πλ. δ΄)</option><option value="vary">Βαρύς (εναρμόνιος, όπως ο Γ΄)</option></select><span id="secWho" style="font-size:17px;color:#e2bd5e;width:100%;text-align:center"></span>
+    <label for="cutSel" style="width:100%;text-align:center">✂ Αλλαγή ήχου από τη συλλαβή που πάτησες:</label> <select id="cutSel"><option value="">— διάλεξε νέο ήχο —</option><option value="Α΄|dia">Α΄</option><option value="Β΄|soft">Β΄</option><option value="Γ΄|g">Γ΄</option><option value="Δ΄|dia">Δ΄</option><option value="Δ΄ Λέγετος|dia">Δ΄ Λέγετος</option><option value="Πλ. Α΄|dia">Πλ. Α΄</option><option value="Πλ. Β΄|hard">Πλ. Β΄</option><option value="Πλ. Β΄|soft">Πλ. Β΄ μαλακός (από Δι ή Βου)</option><option value="Πλ. Β΄|hardBou">Πλ. Β΄ από Βου</option><option value="Βαρύς|vary">Βαρύς</option><option value="Πλ. Δ΄|dia">Πλ. Δ΄</option><option value="Πλ. Δ΄|dga">Πλ. Δ΄ από Γα</option></select> <button type="button" id="cutUndo" class="oct">↩ Αναίρεση αλλαγών ήχου</button></div>
   <div class="bksearch" style="margin:8px 0"><input id="bkQ" type="search" autocomplete="off" placeholder="🔍 Εύρεση σε αυτό το βιβλίο: λέξη ή στίχος…" style="width:100%;font-size:21px;padding:12px 14px;border-radius:14px;border:3px solid #e2bd5e;background:#fffaf0;color:#0e1838"><div id="bkRes"></div></div>
   <p class="taphint">👆 Πάτα μια συλλαβή: ψάλλει από εκεί. Όσο ψάλλει, ένα άγγιγμα οπουδήποτε απλώς σταματά· ξαναπάτα για να συνεχίσει. Κράτα πατημένη μια συλλαβή για διόρθωση.</p>
   <div id="pages"></div>
@@ -254,7 +255,7 @@
 <script src="foni-christos-aa.js?v=2"></script>
 <script src="foni-christos-mm.js?v=1"></script>
 <script src="foni.js?v=21"></script>
-<script src="anagnostis-vivlion.js?v=16"></script>
+<script src="anagnostis-vivlion.js?v=17"></script>
 <script>
 /* (8-11-2026) ΕΥΡΕΣΗ χωρίς ορθογραφία: η=ι=υ=ει=οι, ω=ο, αι=ε, διπλά γράμματα = ένα, χωρίς τόνους.
    Βρίσκει ΜΟΝΟ από την αρχή λέξης/συλλαβής, όχι από τη μέση. */
@@ -321,7 +322,7 @@ function agAuto(){const c=document.getElementById("agAuto");return !!(c&&c.check
 function showAgNormal(){const l=document.getElementById("agLbl");if(!l)return;l.textContent="⏱ Κανονική · "+Math.round(Number(document.getElementById("tempo").value))+" χτύποι/λ.";}
 function nBeat(n,beat){if(agAuto()&&n.tg!=null&&AG_B[n.tg])return beat*100/AG_B[n.tg];return beat*(n.tf||1);}
 function showAg(g){const l=document.getElementById("agLbl");if(!l)return;const v=Math.round(Number(document.getElementById("tempo").value)*AG_B[g]/100);l.textContent="⏱ "+(AG_N[g]||"")+" · "+v+" χτύποι/λ.";}
-const FX_N={hard:"σκληρό χρωματικό (Πλ. Β΄)",hardBou:"σκληρό χρωματικό από Βου (Πλ. Β΄)",soft:"μαλακό χρωματικό (Β΄)",dia:"διατονικό",zygos:"Ζυγός",kliton:"Κλιτόν",spathi:"Σπάθη",g:"Γ΄ (εναρμόνιο)",vary:"Βαρύς"};
+const FX_N={dga:"διατονικό από τον Γα (Πλ. Δ΄)",hard:"σκληρό χρωματικό (Πλ. Β΄)",hardBou:"σκληρό χρωματικό από Βου (Πλ. Β΄)",soft:"μαλακό χρωματικό (Β΄)",dia:"διατονικό",zygos:"Ζυγός",kliton:"Κλιτόν",spathi:"Σπάθη",g:"Γ΄ (εναρμόνιο)",vary:"Βαρύς"};
 let lastFx=null;
 function showFx(t){const l=document.getElementById("fxLbl");if(!l)return;l.textContent=t?("🎼 Κλίμακα: "+t):"";}
 function BOOT(D){var FQS={},FQN={};   // (20-12-2026) εύρεση: χρωματισμένες συλλαβές
@@ -373,7 +374,8 @@ const LO=D.lo||0, CUTK="okt-cuts-"+D.key;
 })();
 const ORIGINAL=D.lines;
 const START=D.start;
-const SCALES=Object.assign({},D.scales,{soft:[0,8,22,30],vary:[0,12,24,30,42,54,60]},{hardBou:[-2,18,22,28,48,52,64]});   // (22-12-2026) Πλ. Β΄ με βάση τον Βου (φθορά Πλ. Β΄ πάνω στον Βου, π.χ. Αναβαθμοί Β΄ ήχου, Ιωάννου σ. 114): Βου–Γα 6, Γα–Δι 20, Δι–Κε 4, Κε–Ζω 12   // (29-10-2026) Β΄ και Βαρύς κατά Παναγιωτόπουλο, και στα αποθηκευμένα βιβλία
+const SCALES=Object.assign({},D.scales,{soft:[0,8,22,30],vary:[0,12,24,30,42,54,60]},{hardBou:[-2,18,22,28,48,52,64],dga:[0,12,22,30,42,52,60]});   // (24-12-2026) dga: Πλ. Δ΄ με βάση τον Γα (Γα–Δι 12, Δι–Κε 10, Κε–Ζω 8)
+    // (22-12-2026) Πλ. Β΄ με βάση τον Βου (φθορά Πλ. Β΄ πάνω στον Βου, π.χ. Αναβαθμοί Β΄ ήχου, Ιωάννου σ. 114): Βου–Γα 6, Γα–Δι 20, Δι–Κε 4, Κε–Ζω 12   // (29-10-2026) Β΄ και Βαρύς κατά Παναγιωτόπουλο, και στα αποθηκευμένα βιβλία
 const SECT=D.sect;
 const KEY="melodos-edits-"+D.key;
 let data,edits={};
@@ -841,7 +843,7 @@ document.getElementById("apBtn").onclick=()=>{   // (20-10-2026) το απήχη
   if(k<0){try{const vp=window.__okt&&__okt.visiblePage?__okt.visiblePage():null;if(vp){const pi=PAGES.findIndex(P=>P.pageNo>=vp);if(pi>=0&&LINES_OF[pi]&&LINES_OF[pi].length){const L0=LINES_OF[pi][0];k=SECT.findIndex(S=>L0>=S.l0&&L0<=S.l1);}}}catch(e){}}
   if(k<0){const gp=D.gp||0;k=0;SECT.forEach((S,q)=>{const pg=PAGES[LINEPG[S.l0]];if(pg&&pg.pageNo<=gp)k=q;});}
   const S=SECT[k]||SECT[0],md=(S&&S.mode)||"";
-  const id={"Δ΄ Λέγετος":"dl","Α΄":"a","Β΄":"b","Γ΄":"g","Δ΄":"d","Πλ. Α΄":"pa","Πλ. Β΄":"pb","Βαρύς":"v","Πλ. Δ΄":"pd"}[md];
+  const id={"Δ΄ Λέγετος":"dl","Α΄":"a","Β΄":"b","Γ΄":"g","Δ΄":"d","Πλ. Α΄":"pa","Πλ. Β΄":"pb","Βαρύς":"v","Πλ. Δ΄":"pd"}[md==="Πλ. Β΄"&&S.sc==="soft"?"Β΄":md];   // (24-12-2026) Πλ. Β΄ ειρμολογικός (μαλακό χρωματικό): απήχημα του Β΄, στην ίδια κλίμακα
   if(!id){alert("Δεν βρήκα τον ήχο αυτού του ύμνου.");return;}
   apAud=new Audio("apech-"+id+".mp3");if(S&&S.sc==="hardBou"){apAud.preservesPitch=false;apAud.mozPreservesPitch=false;apAud.webkitPreservesPitch=false;apAud.playbackRate=Math.pow(2,10/72);}   /* (22-12-2026) απήχημα Πλ. Β΄ από τον Βου: 10 μόρια ψηλότερα */apAud.play().catch(()=>{});};
 // (19-10-2026) Πάτημα σε συλλαβή: ψάλλει από εκεί · πάτημα ενώ ψάλλει: σταματά · κράτημα (ή «✏️ Διόρθωση»): μενού διόρθωσης
