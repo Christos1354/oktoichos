@@ -1,4 +1,4 @@
-window.MR_VER=16;   // (14-12-2026) έκδοση του αναγνώστη: όταν αλλάζει, τα βιβλία που άνοιξες εσύ ξαναδιαβάζονται μία φορά
+window.MR_VER=17;   // (14-12-2026) έκδοση του αναγνώστη: όταν αλλάζει, τα βιβλία που άνοιξες εσύ ξαναδιαβάζονται μία φορά
 // (22-11-2026) + αρχίγραμμα (μεγάλο πρώτο γράμμα ύμνου)
 // Οκτώηχος · αναγνώστης PDF βυζαντινής σημειογραφίας (Μελωδός + γραμματοσειρά Word + γραμματοσειρές «ΜΚ», 19-10-2026 · τεχνοτροπία «ANNA», 31-10-2026). Ελέγχθηκε σε 201/201 και 168/168 μαρτυρίες.
 // Πρότυπα σχημάτων: γραμματοσειρά Μελωδού (157) + βυζαντινή γραμματοσειρά εγγράφων Word (136)
@@ -69,6 +69,11 @@ window.MR_MK_EZ={"spec":{"EZPsaltica":{"21":["f",[-1],0,0],"23":["f",[-3],0,0],"
   if (window.MR_MK_EZ) { Object.assign(MK.spec, window.MR_MK_EZ.spec); Object.assign(MK.box, window.MR_MK_EZ.box); }   // (14-12-2026) EZ
   // (14-12-2026) «Πα» της επικεφαλίδας με τη φθορά του Πλ. Β΄ από πάνω (BZIson 5f): π.χ. «Ἦχος β΄ Πα» των ειρμολογικών → σκληρό χρωματικό
   if (MK.spec.BZIson && MK.spec.BZIson['5f']) MK.spec.BZIson['5f'] = ['h', 'Πα', 'hard'];
+  // (24-12-2026 β) «Δι» και «Βου» της επικεφαλίδας με τη φθορά του Β΄ ενσωματωμένη (2b, 3d): μαλακό χρωματικό, όποιος κι αν είναι ο ήχος
+  if (MK.box.BZIson && !MK.box.BZIson['50']) MK.box.BZIson['50'] = [0.3, 0, 1.0, 0.72];   // πού ακριβώς γράφεται το σκέτο «Δι», για να φαίνεται ποια φθορά είναι από πάνω του
+  // «Γ΄τος/λ» = Λέγετος (25) και ο Δ΄ του Κηλτζανίδη (5e)
+  if (MK.spec.BZIson) { if (!MK.spec.BZIson['25']) MK.spec.BZIson['25'] = ['h', 'λέγετος ']; if (!MK.spec.BZIson['5e']) MK.spec.BZIson['5e'] = ['h', 'δ΄ ']; }
+  if (MK.spec.BZIson) { if (MK.spec.BZIson['2b']) MK.spec.BZIson['2b'] = ['h', 'Δι', 'soft']; if (MK.spec.BZIson['3d']) MK.spec.BZIson['3d'] = ['h', 'Βου', 'soft']; }
   // (21-11-2026) Γραμματοσειρά «MKIson» / «MKIson2» (Εορτολόγιο, Τριώδιο, Αγρυπνία, Χαιρετισμοί): γράφει τις επικεφαλίδες «Ἦχος … Πα».
   // Παίρνουμε ΜΟΝΟ τις επικεφαλίδες (ίδιοι κωδικοί με την BZIson, και 1–5 = α΄ β΄ γ΄ δ΄ βαρύς) — έτσι κάθε ύμνος παίρνει τον δικό του ήχο/κλίμακα.
   (function () { const B = MK.spec && MK.spec.BZIson, BB = (MK.box && MK.box.BZIson) || {}; if (!B) return; const h = {}, bx = {};
@@ -761,7 +766,7 @@ window.MR_MK_EZ={"spec":{"EZPsaltica":{"21":["f",[-1],0,0],"23":["f",[-3],0,0],"
           }
         }
       }
-      const same = !mode && /^\s*[ὁο]\s*α[ὐυ]τ[όὸο]ς/.test(rest);   // (24-12-2026) «Ἦχος ὁ αὐτός»: ο ήχος του προηγούμενου ύμνου
+      let same = !mode && /^\s*[ὁοόὸ]\s*α[ὐυ]τ[όὸο]ς/.test(rest);   // (24-12-2026) «Ἦχος ὁ αὐτός»: ο ήχος του προηγούμενου ύμνου
       if (!mode) {
         const dm = drawnMode(P, l);
         if (dm) { mode = dm.mode;
@@ -773,8 +778,9 @@ window.MR_MK_EZ={"spec":{"EZPsaltica":{"21":["f",[-1],0,0],"23":["f",[-3],0,0],"
       if (!mode) {   // (24-12-2026) η επικεφαλίδα είναι σπασμένη σε δύο γραμματοσειρές με άλλο ύψος: διάβασε ό,τι γράφει δίπλα στο «Ἦχος»
         const ci = l.ch.findIndex((c, i) => /[ἮΉΗἨἪἬ]/.test(c.c) && (/χος/.test(c.c) || /^[χΧ]/.test((l.ch[i + 1] || {}).c || "")));
         const cx = ci < 0 ? null : /χος/.test(l.ch[ci].c) ? l.ch[ci] : l.ch[ci + 3];
-        const t2 = !cx ? "" : P.chars.filter(c => c.x0 > cx.x1 - 1 && c.x0 < cx.x1 + 70 && Math.abs(c.y1 - l.y1) < 9).sort((a, b) => a.x0 - b.x0).map(c => c.c).join("");
+        const t2 = !cx ? "" : P.chars.filter(c => c.x0 > cx.x1 - 1 && c.x0 < cx.x1 + 70 && Math.abs(c.y1 - l.y1) < 13).sort((a, b) => a.x0 - b.x0).map(c => c.c).join("");
         const m2 = t2.match(/^\s*(πλ\.?\s*(τ[οῦυ]+\s*)?[αβγδ]\s*[΄'’´ʹ]|[αβγδ]\s*[΄'’´ʹ]|βαρ[ύυὺ]ς|λ[έεὲ]γετος)/);
+        if (!m2 && /^[\s.]*[ὁοόὸ]\s*α[ὐυ]τ[όὸο]ς/.test(t2)) { same = true; if (note === null && /Δι/.test(t2)) note = 4; }
         if (m2) mode = modeFromText(m2[0]);
         if (m2 && note === null) { const n2 = t2.slice(m2[0].length).match(/^\s*(Νη|Πα|Βου|Γα|Δι|Κε|Ζω)/); if (n2) note = ["Νη", "Πα", "Βου", "Γα", "Δι", "Κε", "Ζω"].indexOf(n2[1]); }
       }
@@ -790,6 +796,17 @@ window.MR_MK_EZ={"spec":{"EZPsaltica":{"21":["f",[-1],0,0],"23":["f",[-3],0,0],"
         // (24-12-2026) «Ἦχος πλ. β΄ Δι/Βου» (ειρμολογικός) χωρίς σκληρή φθορά πάνω του: ψάλλεται με το ΜΑΛΑΚΟ χρωματικό
         if (mode[0] === "Πλ. Β΄" && mode[1] === "hard" && (note === 2 || note === 4) && !(fh && fh.cls.g === "hard") && !(hc && hc.hsc === "hard") && /πλ/.test(rest + l.t)) mode = ["Πλ. Β΄", "soft"];
         if (mode[0] === "Β΄" && mode[1] === "hard") mode = ["Πλ. Β΄", "hard"];
+      }
+      // (24-12-2026 β) ΟΛΟΙ οι ήχοι: η φθορά που πατάει ΠΑΝΩ στον φθόγγο της βάσης («Ἦχος δ΄ Δι» με σκληρή φθορά — «Κατεπλάγη Ἰωσήφ»)
+      // λέει την κλίμακα. Η θέση ελέγχεται αυστηρά (ακριβώς πάνω από το γράμμα), για να μη μπερδεύεται με φθορά της πρώτης νότας.
+      if (mode && note !== null && mode[0] !== "Β΄" && mode[0] !== "Πλ. Β΄") {
+        const NN = ["Νη", "Πα", "Βου", "Γα", "Δι", "Κε", "Ζω"], g = l.ch.filter(c => c.font === "MKHeader" && c.c === NN[note]).pop();
+        if (g) {
+          const S = g.size, b = g.y1 - 0.25 * S;
+          const o = P.paths.find(q => q.cls && q.cls.role === "fth" && (/^(hard|soft)$/.test(q.cls.g || "") ? q.cls.n === note : /^(zygos|kliton|spathi)$/.test(q.cls.g || "")) && Math.min(q.x1, g.x1) - Math.max(q.x0, g.x0) > 1 && b - (q.y0 + q.y1) / 2 > 1.2 * S && b - (q.y0 + q.y1) / 2 < 2.3 * S);
+          const gs = o ? o.cls.g : g.hsc;
+          if (gs && gs !== mode[1]) mode = [mode[0], gs];
+        }
       }
       out.push({ page: pageNo, y: l.y0, title, mode, note, same });
     });
@@ -953,7 +970,9 @@ window.MR_MK_EZ={"spec":{"EZPsaltica":{"21":["f",[-1],0,0],"23":["f",[-3],0,0],"
       let P = null, N = null;
       for (let j = si - 1; j >= 0 && !P; j--) P = known(j);
       for (let j = si + 1; j < sect.length && !N; j++) N = known(j);
-      for (const C of [P, N]) if (C && (BASES[C.mode] || []).includes(S._b)) { S.mode = C.mode; S.sc = C.sc; break; }
+      for (const C of [P, N]) if (C && (BASES[C.mode] || []).includes(S._b)) { S.mode = C.mode;
+        // (24-12-2026 β) η ειδική κλίμακα από τη φθορά του γείτονα («Δ΄ με κλίμακα Πλ. Β΄») δεν κληρονομείται κατ' εκτίμηση
+        S.sc = (C.mode !== "Β΄" && C.mode !== "Πλ. Β΄" && /^(hard|soft|kliton|zygos|spathi|dga)$/.test(C.sc)) ? "dia" : C.sc; break; }
     });
     sect.forEach(S => { delete S._b; });
     // διόρθωση: δείκτες σελίδας στις ενότητες
