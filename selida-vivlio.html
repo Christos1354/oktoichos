@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v59 · 25-12-2026 · εύρεση σε όλα τα βιβλία, λόγια δίπλα σε επικεφαλίδες · v58 · 24-12-2026 · σιωπές, κορωνίδες, παρεστιγμένα γοργά, τρίγοργα/δίαργα, σύνθετα σημάδια · v57 · 24-12-2026 · η φθορά πάνω από τη βάση μετρά σε κάθε ήχο («Ἦχος δ΄ Δι» με σκληρή φθορά) · ο ήχος διαβάζεται και από τα ζωγραφιστά σύμβολα · Πλ. Β΄ από Δι/Βου σε μαλακό χρωματικό -->
+<!-- v60 · 25-12-2026 · σύνδεσμοι του βιβλίου, επάνω μπάρα, εύρεση παντού · v59 · 25-12-2026 · εύρεση σε όλα τα βιβλία, λόγια δίπλα σε επικεφαλίδες · v58 · 24-12-2026 · σιωπές, κορωνίδες, παρεστιγμένα γοργά, τρίγοργα/δίαργα, σύνθετα σημάδια · v57 · 24-12-2026 · η φθορά πάνω από τη βάση μετρά σε κάθε ήχο («Ἦχος δ΄ Δι» με σκληρή φθορά) · ο ήχος διαβάζεται και από τα ζωγραφιστά σύμβολα · Πλ. Β΄ από Δι/Βου σε μαλακό χρωματικό -->
 <!-- v55 · 13-12-2026 · ο αναγνώστης μαθαίνει τα σημάδια των Αίνων (δίεση/ύφεση, «ϐ», υπογραφές Β΄/Πλ. Β΄)· Αίνοι Α΄-Γ΄ και Εσπερινός Β΄ ξαναδιαβασμένοι -->
 <!-- v54 · 13-12-2026 · δίεση απλή +2, ύφεση απλή −2 (μόνο στη νότα τους)· η διαρκής μένει όπως ήταν -->
 <!-- v53 · 13-12-2026 · Αίνοι Β΄: διέσεις, το «κ» του Πλ. Β΄ και επιστροφή στον Β΄ -->
@@ -177,7 +177,7 @@
 <!-- λουκέτο · 23-12-2026 --><script async src="https://cdn.jsdelivr.net/gh/Christos1354/ypografi@main/louketo.js?v=2" data-app="Οκτώηχος" data-arxika="NAI"></script>
 </head>
 <body>
-<div class="wrap" id="loader" style="padding-bottom:40px">
+<div class="wrap" id="loader" style="padding-bottom:40px;padding-top:76px">
   <h1 class="ttl">Ψάλλε βιβλίο PDF</h1>
   <p class="sb">Ανοίγεις ένα βιβλίο PDF με βυζαντινή σημειογραφία, και ψάλλει αμέσως — χωρίς Claude, χωρίς κόστος.</p>
   <div id="ldMsg" style="font-size:24px;text-align:center;margin:18px 0;color:#f6ecd4"></div>
@@ -256,72 +256,8 @@
 <script src="foni-christos-mm.js?v=1"></script>
 <script src="foni.js?v=21"></script>
 <script src="anagnostis-vivlion.js?v=20"></script>
+<script src="koina.js?v=2"></script>
 <script>
-/* (8-11-2026) ΕΥΡΕΣΗ χωρίς ορθογραφία: η=ι=υ=ει=οι, ω=ο, αι=ε, διπλά γράμματα = ένα, χωρίς τόνους.
-   Βρίσκει ΜΟΝΟ από την αρχή λέξης/συλλαβής, όχι από τη μέση. */
-function evFold(t){
-  let x=String(t||"").normalize("NFD")
-    .replace(/([\u03b1\u03b5\u03bf\u0391\u0395\u039f])[\u0300\u0301\u0313\u0314]+[\u03b9\u03c5]/g,"$1\u03b7").replace(/[\u03b9\u03c5\u0399\u03a5][\u0300-\u0307\u0309-\u036f]*\u0308/g,"\u03b7")   // (25-12-2026) «ἄϋλος», «Μάιος»: δύο χωριστά φωνήεντα
-    .replace(/[̀-ͯͅ]/g,"").toLowerCase()
-    .replace(/µ/g,"μ").replace(/ς/g,"σ").replace(/ϲ/g,"σ");
-  // (25-12-2026) λατινικά γράμματα που μοιάζουν με ελληνικά («N», «O» μέσα στα λόγια των βιβλίων)
-  x=x.replace(/[a-z]/g,c=>({a:"α",b:"β",e:"ε",z:"ζ",h:"η",i:"ι",k:"κ",m:"μ",n:"ν",v:"ν",o:"ο",p:"ρ",t:"τ",y:"υ",u:"υ",x:"χ",w:"ω"}[c]||c));
-  x=x.replace(/ου/g,"u").replace(/([αε])υ/g,"$1β").replace(/(ει|οι|υι)/g,"ι").replace(/αι/g,"ε")
-     .replace(/[ηυ]/g,"ι").replace(/ω/g,"ο").replace(/γ[γκ]/g,"g");
-  x=x.replace(/[^a-zα-ω\s]/g,"");
-  return x.replace(/(.)\1+/g,"$1");
-}
-// συλλαβές → ένα κείμενο όπου το ΚΕΦΑΛΑΙΟ γράμμα σημαίνει «εδώ αρχίζει συλλαβή»
-function evCode(syls){
-  let o="";
-  for(const sy of syls){ const f=evFold(sy).replace(/\s+/g,""); if(!f) continue;
-    if((f==="αβ"||f==="εβ")&&o.slice(-2).toLowerCase()===f) continue;   // (25-12-2026) μέλισμα «αυ-αυ-αυ», «ευ-ευ»
-    let first=true;
-    for(const ch of f){
-      if(o&&o[o.length-1].toLowerCase()===ch){ if(first){ o=o.slice(0,-1)+o[o.length-1].toUpperCase(); first=false; } continue; }
-      o+=first?ch.toUpperCase():ch; first=false;
-    }
-  }
-  return o;
-}
-// ευρετήριο ενός βιβλίου από την έτοιμη μουσική του
-function evIndex(D){
-  const P=[], S=(D.sect||[]).map(s=>[s.t||"",s.mode||""]);
-  let li=0;
-  (D.pages||[]).forEach(pg=>{
-    const syls=[]; let sec=-1;
-    for(let k=0;k<(pg.lines||[]).length;k++,li++){
-      if(sec<0&&D.sect) for(let i=0;i<D.sect.length;i++) if(D.sect[i].l0<=li&&li<=D.sect[i].l1){ sec=i; break; }
-      const L=(D.lines||[])[li]; if(!Array.isArray(L)) continue;
-      L.forEach(n=>{ if(Array.isArray(n)&&typeof n[0]==="string") syls.push(n[0]); });
-    }
-    const c=evCode(syls); if(c) P.push([pg.pageNo,c,sec]);
-  });
-  return {v:1,p:P,s:S};
-}
-// βρίσκει τη φράση q σε κωδικοποιημένο κείμενο, μόνο σε αρχή συλλαβής
-function evQ(q){ return evFold(q).replace(/\s+/g,"").replace(/(.)\1+/g,"$1"); }
-// (20-12-2026) «γγ», «γκ» και «γ» ταιριάζουν μεταξύ τους (στο βιβλίο το «άγ-γε-λοι» είναι σε δύο συλλαβές)
-const evRxC={};
-function evRx(qq){ if(!evRxC[qq]){ let s=""; for(const ch of qq) s+=(ch==="g"||ch==="γ")?"(?:g|γκ|γ)":ch.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); evRxC[qq]=s; } return new RegExp(evRxC[qq],"g"); }
-// όλες οι θέσεις όπου βρίσκεται η φράση, μόνο σε αρχή συλλαβής: [[αρχή,τέλος],…]
-function evAll(code,qq,max){
-  const low=code.toLowerCase(), rx=evRx(qq), out=[]; let m;
-  while((m=rx.exec(low))&&out.length<(max||1e9)){ const i=m.index; if(!m[0].length){ rx.lastIndex++; continue; }
-    if(code[i]!==low[i]){ out.push([i,i+m[0].length]); rx.lastIndex=i+m[0].length; } else rx.lastIndex=i+1; }
-  return out;
-}
-function evHit(code,qq){ return evAll(code,qq,1).length>0; }
-// (25-12-2026) φράση που αρχίζει στο τέλος μιας σελίδας και συνεχίζει στην επόμενη · και στίχος που το μεγάλο αρχικό του γράμμα είναι ζωγραφιά μέσα στο βιβλίο
-function evNext(P,k,qq){ const a=P[k][1], b=P[k+1]&&P[k+1][0]===P[k][0]+1?P[k+1][1]:""; if(!b) return a;
-  return a+(a&&a[a.length-1].toLowerCase()===b[0].toLowerCase()?b.slice(1):b).slice(0,qq.length+4); }
-function evPages(P,qq){ const go=q=>{ const o=[]; P.forEach((pg,k)=>{ const c=evAll(evNext(P,k,q),q,60).filter(h=>h[0]<pg[1].length).length; if(c) o.push([pg,c]); }); return o; };
-  const r=go(qq); if(r.length||qq.length<8) return r; const r2=go(qq.slice(1)); r2.near=1; return r2; }
-// για τίτλους: κάθε λέξη της εύρεσης να είναι αρχή κάποιας λέξης του τίτλου
-function evTitleHit(title,qwords){
-  const tw=evFold(title).split(/\s+/).filter(Boolean);
-  return qwords.every(w=>tw.some(t=>t.startsWith(w)));
-}
 
 /* (8-11-2026) ΑΥΤΟΜΑΤΗ ΧΡΟΝΙΚΗ ΑΓΩΓΗ: όταν το βιβλίο έχει σημάδι αγωγής («χ» με αργό/γοργό κ.λπ.),
    η ταχύτητα αλλάζει μόνη της με τις αναλογίες του Neanes (αργή 80 · μέτρια 100 · γοργή 168 · γοργότερη 208).
@@ -502,7 +438,7 @@ const host=document.getElementById("pages");
 // Έτσι χωράει ΟΛΟ το βιβλίο (και 1000 σελίδες) χωρίς να βαραίνει το κινητό.
 const pageEls=PAGES.map((p,n)=>{const d=document.createElement("div");d.className="pg";d.dataset.pg=n;d.style.aspectRatio=p.w+" / "+p.h;
   d.innerHTML=`<img alt="Σελίδα ${p.pageNo||n+1}">`+(PAGES.length>1?`<span class="pgno">σελ. ${p.pageNo||n+1}</span>`:"");
-  const im=d.querySelector("img");if(p.img)im.src=p.img;host.appendChild(d);return d;});
+  const im=d.querySelector("img");if(!p.lines.length)im.addEventListener("load",()=>{const r=im.naturalHeight/im.naturalWidth;if(r&&Math.abs(r-p.h/p.w)>.004){p.h=p.w*r;d.style.aspectRatio=p.w+" / "+p.h;}});if(p.img)im.src=p.img;host.appendChild(d);return d;});
 const LINEPG=[],BOX=[];PAGES.forEach((p,n)=>p.lines.forEach(b=>{LINEPG.push(n);BOX.push(b);}));
 const LINES_OF=PAGES.map(()=>[]);LINEPG.forEach((pg,l)=>LINES_OF[pg].push(l));
 let cols={};let order=[];let posOf={};let selStart=null,selEnd=null;
@@ -511,8 +447,16 @@ function pgImg(pg){return pageEls[pg].querySelector("img");}
 function loadImg(pg){const im=pgImg(pg);if(im.getAttribute("src"))return;const P=PAGES[pg];
   if(P.img){im.src=P.img;return;}
   if(D.imgFor&&!im.dataset.wait){im.dataset.wait="1";D.imgFor(P.pageNo).then(u=>{delete im.dataset.wait;if(u&&live.has(pg))im.src=u;}).catch(()=>{delete im.dataset.wait;});}}
+// (25-12-2026) οι σύνδεσμοι του βιβλίου (ονόματα μελοποιών, περιεχόμενα): πάτημα = κατευθείαν στη μελωδία
+let LINKS=null;
+function headH(){const n=document.getElementById("pgNav"),h=document.getElementById("bookHead");if(n&&n.style.position==="fixed")return n.getBoundingClientRect().bottom;return h?h.getBoundingClientRect().bottom:OKT.topH();}
+function mkLinks(pg){const pe=pageEls[pg],P=PAGES[pg];pe.querySelectorAll(".oktlk").forEach(e=>e.remove());const K=LINKS&&LINKS[P.pageNo];if(!K)return;
+  K.forEach(q=>{const d=document.createElement("button");d.type="button";d.className="oktlk";d.setAttribute("aria-label","Πήγαινε στη σελίδα "+q[4]);d.title="Σελίδα "+q[4];
+    d.style.left=q[0]*100+"%";d.style.top=q[1]*100+"%";d.style.width=(q[2]-q[0])*100+"%";d.style.height=(q[3]-q[1])*100+"%";
+    d.onclick=e=>{if(isPlaying())return;e.stopPropagation();OKT.pick(K,q,e,pe.getBoundingClientRect(),l=>{if(window.__oktGo)__oktGo(l[4],{ly:l[5]});});};pe.appendChild(d);});}
+window.__oktSetLinks=K=>{LINKS=K;live.forEach(pg=>mkLinks(pg));};
 function mkBoxes(pg){const P=PAGES[pg],pe=pageEls[pg];
-  pe.querySelectorAll(".hb").forEach(e=>{delete cols[e.dataset.id];e.remove();});
+  pe.querySelectorAll(".hb").forEach(e=>{delete cols[e.dataset.id];e.remove();});mkLinks(pg);
   for(const l of LINES_OF[pg]){let k=0;data[l].forEach((s,i)=>{if(!Array.isArray(s))return;const b=BOX[l][k++];if(!b)return;const id=l+"-"+i,pos=posOf[id];
     const d=document.createElement("div");d.dataset.id=id;
     d.className="hb"+(edits[id]?" mine":(s[8]?" q":""))+(pos===selStart?" st":"")+(pos===selEnd?" en":"")+((selStart!==null||selEnd!==null)&&pos>=(selStart??0)&&pos<=(selEnd??1e9)?" inrange":"")+(id===hlCurId?" now":"")+(FQS[id]?" fq":"")+(FQN[id]?" fqnow":"");
@@ -1064,30 +1008,31 @@ document.getElementById("copyBtn").onclick=async()=>{
       b.innerHTML='<b style="color:#e2bd5e">📄 σελ. '+h.page+'</b> · …'+fqSnip(h)+'…';b.onclick=()=>{br.innerHTML="";fqGo(k);};box.appendChild(b);});
     far.slice(0,60).forEach(p=>{const b=document.createElement("button");b.type="button";const sc=ix2(p);
       b.style.cssText="display:block;width:100%;text-align:left;font-size:20px;padding:10px 12px;margin:4px 0;border-radius:12px;border:2px solid #e2bd5e;background:#172a5e;color:#f6ecd4;cursor:pointer";
-      b.textContent="📄 Σελίδα "+p[0]+(sc?" · "+sc:"")+" (ανοίγει εκεί, με επισήμανση)";b.onclick=()=>{if(window.__oktReload){const u=new URL(location.href);u.searchParams.set("q",bq.value);history.replaceState(null,"",u.toString());__oktReload(p[0]);}};box.appendChild(b);});
+      b.textContent="📄 Σελίδα "+p[0]+(sc?" · "+sc:"")+" (ανοίγει εκεί, με επισήμανση)";b.onclick=()=>{window.__oktGo(p[0],{q:bq.value});};box.appendChild(b);});
     if(hits.length){let k=0;if(startPage){const j=hits.findIndex(h=>h.page>=startPage);if(j>=0)k=j;}if(startPage){br.innerHTML="";fqGo(k);}}
     try{const u=new URL(location.href);u.searchParams.set("q",bq.value);history.replaceState(null,"",u.toString());}catch(e){}}
   function ix2(p){try{const s=window.__evBook.s[p[2]];return s?String(s[0]||"").slice(0,40)+(s[1]?" · "+s[1]:""):"";}catch(e){return "";}}
   if(bq&&br){let tq=0;bq.oninput=()=>{clearTimeout(tq);tq=setTimeout(()=>fqRun(0),350);};
     bq.onkeydown=e=>{if(e.key==="Enter"){clearTimeout(tq);fqRun(0);if(FQH.length){br.innerHTML="";fqGo(0);}}};
-    // κουμπί 🔍 πάνω στη σταθερή μπάρα: φέρνει την εύρεση μπροστά σου, χωρίς να χάσεις τη θέση σου
-    setTimeout(()=>{const nv=document.getElementById("pgNav"),wrap=bq.parentElement;if(!nv||document.getElementById("fqOpen"))return;
-      const b=document.createElement("button");b.type="button";b.id="fqOpen";b.textContent="🔍";b.title="Εύρεση στο βιβλίο";b.setAttribute("aria-label","Εύρεση στο βιβλίο");b.style.cssText="font-size:22px;padding:8px 12px;border-radius:14px;border:3px solid #ffd54a;background:#ffd54a;color:#0e1838;font-weight:800;cursor:pointer";
-      b.onclick=()=>{const on=wrap.dataset.fl==="1";if(on){wrap.dataset.fl="";wrap.style.cssText="margin:8px 0";return;}
-        const r=nv.getBoundingClientRect();wrap.dataset.fl="1";wrap.style.cssText="position:fixed;left:8px;right:8px;top:"+(r.bottom+4)+"px;z-index:55;background:#fffaf0;border:3px solid #e2bd5e;border-radius:16px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:900px;margin:0 auto";bq.focus();};
-      const okB=document.getElementById("goPgB");if(okB&&okB.parentElement)okB.parentElement.appendChild(b);else nv.appendChild(b);
-      br.addEventListener("click",()=>{if(wrap.dataset.fl==="1"&&!br.children.length){wrap.dataset.fl="";wrap.style.cssText="margin:8px 0";}});
-      new MutationObserver(()=>{if(wrap.dataset.fl==="1"&&!br.children.length&&FQI>=0){wrap.dataset.fl="";wrap.style.cssText="margin:8px 0";}}).observe(br,{childList:true});},50);
+    window.__oktFq=(t,p)=>{bq.value=t;FQX=null;fqRun(p||1);br.innerHTML="";return FQH.length;};
     // ήρθες από την Εύρεση της Βιβλιοθήκης: η λέξη χρωματίζεται αμέσως στη σελίδα
     const uq=new URLSearchParams(location.search).get("q");
     if(uq){bq.value=uq;const sp=Number(new URLSearchParams(location.search).get("page")||0);
       // (20-12-2026, 14:40) ξαναδοκιμάζει ώσπου να φορτώσει η σελίδα (κινητό, μεγάλο βιβλίο): η φράση έρχεται μπροστά σου χρωματισμένη
       let tries=0;const go=()=>{tries++;FQX=null;fqRun(sp||1);if(FQH.length){br.innerHTML="";return;}
         if(tries<20){setTimeout(go,700);return;}
-        const fo=document.getElementById("fqOpen");if(fo&&bq.parentElement.dataset.fl!=="1")fo.click();};
+        };
       setTimeout(go,900);}}
-  window.__okt={jumpTo:(pn)=>{let pg=PAGES.findIndex(P=>P.pageNo>=pn);if(pg<0)pg=PAGES.length-1;wake(pg);wake(pg+1);
-      const l=LINES_OF[pg][0];let id=null;if(l!==undefined){const i=data[l].findIndex(x=>Array.isArray(x));if(i>=0)id=l+"-"+i;}
+  window.__okt={
+    // (25-12-2026) πού κοιτάς τώρα (σελίδα και ύψος) και μετάβαση σε σελίδα και ύψος: διαλέγει την πρώτη γραμμή μουσικής από εκεί και κάτω
+    view:()=>{const top=headH()+9;let lo=0,hi=PAGES.length-1;while(lo<hi){const md=(lo+hi+1)>>1;if(pageEls[md].getBoundingClientRect().top<=top)lo=md;else hi=md-1;}
+      const r=pageEls[lo].getBoundingClientRect();return {page:PAGES[lo].pageNo,ly:Math.max(0,Math.min(.99,(top-r.top)/r.height))};},
+    goAt:(pn,ly)=>{const pg=PAGES.findIndex(P=>P.pageNo===pn);if(pg<0)return false;for(let k=-1;k<3;k++)wake(pg+k);
+      let id=null;for(let g=pg;g<PAGES.length&&g<pg+30&&!id;g++)for(const l of LINES_OF[g]){const b=BOX[l]&&BOX[l][0];if(!b)continue;if(g===pg&&b[1]+b[3]*.5<(ly||0)*PAGES[g].h)continue;const i=data[l].findIndex(x=>Array.isArray(x));if(i>=0){id=l+"-"+i;break;}}
+      selStart=null;selEnd=null;resumeId=id;setPlayBtn();userScrollUntil=Date.now()+1500;
+      const mv=()=>{const r=pageEls[pg].getBoundingClientRect();window.scrollBy(0,r.top+(ly||0)*r.height-headH()-8);};mv();setTimeout(mv,80);setTimeout(mv,450);return true;},
+    jumpTo:(pn)=>{let pg=PAGES.findIndex(P=>P.pageNo>=pn);if(pg<0)pg=PAGES.length-1;wake(pg);wake(pg+1);
+      let mg=pg;while(mg<PAGES.length-1&&!LINES_OF[mg].length)mg++;const l=LINES_OF[mg][0];let id=null;if(l!==undefined){const i=data[l].findIndex(x=>Array.isArray(x));if(i>=0)id=l+"-"+i;}
       selStart=null;selEnd=null;resumeId=id;setPlayBtn();setTimeout(()=>pageEls[pg].scrollIntoView({block:"start"}),60);return pg;},
     pages:()=>PAGES.map(P=>P.pageNo),visiblePage:()=>{const y=Math.min(innerHeight*0.4,300);let lo=0,hi=PAGES.length-1;
       while(lo<hi){const md=(lo+hi+1)>>1;if(pageEls[md].getBoundingClientRect().top<=y)lo=md;else hi=md-1;}
@@ -1223,7 +1168,7 @@ render();
     if(libPath&&!/^vivlia\//.test(libPath))try{await idbPut("ix2:"+libPath,evIndex(D));}catch(e){}   // (25-12-2026) για την Εύρεση της Βιβλιοθήκης
     return D;}
   function showHead(title){let h=$("bookHead");if(!h){h=document.createElement("div");h.id="bookHead";
-      h.style.cssText="position:fixed;left:0;right:0;top:0;z-index:31;background:#0e1838;color:#e2bd5e;font:700 17px Georgia,serif;text-align:center;padding:5px 60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #e2bd5e";
+      h.style.cssText="position:fixed;left:0;right:0;top:"+(OKT.topH()-2)+"px;z-index:31;background:#0e1838;color:#e2bd5e;font:700 17px Georgia,serif;text-align:center;padding:4px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #e2bd5e";
       document.body.appendChild(h);}h.textContent="📖 "+(title||"Βιβλίο PDF");return h;}
   // (8-11-2026) ΚΙΝΗΤΟ: μεγάλο βιβλίο (π.χ. Αναστασιματάριο 673 σελ.) → ανοίγει μόνο ένα «παράθυρο» σελίδων,
   // από την αρχή του ύμνου όπου βρίσκεσαι και ~40 σελίδες μετά. Αλλιώς το Safari του iPhone ξεμένει από μνήμη και κλείνει τη σελίδα.
@@ -1234,6 +1179,7 @@ render();
     const S=D.sect||[];let si=S.findIndex(x=>x.l0<=lineStart[tp]&&lineStart[tp]<=x.l1);if(si<0)si=S.findIndex(x=>x.l0>=lineStart[tp]);
     let pa=si>=0?pgOfLine(S[si].l0):tp;if(tp-pa>35)pa=Math.max(0,tp-35);
     if(si>=0&&pa>pgOfLine(S[si].l0)){for(let k=si;k<S.length;k++){if(pgOfLine(S[k].l0)>=pa){si=k;pa=pgOfLine(S[k].l0);break;}}if(pa>tp)pa=tp;}
+    if(pa>tp)pa=tp;   // (25-12-2026) η σελίδα που ζήτησες είναι πάντα μέσα, ακόμη κι αν έχει μόνο κείμενο
     const pb=Math.min(PG.length-1,Math.max(pa+40,tp+25));
     if(pa===0&&pb===PG.length-1)return D;
     const L0=lineStart[pa],L1=pb+1<PG.length?lineStart[pb+1]-1:D.lines.length-1;
@@ -1241,12 +1187,33 @@ render();
     const lines=D.lines.slice(L0,L1+1).map(L=>Array.isArray(L)?L.map(it=>(it&&!Array.isArray(it)&&typeof it==="object"&&"sec" in it)?Object.assign({},it,{sec:map[it.sec]!=null?map[it.sec]:0}):it):L);
     const W=Object.assign({},D,{pages:PG.slice(pa,pb+1),lines,sect:ns.length?ns:[Object.assign({},S[0]||{},{l0:0,l1:lines.length-1})]});
     W.win={first:PG[pa].pageNo,last:PG[pb].pageNo};W.lo=L0;return W;}
+  const q0ly=()=>{const x=new URLSearchParams(location.search).get("ly");return x===null||x===""?null:Number(x)||0;};
+  // (25-12-2026) βήματα μέσα στο βιβλίο: κάθε άλμα (σύνδεσμος, εύρεση, «Πήγαινε») θυμάται από πού έφυγες, και το ΠΙΣΩ γυρνά ακριβώς εκεί
+  function bookNav(title,full){
+    window.__oktBook=()=>libPath?{pdf:libPath,title:title||"",full}:null;
+    const mkU=(p,o)=>{const u=new URLSearchParams();u.set("pdf",libPath||"");u.set("page",String(p));u.set("auto","0");u.set("t",title||"");if(o&&o.ly!=null)u.set("ly",(+o.ly).toFixed(4));if(o&&o.q)u.set("q",o.q);return "selida-vivlio.html?"+u.toString();};
+    window.__oktView=()=>{if(!libPath)return null;const w=__okt.view();return mkU(w.page,{ly:w.ly});};
+    const place=(p,o)=>{o=o||{};try{__okt.stop();}catch(e){}const have=__okt.pages().includes(p);
+      if(!have){if(!libPath)return false;location.replace("./"+mkU(p,o));return true;}
+      try{const u=new URL(location.href);["ly","fx","fy","q"].forEach(k=>u.searchParams.delete(k));u.searchParams.set("page",String(p));history.replaceState(history.state,"",u.toString());}catch(e){}
+      if(o.q&&window.__oktFq&&__oktFq(o.q,p))return true;
+      return __okt.goAt(p,o.ly||0);};
+    window.__oktPlace=x=>{const u=new URLSearchParams(String(x).split("?")[1]||"");if(!libPath||u.get("pdf")!==libPath)return false;return place(Number(u.get("page")||1),{ly:Number(u.get("ly")||0)});};
+    window.__oktGo=(p,o)=>{const from=window.__oktView();if(from)OKT.push(from);try{history.pushState({okt:1},"");}catch(e){}return place(p,o);};
+    if(libPath)(async()=>{let K=await OKT.links(libPath);
+      if(!K&&!/^vivlia\//.test(libPath)&&window.__oktDoc){await new Promise(r=>setTimeout(r,3000));try{K=await OKT.pdfLinks(await window.__oktDoc());await idbPut("links:"+libPath,K);}catch(e){K=null;}}
+      if(K)window.__oktSetLinks(K);})();}
+  let LK0=null;   // σύνδεσμοι και μεγέθη σελίδων του βιβλίου
   function openFull(D,u8,key,n,title,goPage,auto){
     lowMem=true;
     try{window.__evBook=evIndex(D);}catch(e){window.__evBook=null;}   // (8-11-2026) ευρετήριο ΟΛΟΥ του βιβλίου για την «Εύρεση στο βιβλίο»
+    // (25-12-2026) μπαίνουν και οι σελίδες χωρίς μουσική (περιεχόμενα, πίνακες με ονόματα): πριν έλειπαν, μαζί με τους συνδέσμους τους
+    try{const PG=[],mp=[];let k=0;const near=i=>D.pages[Math.min(i,D.pages.length-1)];
+      for(let p=1;p<=n;p++){if(D.pages[k]&&D.pages[k].pageNo===p){mp[k]=PG.length;PG.push(D.pages[k++]);}else{const s=near(k),z=OKT.sizeOf(LK0,p);PG.push({pageNo:p,w:z?z[0]:s.w,h:z?z[1]:s.h,lines:[]});}}
+      if(k===D.pages.length)D=Object.assign({},D,{pages:PG,sect:D.sect.map(s=>Object.assign({},s,{pg:mp[s.pg]!=null?mp[s.pg]:s.pg}))});}catch(e){console.error(e);}
     if(PHONE&&D.pages&&D.pages.length>80){try{D=winD(D,goPage);}catch(e){console.error(e);}}
     const WIN=D.win||null;
-    const reloadAt=window.__oktReload=pp=>{const u=new URL(location.href);if(!u.searchParams.get("pdf")&&libPath){u.searchParams.set("pdf",libPath);u.searchParams.set("t",title||"");}u.searchParams.set("page",String(pp));u.searchParams.set("auto","0");u.searchParams.delete("fx");u.searchParams.delete("fy");location.replace(u.toString());};
+    const reloadAt=window.__oktReload=pp=>{const u=new URL(location.href);u.searchParams.delete("ly");if(!u.searchParams.get("pdf")&&libPath){u.searchParams.set("pdf",libPath);u.searchParams.set("t",title||"");}u.searchParams.set("page",String(pp));u.searchParams.set("auto","0");u.searchParams.delete("fx");u.searchParams.delete("fy");location.replace(u.toString());};
     D.pagesImg=D.pages.map(pg=>({img:null,w:pg.w,h:pg.h,lines:pg.lines,pageNo:pg.pageNo}));
     D.imgFor=p=>pageData(u8,key,p,true).then(c=>c.img);
     D.key=key+":full";D.title=title||"Βιβλίο PDF";D.goPage=0;D.gp=goPage||0;D.full=1;
@@ -1255,26 +1222,27 @@ render();
     $("loader").style.display="none";$("mainWrap").style.display="";$("mainBar").style.display="";
     $("btnBackLib").style.bottom="";$("btnHome").style.bottom="";
     const st=$("bgSave");if(st)st.textContent="✓ Όλο το βιβλίο είναι έτοιμο: ψάλλει σε όποια σελίδα πας, και συνεχίζει μόνο του στον επόμενο ύμνο.";
-    BOOT(D);
+    BOOT(D);bookNav(title,true);
     // βελάκια: μία σελίδα πίσω/μπρος · και «πήγαινε στη σελίδα»
     const ps=__okt.pages();
     const step=d=>{const v=__okt.visiblePage()||ps[0];let i=ps.findIndex(x=>x>=v);if(i<0)i=ps.length-1;
       if(WIN&&d>0&&i>=ps.length-1&&WIN.last<n)return reloadAt(WIN.last+1);   // (8-11-2026) πέρα από το «παράθυρο»: φέρνει τις επόμενες σελίδες
       if(WIN&&d<0&&i<=0&&WIN.first>1)return reloadAt(WIN.first-1);
       i=Math.max(0,Math.min(ps.length-1,i+d));__okt.jumpTo(ps[i]);};
-    [["pgPrevW",-1],["pgNextW",1],["pgPrevW2",-1],["pgNextW2",1]].forEach(([id,d])=>{const b=$(id);if(!b)return;b.disabled=false;b.textContent=d<0?"◀ Σελίδα":"Σελίδα ▶";b.onclick=()=>step(d);});
-    {const hd=showHead(D.title);const nv=$("pgNav");nv.style.display="flex";nv.style.cssText+=";position:fixed;left:0;right:0;top:"+hd.offsetHeight+"px;z-index:30;background:rgba(14,24,56,.96);border-bottom:2px solid #e2bd5e;padding:6px 8px;margin:0;align-items:center";
+    [["pgPrevW",-1],["pgNextW",1],["pgPrevW2",-1],["pgNextW2",1]].forEach(([id,d])=>{const b=$(id);if(!b)return;b.disabled=false;b.innerHTML=d<0?'◀<span class="pw"> Σελίδα</span>':'<span class="pw">Σελίδα </span>▶';b.setAttribute("aria-label",d<0?"Προηγούμενη σελίδα":"Επόμενη σελίδα");b.onclick=()=>step(d);});
+    {const hd=showHead(D.title);const nv=$("pgNav");nv.style.display="flex";nv.style.cssText+=";position:fixed;left:0;right:0;top:"+(OKT.topH()-2+hd.offsetHeight)+"px;z-index:30;background:rgba(14,24,56,.96);border-bottom:2px solid #e2bd5e;padding:6px 8px;margin:0;align-items:center";
       nv.querySelectorAll("button").forEach(b=>{b.style.fontSize="18px";b.style.padding="9px 12px";});
       const n2=$("pgNav2");if(n2)n2.style.display="none";
-      document.querySelector("#mainWrap").style.paddingTop=(nv.offsetHeight+hd.offsetHeight+8)+"px";
+      const fit=()=>{const a=OKT.topH()-2;hd.style.top=a+"px";nv.style.top=(a+hd.offsetHeight)+"px";const t=a+hd.offsetHeight+nv.offsetHeight+8;document.querySelector("#mainWrap").style.paddingTop=t+"px";document.documentElement.style.scrollPaddingTop=t+"px";};fit();setTimeout(fit,60);addEventListener("resize",fit);
       // η σελίδα που βλέπεις, πάντα γραμμένη πάνω
       const lab=document.createElement("b");lab.id="pgNow";lab.style.cssText="font-size:20px;color:#e2bd5e;min-width:5.5em;text-align:center";nv.insertBefore(lab,nv.children[1]||null);
       let tk=0;const upd=()=>{tk=0;const v=__okt.visiblePage();lab.textContent=v?"σελ. "+v:"";};addEventListener("scroll",()=>{if(!tk)tk=requestAnimationFrame(upd);},{passive:true});setTimeout(upd,300);}
     const nv=$("pgNav");if(nv&&!$("goPg")){const w=document.createElement("span");w.style.cssText="display:inline-flex;gap:6px;align-items:center;font-size:20px";
-      w.innerHTML='Πήγαινε <input id="goPg" type="number" min="1" max="'+n+'" style="width:90px;font-size:22px;padding:8px;border-radius:12px;border:2px solid #e2bd5e"> <button type="button" id="goPgB" style="font-size:20px;padding:10px 14px;border-radius:12px;border:3px solid #e2bd5e;background:#172a5e;color:#f6ecd4;font-weight:800">OK</button>';
-      nv.appendChild(w);const go=()=>{const v=Math.round(Number($("goPg").value));if(v>=1&&v<=n){if(WIN&&(v<WIN.first||v>WIN.last))return reloadAt(v);__okt.jumpTo(v);}};$("goPgB").onclick=go;$("goPg").onkeydown=e=>{if(e.key==="Enter")go();};}
+      w.innerHTML='<span class="pw">Πήγαινε</span> <input id="goPg" placeholder="σελ." type="number" min="1" max="'+n+'" style="width:90px;font-size:22px;padding:8px;border-radius:12px;border:2px solid #e2bd5e"> <button type="button" id="goPgB" style="font-size:20px;padding:10px 14px;border-radius:12px;border:3px solid #e2bd5e;background:#172a5e;color:#f6ecd4;font-weight:800">OK</button>';
+      nv.appendChild(w);const go=()=>{const v=Math.round(Number($("goPg").value));$("goPg").blur();if(v>=1&&v<=n)window.__oktGo(v);};$("goPgB").onclick=go;$("goPg").onkeydown=e=>{if(e.key==="Enter")go();};}
     const q=new URLSearchParams(location.search);
     if(q.get("fx")!==null&&__okt.playAt){setTimeout(()=>__okt.playAt(Number(q.get("page")||0),Number(q.get("fx")),Number(q.get("fy")),!auto),300);if(auto)return;}
+    else if(q0ly()!==null){__okt.goAt(goPage,q0ly());setTimeout(()=>__okt.goAt(goPage,q0ly()),600);}
     else if(goPage>1)__okt.jumpTo(goPage);
     if(auto)autoPlay();
   }
@@ -1283,7 +1251,7 @@ render();
     try{
       $("ldFile").parentElement.style.display="none";
       msg("Ανοίγω το βιβλίο…");
-      const u8=new Uint8Array(buf); const key=hash(u8);
+      const u8=new Uint8Array(buf); const key=hash(u8);window.__oktDoc=()=>getDoc(u8);
       let meta=await idbGet(metaKey(key));
       // (30-10-2026) Βιβλία της κοινής βιβλιοθήκης: η μουσική τους είναι ΗΔΗ διαβασμένη (αρχείο .json δίπλα στο PDF).
       // Ανοίγουν αμέσως, σε κάθε συσκευή, χωρίς να ξαναδιαβάζονται σελίδα-σελίδα.
@@ -1303,6 +1271,7 @@ render();
       libPages(n);
       let FULL=PRE?PRE.D:null;if(!FULL){try{FULL=await idbGet(fullKey(key));}catch(e){}}
       if(!FULL&&meta&&meta.all){$("ldMsg").textContent="📖 Ετοιμάζω όλο το βιβλίο για ψάλσιμο…";try{FULL=await buildFull(u8,key,n,(ph,p,N)=>{msg("📖 Ετοιμάζω όλο το βιβλίο για ψάλσιμο · "+Math.round(100*p/N)+"%");bar(p/N);});}catch(e){console.error(e);FULL=null;}}
+      if(FULL&&libPath)try{LK0=await Promise.race([OKT.links(libPath),new Promise(r=>setTimeout(()=>r(null),4000))]);}catch(e){}
       if(FULL&&FULL.lines&&FULL.lines.length)return openFull(FULL,u8,key,n,title,goPage,auto);
       if(!goPage)goPage=1;
       // διαβάζει τη σελίδα που ζήτησες και τις γύρω της (από την αποθήκη, αν έχουν ήδη διαβαστεί)
@@ -1328,7 +1297,7 @@ render();
         const known=[...fonts].some(f=>/BZ\s*(Byzantina|Loipa|Fthores|Ison)|Byzantinografos|MKXronos|MK20|Mg/i.test(f));
         msg("Σε αυτές τις σελίδες ("+pnums[0]+"–"+pnums[pnums.length-1]+") δεν βρήκα βυζαντινή σημειογραφία που να ξέρω."+(known?" Μάλλον είναι σελίδες με κείμενο (εξώφυλλο, περιεχόμενα, οδηγίες). Πάτα «Επόμενες σελίδες ▶».":fonts.size?" Γραμματοσειρές του βιβλίου: "+[...fonts].slice(0,8).join(", ")+". Στείλε στον Claude μια σελίδα με αυτή τη γραμματοσειρά για να τη μάθει.":" Αν το βιβλίο είναι σκαναρισμένο (φωτογραφία), δεν διαβάζεται αυτόματα."));
         // (22-10-2026) βελάκια για να συνεχίσεις στις επόμενες/προηγούμενες σελίδες, αντί να κολλάει
-        if(n>pnums.length){const go2=pp=>{const u=new URL(location.href);if(!u.searchParams.get("pdf")&&libPath){u.searchParams.set("pdf",libPath);u.searchParams.set("t",title||"");}u.searchParams.set("page",String(pp));u.searchParams.set("auto","0");u.searchParams.delete("fx");u.searchParams.delete("fy");location.replace(u.toString());};
+        if(n>pnums.length){const go2=pp=>{const u=new URL(location.href);u.searchParams.delete("ly");if(!u.searchParams.get("pdf")&&libPath){u.searchParams.set("pdf",libPath);u.searchParams.set("t",title||"");}u.searchParams.set("page",String(pp));u.searchParams.set("auto","0");u.searchParams.delete("fx");u.searchParams.delete("fy");location.replace(u.toString());};
           const w=document.createElement("div");w.style.cssText="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0";
           const mk=(t,pp,dis)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.disabled=dis;b.style.cssText="font-size:22px;padding:14px 20px;border-radius:14px;border:3px solid #e2bd5e;background:#e2bd5e;color:#0e1838;font-weight:800";b.onclick=()=>{b.textContent="⏳";go2(pp);};return b;};
           w.appendChild(mk("◀ Προηγούμενες σελίδες",Math.max(1,first-4),first<=1));w.appendChild(mk("Επόμενες σελίδες ▶",Math.min(n,last+1),last>=n));
@@ -1340,7 +1309,7 @@ render();
       $("docSub").textContent="Σελίδες "+pnums[0]+"–"+pnums[pnums.length-1]+" από "+n+" · "+D.sect.length+" ύμνοι"+(D.nfail?" · ⚠ "+D.nfail+" σημεία θέλουν έλεγχο (πορτοκαλί)":"");
       // κουμπιά για τις προηγούμενες / επόμενες σελίδες του βιβλίου
       const nav=$("pgNav");if(nav){nav.style.display=n>12?"flex":"none";const nav2=$("pgNav2");if(nav2)nav2.style.display=n>12?"flex":"none";
-        const go=pp=>{const u=new URL(location.href);if(!u.searchParams.get("pdf")&&libPath){u.searchParams.set("pdf",libPath);u.searchParams.set("t",title||"");}u.searchParams.set("page",String(pp));u.searchParams.set("auto","0");u.searchParams.delete("fx");u.searchParams.delete("fy");location.replace(u.toString());};
+        const go=pp=>{const u=new URL(location.href);u.searchParams.delete("ly");if(!u.searchParams.get("pdf")&&libPath){u.searchParams.set("pdf",libPath);u.searchParams.set("t",title||"");}u.searchParams.set("page",String(pp));u.searchParams.set("auto","0");u.searchParams.delete("fx");u.searchParams.delete("fy");location.replace(u.toString());};
         $("pgPrevW").disabled=first<=1;$("pgNextW").disabled=last>=n;$("pgPrevW2").disabled=first<=1;$("pgNextW2").disabled=last>=n;
         // (8-11-2026) ΜΟΝΟ απλό πάτημα: το «κράτα πατημένο» στο iPhone έκανε επιλογή κειμένου και ο αριθμός σελίδας γύριζε ανεξέλεγκτα
         const hold=(b,d)=>{b.onclick=()=>{b.textContent="⏳";go(d<0?Math.max(1,first-4):Math.min(n,last+1));};};
@@ -1348,8 +1317,8 @@ render();
         hold($("pgPrevW"),-1);hold($("pgNextW"),1);hold($("pgPrevW2"),-1);hold($("pgNextW2"),1);}
       $("loader").style.display="none";$("mainWrap").style.display="";$("mainBar").style.display="";
       $("btnBackLib").style.bottom="";$("btnHome").style.bottom="";
-      {const hd=showHead(D.title);document.querySelector("#mainWrap").style.paddingTop=(hd.offsetHeight+10)+"px";}
-      BOOT(D);
+      {const hd=showHead(D.title);const t=OKT.topH()+hd.offsetHeight+10;document.querySelector("#mainWrap").style.paddingTop=t+"px";document.documentElement.style.scrollPaddingTop=t+"px";}
+      BOOT(D);bookNav(title,false);if(q0ly()!==null)setTimeout(()=>__okt.goAt(goPage,q0ly()),300);
       if(auto)autoPlay();
       else{const q=new URLSearchParams(location.search);if(q.get("fx")!==null&&window.__okt&&__okt.playAt)setTimeout(()=>__okt.playAt(Number(q.get("page")||0),Number(q.get("fx")),Number(q.get("fy")),true),300);}
       if(n>1&&!(meta&&meta.all))setTimeout(()=>saveWholeBook(u8,key,n),4000);
@@ -1406,13 +1375,13 @@ render();
 // (5-11-2026, v39) θυμάται το βιβλίο και το σημείο: για το «ΜΠΡΟΣΤΑ» της αρχικής και για το επόμενο άνοιγμα της εφαρμογής
 (function(){const q=new URLSearchParams(location.search);
   window.__oktCur=()=>{try{if(!q.get("pdf"))return null;const O=window.__okt;const p=O&&O.pos&&O.pos();if(!p||!p.page)return null;
-    const u=new URL(location.href);u.searchParams.set("page",String(p.page));
+    const u=new URL(location.href);["ly","q"].forEach(k=>u.searchParams.delete(k));u.searchParams.set("page",String(p.page));
     if(p.fx!=null){u.searchParams.set("fx",p.fx.toFixed(4));u.searchParams.set("fy",p.fy.toFixed(4));}else{u.searchParams.delete("fx");u.searchParams.delete("fy");}
     u.searchParams.set("auto","0");return "selida-vivlio.html"+u.search;}catch(e){return null;}};
   const save=()=>{const c=window.__oktCur();if(c)try{localStorage.setItem("okt-last",JSON.stringify({u:c,t:(document.getElementById("docTitle")||{}).textContent||"",at:Date.now()}));}catch(e){}};
   setInterval(save,3000);addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save();});
   window.__oktSave=save;})();
-document.querySelectorAll("a.backbtn").forEach(a=>a.addEventListener("click",e=>{try{const c=window.__oktCur&&__oktCur();if(c)sessionStorage.setItem("okt-fwd",c);if(window.__oktSave)__oktSave();}catch(_){}try{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){e.preventDefault();history.back();}}catch(_){}}));
+document.querySelectorAll("a.backbtn").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();OKT.back();}));
 // (20-10-2026) ΑΡΧΗ: κατευθείαν στην αρχική σελίδα (ξεχνά πού ήσουν)
 document.querySelectorAll("a.homebtn:not(.backbtn)").forEach(a=>a.addEventListener("click",()=>{try{sessionStorage.removeItem("okt-ui");sessionStorage.removeItem("okt-navstack");}catch(_){}}));
 </script>
@@ -1493,12 +1462,13 @@ document.querySelectorAll("a.homebtn:not(.backbtn)").forEach(a=>a.addEventListen
   #oktSheet .vlist small{opacity:.7}
   .bar.okt47{flex-wrap:wrap!important;row-gap:6px!important}
   @media (max-width:520px){
-    .bar.okt47{gap:5px!important;padding-left:4px!important;padding-right:4px!important}
-    .bar.okt47 #playBtn{min-width:0!important;font-size:19px!important;padding:6px 10px!important}
+    .bar.okt47{gap:4px!important;padding-left:3px!important;padding-right:3px!important}
+    .bar.okt47 #playBtn{min-width:0!important;font-size:18px!important;padding:6px 7px!important}
+    .bar.okt47 #tempoNum{width:2.6em!important;font-size:18px!important}
     .bar.okt47 #apBtn{font-size:0!important;padding:6px 8px!important}
     .bar.okt47 #apBtn::before{content:"🎵 απ.";font-size:16px}
     .bar.okt47 .tbtn{min-width:40px!important;padding:0 4px!important;font-size:17px!important}
-    .bar.okt47 #tempoNum{width:2.9em!important;font-size:19px!important}
+    .bar.okt47 #tempoNum{width:2.6em!important;font-size:18px!important}
     .bar.okt47 #oktGear{padding:6px 10px!important}
   }
   @media (orientation:landscape) and (max-height:520px){
@@ -1509,6 +1479,7 @@ document.querySelectorAll("a.homebtn:not(.backbtn)").forEach(a=>a.addEventListen
     .homebtn{width:50px!important;height:50px!important}.homebtn .ar{font-size:20px!important}.homebtn .tx{font-size:9px!important}
   }
   .wrap{padding-bottom:110px!important}
+  @media (max-width:620px){#pgNav{flex-wrap:nowrap!important;gap:6px!important}#pgNav .pw{display:none}#pgNav #goPg{width:66px!important}#pgNav #pgNow{min-width:4.6em!important}#pgNav>button{min-width:52px}}
 </style>
 <script>
 (function(){

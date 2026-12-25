@@ -154,7 +154,7 @@
   #panel .row button{font-size:18px!important;padding:8px 6px!important}
 </style>
 <!-- λουκέτο · 23-12-2026 --><script async src="https://cdn.jsdelivr.net/gh/Christos1354/ypografi@main/louketo.js?v=2" data-app="Οκτώηχος" data-arxika="NAI"></script>
-</head>
+<style>body{padding-top:var(--okt-top,58px)}html{scroll-padding-top:70px}</style></head>
 <body>
 <div class="wrap">
   <h1 class="ttl">Εσπερινός Κυριακής · 2 Αυγούστου</h1>
@@ -208,6 +208,7 @@
   </div>
 </div></div>
 
+<script src="koina.js?v=2"></script>
 <script src="foni-xorodia.js?v=3"></script>
 <script src="foni-psaltis.js?v=2"></script>
 <script src="foni-christos-par.js?v=2"></script>
@@ -901,7 +902,7 @@ render();
 </script>
 <script>
 // (19-10-2026) ΠΙΣΩ: ένα βήμα πίσω (εκεί απ' όπου ήρθες), όχι στην αρχή
-document.querySelectorAll("a.backbtn").forEach(a=>a.addEventListener("click",e=>{try{if(history.length>1&&document.referrer&&new URL(document.referrer).origin===location.origin){e.preventDefault();history.back();}}catch(_){}}));
+document.querySelectorAll("a.backbtn").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();OKT.back();}));
 // (20-10-2026) ΑΡΧΗ: κατευθείαν στην αρχική σελίδα (ξεχνά πού ήσουν)
 document.querySelectorAll("a.homebtn:not(.backbtn)").forEach(a=>a.addEventListener("click",()=>{try{sessionStorage.removeItem("okt-ui");sessionStorage.removeItem("okt-navstack");}catch(_){}}));
 </script>

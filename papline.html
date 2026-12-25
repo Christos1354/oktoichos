@@ -69,6 +69,7 @@
   <div id="list"></div>
 </section>
 
+<script src="koina.js?v=2"></script>
 <script src="offline.js"></script>
 <script>try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");}catch(e){}</script>
 <script>
@@ -117,7 +118,7 @@
     d.innerHTML='<div class="t">'+esc(f.t)+(stored[p]?'<span class="badge b-ok">✓ στη συσκευή</span>':'')+(isNew?'<span class="badge b-new">🆕 νέο</span>':'')+'</div>'+(f.date?'<div class="m">📅 '+f.date.split("-").reverse().join("-")+'</div>':'')+'<div class="acts"></div>';
     var a=d.querySelector(".acts");
     var o=document.createElement("button");o.type="button";o.className="gold";o.textContent="📖 Άνοιξε και ψάλλε";
-    o.onclick=function(){libAdd(f);location.href="selida-vivlio.html?pdf="+encodeURIComponent(p)+"&t="+encodeURIComponent(f.t);};a.appendChild(o);
+    o.onclick=function(){libAdd(f);OKT.push("papline.html");location.href="selida-vivlio.html?pdf="+encodeURIComponent(p)+"&t="+encodeURIComponent(f.t);};a.appendChild(o);
     if(!stored[p]){var k=document.createElement("button");k.type="button";k.textContent="📥 Κράτα το για χωρίς ίντερνετ";k.onclick=function(){keep(f,k);};a.appendChild(k);}
     else if(isMine){var x=document.createElement("button");x.type="button";x.textContent="🗑 Σβήσε από τη συσκευή";x.onclick=async function(){if(!confirm("Να σβηστεί το «"+f.t+"» από τη συσκευή;"))return;await idbDel(p);libDel(p);await markStored();render();};a.appendChild(x);}
     return d;
