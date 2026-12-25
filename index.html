@@ -2102,7 +2102,7 @@ function mergeShared(R){
         if(old&&old!==rb.pdf){ idb.get(old).then(x=>{ if(x) idb.put(rb.pdf,x); }); try{ const T=tocAll(); if(T[old]&&!T[rb.pdf]){ T[rb.pdf]=T[old]; localStorage.setItem("okt-toc",JSON.stringify(T)); } }catch(e){} } } }
     if(b&&rb.parts&&!b.parts){ b.parts=rb.parts; ch=true; }
     if(b&&rb.ix&&b.ix!==rb.ix){ b.ix=rb.ix; ch=true; }
-    if(b&&rb.mv&&b.mv!==rb.mv){ b.mv=rb.mv; ch=true; }   // (31-10-2026) νεότερη έκδοση της έτοιμης μουσικής
+    if(b&&rb.mv&&b.mv!==rb.mv){ b.mv=rb.mv; if(rb.toc) b.toc=rb.toc; ch=true; }   // (31-10-2026) νεότερη έκδοση της έτοιμης μουσικής
     if(!b){ lib.books.push(Object.assign({marks:[]},rb)); ch=true; return; }
     if(rb.toc&&!b.toc){ b.toc=rb.toc; ch=true; }
     if(rb.pages&&!b.pages){ b.pages=rb.pages; ch=true; }
@@ -2278,8 +2278,10 @@ async function shareBooks(mode,silent){
       if(blob.size>LIM){ parts=Math.ceil(blob.size/PART); for(let p=0;p<parts;p++) zip.file(path+".p"+(p+1),blob.slice(p*PART,(p+1)*PART)); }
       else zip.file(path,blob);
       const tc=T[bk.pdf]||null; let toc=tc&&tc.items?tc.items:[];
-      let FULLv=null; for(let v=60;v>=15&&!FULLv;v--) FULLv=await idb.get("full:"+key+":r5:f3."+v);   // (14-12-2026) έκδοση αναγνώστη στο κλειδί
-      const FULL=FULLv||(await idb.get("full:"+key+":r5:f3"))||(await idb.get("full:"+key+":r5:f2"))||(await idb.get("full:"+key+":r5:f1")), meta=await idb.get("meta:"+key+":r5"); let ixp="";
+      // (25-12-2026) η πιο καινούργια έτοιμη μουσική αυτού του βιβλίου, όποια έκδοση κι αν έχει ο αναγνώστης
+      const kAll=(await idb.keys()).filter(x=>typeof x==="string"), kn=x=>{ const m=x.match(/:r(\d+)(?::f([\d.]+))?$/); return m?Number(m[1])*1000+Number(((m[2]||"").split(".")[1])||0):0; };
+      const pick=pre=>kAll.filter(x=>x.startsWith(pre)).sort((a,b)=>kn(b)-kn(a))[0], kF=pick("full:"+key+":"), kM=pick("meta:"+key+":");
+      const FULL=kF?await idb.get(kF):null, meta=kM?await idb.get(kM):null; let ixp="";
       const n=(meta&&meta.n)||bk.pages||0;
       if(FULL&&FULL.lines&&FULL.lines.length){ const J={v:1,n:n||FULL.pages.length,D:FULL,toc}; zip.file("vivlia/"+sl+".json",JSON.stringify(J)); ready++; try{ zip.file("vivlia/"+sl+".ix.json",JSON.stringify(evIndex(FULL))); ixp="vivlia/"+sl+".ix.json"; }catch(_){} }
       const e={id:"sh-"+sl,title:bk.title,pdf:path,pages:n,marks:[],size:blob.size,shared:1,toc}; if(parts) e.parts=parts; if(ixp) e.ix=ixp;
@@ -2874,8 +2876,12 @@ const fold=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase(
 /* (8-11-2026) ΕΥΡΕΣΗ χωρίς ορθογραφία: η=ι=υ=ει=οι, ω=ο, αι=ε, διπλά γράμματα = ένα, χωρίς τόνους.
    Βρίσκει ΜΟΝΟ από την αρχή λέξης/συλλαβής, όχι από τη μέση. */
 function evFold(t){
-  let x=String(t||"").normalize("NFD").replace(/[̀-ͯͅ]/g,"").toLowerCase()
+  let x=String(t||"").normalize("NFD")
+    .replace(/([\u03b1\u03b5\u03bf\u0391\u0395\u039f])[\u0300\u0301\u0313\u0314]+[\u03b9\u03c5]/g,"$1\u03b7").replace(/[\u03b9\u03c5\u0399\u03a5][\u0300-\u0307\u0309-\u036f]*\u0308/g,"\u03b7")   // (25-12-2026) «ἄϋλος», «Μάιος»: δύο χωριστά φωνήεντα
+    .replace(/[̀-ͯͅ]/g,"").toLowerCase()
     .replace(/µ/g,"μ").replace(/ς/g,"σ").replace(/ϲ/g,"σ");
+  // (25-12-2026) λατινικά γράμματα που μοιάζουν με ελληνικά («N», «O» μέσα στα λόγια των βιβλίων)
+  x=x.replace(/[a-z]/g,c=>({a:"α",b:"β",e:"ε",z:"ζ",h:"η",i:"ι",k:"κ",m:"μ",n:"ν",v:"ν",o:"ο",p:"ρ",t:"τ",y:"υ",u:"υ",x:"χ",w:"ω"}[c]||c));
   x=x.replace(/ου/g,"u").replace(/([αε])υ/g,"$1β").replace(/(ει|οι|υι)/g,"ι").replace(/αι/g,"ε")
      .replace(/[ηυ]/g,"ι").replace(/ω/g,"ο").replace(/γ[γκ]/g,"g");
   x=x.replace(/[^a-zα-ω\s]/g,"");
@@ -2885,6 +2891,7 @@ function evFold(t){
 function evCode(syls){
   let o="";
   for(const sy of syls){ const f=evFold(sy).replace(/\s+/g,""); if(!f) continue;
+    if((f==="αβ"||f==="εβ")&&o.slice(-2).toLowerCase()===f) continue;   // (25-12-2026) μέλισμα «αυ-αυ-αυ», «ευ-ευ»
     let first=true;
     for(const ch of f){
       if(o&&o[o.length-1].toLowerCase()===ch){ if(first){ o=o.slice(0,-1)+o[o.length-1].toUpperCase(); first=false; } continue; }
@@ -2921,6 +2928,11 @@ function evAll(code,qq,max){
   return out;
 }
 function evHit(code,qq){ return evAll(code,qq,1).length>0; }
+// (25-12-2026) φράση που αρχίζει στο τέλος μιας σελίδας και συνεχίζει στην επόμενη · και στίχος που το μεγάλο αρχικό του γράμμα είναι ζωγραφιά μέσα στο βιβλίο
+function evNext(P,k,qq){ const a=P[k][1], b=P[k+1]&&P[k+1][0]===P[k][0]+1?P[k+1][1]:""; if(!b) return a;
+  return a+(a&&a[a.length-1].toLowerCase()===b[0].toLowerCase()?b.slice(1):b).slice(0,qq.length+4); }
+function evPages(P,qq){ const go=q=>{ const o=[]; P.forEach((pg,k)=>{ const c=evAll(evNext(P,k,q),q,60).filter(h=>h[0]<pg[1].length).length; if(c) o.push([pg,c]); }); return o; };
+  const r=go(qq); if(r.length||qq.length<8) return r; const r2=go(qq.slice(1)); r2.near=1; return r2; }
 // για τίτλους: κάθε λέξη της εύρεσης να είναι αρχή κάποιας λέξης του τίτλου
 function evTitleHit(title,qwords){
   const tw=evFold(title).split(/\s+/).filter(Boolean);
@@ -2928,6 +2940,18 @@ function evTitleHit(title,qwords){
 }
 const evCache={};
 function evLoad(path){ if(!evCache[path]) evCache[path]=fetch(path).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{ if(!j) delete evCache[path]; return j; }); return evCache[path]; }
+// (25-12-2026) ευρετήριο ΚΑΘΕ βιβλίου: της κοινής βιβλιοθήκης από το έτοιμο αρχείο του, και όσων πρόσθεσες εσύ (papline.gr, δικά σου PDF) από τη μουσική
+// που έχει ήδη διαβαστεί σε αυτή τη συσκευή. null = το βιβλίο δεν έχει διαβαστεί ακόμη ολόκληρο.
+async function evOfBook(bk){
+  if(bk.ix) return evLoad(bk.ix+(bk.mv?"?v="+bk.mv:""));   // με αριθμό έκδοσης: αλλιώς η συσκευή κρατούσε για πάντα το παλιό ευρετήριο
+  if(!bk.pdf) return null;
+  try{ const k="ix2:"+bk.pdf, had=await idb.get(k); if(had&&had.p) return had;
+    const keys=(await idb.keys()).filter(x=>typeof x==="string"&&x.startsWith("full:")); if(!keys.length) return null;
+    const blob=await idb.get(bk.pdf); if(!blob||!blob.arrayBuffer) return null;
+    const h=bookHash(new Uint8Array(await blob.arrayBuffer())), num=x=>{ const m=x.match(/:r(\d+):f([\d.]+)$/); return m?Number(m[1])*1000+Number((m[2].split(".")[1])||0):0; };
+    const mineK=keys.filter(x=>x.startsWith("full:"+h+":")).sort((a,b)=>num(b)-num(a))[0]; if(!mineK) return null;
+    const D=await idb.get(mineK); if(!D||!D.lines) return null; const ix=evIndex(D); await idb.put(k,ix); return ix;
+  }catch(e){ return null; } }
 let findRun=0;
 function wireFind(mine,books){
   const q=$("libQ"), res=$("libRes"); if(!q) return;
@@ -2944,17 +2968,17 @@ function wireFind(mine,books){
     const add=(title,sub,badge,go)=>{ if(out.length>=40) return; const b=document.createElement("button"); b.type="button"; b.className="item";
       b.innerHTML=`<span><span class="tt">${esc(title)}</span><br><span class="mm">${esc(sub)}</span></span><span class="badge">${esc(badge)}</span>`; b.onclick=go; out.push(b); };
     books.forEach(bk=>{ if(hit(bk.title)) add(bk.title,(bk.pages?bk.pages+" σελίδες":"βιβλίο"),"Βιβλίο",()=>{ markRecent(bk.id); navPush(); libView="book"; openId=bk.id; renderLib(); window.scrollTo(0,0); }); });
-    books.forEach(bk=>{ const tc=T[bk.pdf]; if(!tc) return; tc.items.forEach(it=>{ if(hit(it[0])) add(it[0],bk.title+" · σελίδα "+it[1],it[2]||"Ύμνος",()=>{ markRecent(bk.id); try{stopSeq();}catch(e){} keepUi(); location.href="./selida-vivlio.html?pdf="+encodeURIComponent(bk.pdf)+"&page="+it[1]+"&t="+encodeURIComponent(bk.title||"")+"&q="+encodeURIComponent(q.value.trim()); }); }); });
+    books.forEach(bk=>{ const tc=tocOf(bk); if(!tc||!tc.items) return; tc.items.forEach(it=>{ if(hit(it[0])) add(it[0],bk.title+" · σελίδα "+it[1],it[2]||"Ύμνος",()=>{ markRecent(bk.id); try{stopSeq();}catch(e){} keepUi(); location.href="./selida-vivlio.html?pdf="+encodeURIComponent(bk.pdf)+"&page="+it[1]+"&t="+encodeURIComponent(bk.title||"")+"&q="+encodeURIComponent(q.value.trim()); }); }); });
     pages.forEach(p=>{ if(hit(p.t)) add(p.t,"Σελίδα που ψάλλει","🎼",()=>p.b.click()); });
     mine.forEach(hy=>{ if(hit(hy.title)) add(hy.title||"Χωρίς τίτλο","Οι ψαλμοί μου","Ψαλμός",()=>{ navPush(); libView="hymn"; openId=hy.id; editing=false; sel=-1; renderLib(); window.scrollTo(0,0); }); });
     out.forEach(b=>res.appendChild(b));
     // (8-11-2026) και μέσα στα ΛΟΓΙΑ των ύμνων κάθε βιβλίου
-    const withIx=books.filter(bk=>bk.ix);
+    const withIx=books.filter(bk=>bk.pdf);
     const wait=document.createElement("p"); wait.className="empty"; wait.textContent=withIx.length?"⏳ Ψάχνω και μέσα στους ύμνους…":"";
     if(withIx.length&&qq.length>=3) res.appendChild(wait);
     else if(!out.length){ res.innerHTML=`<p class="empty">Δεν βρέθηκε τίποτα με «${esc(q.value)}».</p>`; return; }
     else return;
-    Promise.all(withIx.map(bk=>evLoad(bk.ix).then(ix=>({bk,ix})))).then(all=>{
+    Promise.all(withIx.map(bk=>evOfBook(bk).then(ix=>({bk,ix})))).then(all=>{
       if(myRun!==findRun) return; wait.remove(); let n=0, nb=0;
       // (20-12-2026) ομαδοποίηση ανά βιβλίο: κάθε βιβλίο δείχνει τις πρώτες σελίδες του και «δες όλες»
       const mk=(bk,ix,pg,cnt)=>{ const sc=ix.s&&ix.s[pg[2]]; const b=document.createElement("button"); b.type="button"; b.className="item";
@@ -2962,10 +2986,10 @@ function wireFind(mine,books){
           b.onclick=()=>{ markRecent(bk.id); try{stopSeq();}catch(e){} keepUi(); location.href="./selida-vivlio.html?pdf="+encodeURIComponent(bk.pdf)+"&page="+pg[0]+"&t="+encodeURIComponent(bk.title||"")+"&q="+encodeURIComponent(q.value.trim()); };
           return b; };
       all.forEach(({bk,ix})=>{ if(!ix||!ix.p) return;
-        const hits=[]; ix.p.forEach(pg=>{ const c=evAll(pg[1],qq,50).length; if(c) hits.push([pg,c]); });
+        const hits=evPages(ix.p,qq);
         if(!hits.length) return; nb++; n+=hits.length;
         const hd=document.createElement("p"); hd.className="empty"; hd.style.cssText="color:var(--gold);font-weight:800;margin:14px 0 4px;text-align:left";
-        hd.textContent="📕 «"+bk.title+"» · "+(hits.length===1?"1 σελίδα":hits.length+" σελίδες"); res.appendChild(hd);
+        hd.textContent="📕 «"+bk.title+"» · "+(hits.length===1?"1 σελίδα":hits.length+" σελίδες")+(hits.near?" · σχεδόν ίδια φράση":""); res.appendChild(hd);
         hits.slice(0,6).forEach(([pg,c])=>res.appendChild(mk(bk,ix,pg,c)));
         if(hits.length>6){ const more=document.createElement("button"); more.type="button"; more.className="btn small"; more.style.width="100%";
           more.textContent="▼ Δες και τις άλλες "+(hits.length-6)+" σελίδες αυτού του βιβλίου";
@@ -2973,6 +2997,9 @@ function wireFind(mine,books){
           res.appendChild(more); } });
       if(!res.children.length) res.innerHTML=`<p class="empty">Δεν βρέθηκε τίποτα με «${esc(q.value)}».</p>`;
       else if(n){ const hd=document.createElement("p"); hd.className="empty"; hd.style.cssText="color:var(--gold);font-weight:700"; hd.textContent="📖 Μέσα στους ύμνους: "+n+(n===1?" σελίδα":" σελίδες")+" σε "+nb+(nb===1?" βιβλίο":" βιβλία")+" · πάτα μία και η λέξη θα είναι χρωματισμένη πάνω στη σελίδα"; const first=res.querySelectorAll("button")[out.length]; const at=first?first.previousElementSibling&&first.previousElementSibling.tagName==="P"?first.previousElementSibling:first:null; if(at) res.insertBefore(hd,at); else res.appendChild(hd); }
+      // (25-12-2026) λέμε καθαρά ποια βιβλία ΔΕΝ ψάχτηκαν, αντί να φαίνεται ότι η φράση δεν υπάρχει
+      const noIx=all.filter(x=>!x.ix||!x.ix.p||!x.ix.p.length).map(x=>x.bk.title);
+      if(noIx.length){ const p=document.createElement("p"); p.className="empty"; p.textContent="Δεν μπορώ να ψάξω ακόμη σε "+(noIx.length===1?"αυτό το βιβλίο":"αυτά τα "+noIx.length+" βιβλία")+": "+noIx.slice(0,6).map(t=>"«"+t+"»").join(", ")+(noIx.length>6?" κ.ά.":"")+". Αν το πρόσθεσες εσύ, άνοιξέ το μία φορά και άφησέ το να διαβαστεί ολόκληρο. Τα φωτογραφημένα (σκαναρισμένα) βιβλία δεν διαβάζονται."; res.appendChild(p); }
     }); };
   let tm=null; q.oninput=()=>{ clearTimeout(tm); tm=setTimeout(run,180); };
   try{ const old=sessionStorage.getItem("okt-libq"); if(old){ q.value=old; run(); } }catch(e){}
@@ -3421,8 +3448,8 @@ async function wireBookSearch(bk,show){
   $("bkSearch").addEventListener("input",async e=>{
     const raw=e.target.value.trim(), q=norm(raw), out=$("bkResults"); out.innerHTML=""; if(q.length<3) return;
     // (20-12-2026) βιβλία της κοινής βιβλιοθήκης: ψάχνει στα λόγια των ύμνων και ανοίγει τη σελίδα με τη λέξη χρωματισμένη
-    if(bk.ix){ const ix=await evLoad(bk.ix); if(ix&&ix.p){ const qq=evQ(raw); if(qq.length<2) return; let n=0;
-      ix.p.forEach(pg=>{ if(n>=60) return; const c=evAll(pg[1],qq,50).length; if(!c) return; n++; const b=document.createElement("button"); b.type="button"; b.className="chip";
+    { const ix=await evOfBook(bk); if(ix&&ix.p&&ix.p.length){ const qq=evQ(raw); if(qq.length<2) return; let n=0;
+      evPages(ix.p,qq).forEach(([pg,c])=>{ if(n>=60) return; n++; const b=document.createElement("button"); b.type="button"; b.className="chip";
         b.textContent=`σελ. ${pg[0]} · ${c===1?"1 φορά":c+" φορές"} 🖍`; b.onclick=()=>{ markRecent(bk.id); try{stopSeq();}catch(err){} keepUi(); location.href="./selida-vivlio.html?pdf="+encodeURIComponent(bk.pdf)+"&page="+pg[0]+"&t="+encodeURIComponent(bk.title||"")+"&q="+encodeURIComponent(raw); }; out.appendChild(b); });
       if(!n) out.innerHTML=`<p class="empty">Δεν βρέθηκε σε αυτό το βιβλίο.</p>`; return; } }
     const keys=await info(); const hits=[];

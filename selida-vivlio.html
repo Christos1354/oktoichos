@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v58 · 24-12-2026 · σιωπές, κορωνίδες, παρεστιγμένα γοργά, τρίγοργα/δίαργα, σύνθετα σημάδια · v57 · 24-12-2026 · η φθορά πάνω από τη βάση μετρά σε κάθε ήχο («Ἦχος δ΄ Δι» με σκληρή φθορά) · ο ήχος διαβάζεται και από τα ζωγραφιστά σύμβολα · Πλ. Β΄ από Δι/Βου σε μαλακό χρωματικό -->
+<!-- v59 · 25-12-2026 · εύρεση σε όλα τα βιβλία, λόγια δίπλα σε επικεφαλίδες · v58 · 24-12-2026 · σιωπές, κορωνίδες, παρεστιγμένα γοργά, τρίγοργα/δίαργα, σύνθετα σημάδια · v57 · 24-12-2026 · η φθορά πάνω από τη βάση μετρά σε κάθε ήχο («Ἦχος δ΄ Δι» με σκληρή φθορά) · ο ήχος διαβάζεται και από τα ζωγραφιστά σύμβολα · Πλ. Β΄ από Δι/Βου σε μαλακό χρωματικό -->
 <!-- v55 · 13-12-2026 · ο αναγνώστης μαθαίνει τα σημάδια των Αίνων (δίεση/ύφεση, «ϐ», υπογραφές Β΄/Πλ. Β΄)· Αίνοι Α΄-Γ΄ και Εσπερινός Β΄ ξαναδιαβασμένοι -->
 <!-- v54 · 13-12-2026 · δίεση απλή +2, ύφεση απλή −2 (μόνο στη νότα τους)· η διαρκής μένει όπως ήταν -->
 <!-- v53 · 13-12-2026 · Αίνοι Β΄: διέσεις, το «κ» του Πλ. Β΄ και επιστροφή στον Β΄ -->
@@ -255,13 +255,17 @@
 <script src="foni-christos-aa.js?v=2"></script>
 <script src="foni-christos-mm.js?v=1"></script>
 <script src="foni.js?v=21"></script>
-<script src="anagnostis-vivlion.js?v=19"></script>
+<script src="anagnostis-vivlion.js?v=20"></script>
 <script>
 /* (8-11-2026) ΕΥΡΕΣΗ χωρίς ορθογραφία: η=ι=υ=ει=οι, ω=ο, αι=ε, διπλά γράμματα = ένα, χωρίς τόνους.
    Βρίσκει ΜΟΝΟ από την αρχή λέξης/συλλαβής, όχι από τη μέση. */
 function evFold(t){
-  let x=String(t||"").normalize("NFD").replace(/[̀-ͯͅ]/g,"").toLowerCase()
+  let x=String(t||"").normalize("NFD")
+    .replace(/([\u03b1\u03b5\u03bf\u0391\u0395\u039f])[\u0300\u0301\u0313\u0314]+[\u03b9\u03c5]/g,"$1\u03b7").replace(/[\u03b9\u03c5\u0399\u03a5][\u0300-\u0307\u0309-\u036f]*\u0308/g,"\u03b7")   // (25-12-2026) «ἄϋλος», «Μάιος»: δύο χωριστά φωνήεντα
+    .replace(/[̀-ͯͅ]/g,"").toLowerCase()
     .replace(/µ/g,"μ").replace(/ς/g,"σ").replace(/ϲ/g,"σ");
+  // (25-12-2026) λατινικά γράμματα που μοιάζουν με ελληνικά («N», «O» μέσα στα λόγια των βιβλίων)
+  x=x.replace(/[a-z]/g,c=>({a:"α",b:"β",e:"ε",z:"ζ",h:"η",i:"ι",k:"κ",m:"μ",n:"ν",v:"ν",o:"ο",p:"ρ",t:"τ",y:"υ",u:"υ",x:"χ",w:"ω"}[c]||c));
   x=x.replace(/ου/g,"u").replace(/([αε])υ/g,"$1β").replace(/(ει|οι|υι)/g,"ι").replace(/αι/g,"ε")
      .replace(/[ηυ]/g,"ι").replace(/ω/g,"ο").replace(/γ[γκ]/g,"g");
   x=x.replace(/[^a-zα-ω\s]/g,"");
@@ -271,6 +275,7 @@ function evFold(t){
 function evCode(syls){
   let o="";
   for(const sy of syls){ const f=evFold(sy).replace(/\s+/g,""); if(!f) continue;
+    if((f==="αβ"||f==="εβ")&&o.slice(-2).toLowerCase()===f) continue;   // (25-12-2026) μέλισμα «αυ-αυ-αυ», «ευ-ευ»
     let first=true;
     for(const ch of f){
       if(o&&o[o.length-1].toLowerCase()===ch){ if(first){ o=o.slice(0,-1)+o[o.length-1].toUpperCase(); first=false; } continue; }
@@ -307,6 +312,11 @@ function evAll(code,qq,max){
   return out;
 }
 function evHit(code,qq){ return evAll(code,qq,1).length>0; }
+// (25-12-2026) φράση που αρχίζει στο τέλος μιας σελίδας και συνεχίζει στην επόμενη · και στίχος που το μεγάλο αρχικό του γράμμα είναι ζωγραφιά μέσα στο βιβλίο
+function evNext(P,k,qq){ const a=P[k][1], b=P[k+1]&&P[k+1][0]===P[k][0]+1?P[k+1][1]:""; if(!b) return a;
+  return a+(a&&a[a.length-1].toLowerCase()===b[0].toLowerCase()?b.slice(1):b).slice(0,qq.length+4); }
+function evPages(P,qq){ const go=q=>{ const o=[]; P.forEach((pg,k)=>{ const c=evAll(evNext(P,k,q),q,60).filter(h=>h[0]<pg[1].length).length; if(c) o.push([pg,c]); }); return o; };
+  const r=go(qq); if(r.length||qq.length<8) return r; const r2=go(qq.slice(1)); r2.near=1; return r2; }
 // για τίτλους: κάθε λέξη της εύρεσης να είναι αρχή κάποιας λέξης του τίτλου
 function evTitleHit(title,qwords){
   const tw=evFold(title).split(/\s+/).filter(Boolean);
@@ -1005,7 +1015,8 @@ document.getElementById("copyBtn").onclick=async()=>{
         ch.push(fst?c.toUpperCase():c);own.push(ix);ownN++;if(p<0)p=ch.length-1;fst=false;}
       pos.push(p);x.own=ownN;x.col=col;});
     const code=ch.join(""),PK=[],PV=[];pos.forEach((p,k)=>{if(p>=0){PK.push(k);PV.push(p);}});return {it,code,low:code.toLowerCase(),pos,PK,PV};}
-  function fqFind(qq){const X=FQX||(FQX=fqBuild()),out=[];
+  function fqFind(qq0){const r=fqFind1(qq0);return r.length||qq0.length<8?r:fqFind1(qq0.slice(1));}   // (25-12-2026) και χωρίς το ζωγραφιστό αρχικό γράμμα
+  function fqFind1(qq){const X=FQX||(FQX=fqBuild()),out=[];
     evAll(X.code,qq,300).forEach(([i,e])=>{let lo=0,hi=X.PV.length;
         while(lo<hi){const m=(lo+hi)>>1;if(X.PV[m]<i)lo=m+1;else hi=m;}
         const ids=[];let a=-1,b=-1;for(let j=lo;j<X.PV.length&&X.PV[j]<e;j++){const k=X.PK[j];if(a<0)a=k;b=k;ids.push(X.it[k].id);}
@@ -1043,8 +1054,8 @@ document.getElementById("copyBtn").onclick=async()=>{
     let hits=[];try{hits=fqFind(qq);}catch(e){console.error(e);}
     FQS={};hits.forEach(h=>h.ids.forEach(id=>FQS[id]=1));FQH=hits;FQN={};fqPaint();
     // σελίδες έξω από όσες είναι φορτωμένες τώρα (μεγάλο βιβλίο στο κινητό): από το ευρετήριο όλου του βιβλίου
-    const have=new Set(PAGES.map(P=>P.pageNo)),far=[];
-    try{const ix=window.__evBook;if(ix&&ix.p)ix.p.forEach(p=>{if(!have.has(p[0])&&evHit(p[1],qq))far.push(p);});}catch(e){}
+    const have=new Set(PAGES.map(P=>P.pageNo)),far0=[];let far=[];
+    try{const ix=window.__evBook;if(ix&&ix.p)ix.p.forEach(p=>{if(!have.has(p[0]))far0.push(p);});far=evPages(far0,qq).map(x=>x[0]);}catch(e){}
     const head=document.createElement("p");head.style.cssText="font-size:20px;margin:8px 4px;font-weight:800;color:#0e1838";
     head.textContent=hits.length||far.length?"✓ Βρέθηκε "+(hits.length+far.length)+(hits.length+far.length===1?" φορά":" φορές")+" · πάτα για να πας εκεί":"Δεν βρέθηκε σε αυτό το βιβλίο.";br.appendChild(head);
     const box=document.createElement("div");box.style.cssText="max-height:46vh;overflow:auto";br.appendChild(box);
@@ -1209,6 +1220,7 @@ render();
     for(let p=1;p<=n;p++){let c=null;try{c=await idbGet(pgKey(key,p));}catch(e){}if(c&&c.X){try{B.add(c.X,p-1,p);}catch(e){console.error(e);}}if(prog&&p%10===0)prog(2,n+p,2*n);if(p%15===0)await idle();}
     const D=B.done();cleanTitles(D);
     try{await idbPut(fullKey(key),D);}catch(e){}
+    if(libPath&&!/^vivlia\//.test(libPath))try{await idbPut("ix2:"+libPath,evIndex(D));}catch(e){}   // (25-12-2026) για την Εύρεση της Βιβλιοθήκης
     return D;}
   function showHead(title){let h=$("bookHead");if(!h){h=document.createElement("div");h.id="bookHead";
       h.style.cssText="position:fixed;left:0;right:0;top:0;z-index:31;background:#0e1838;color:#e2bd5e;font:700 17px Georgia,serif;text-align:center;padding:5px 60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #e2bd5e";
