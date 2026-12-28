@@ -366,21 +366,38 @@ function martyriaSVG(idx){
 let flat=[]; // νότες για αναπαραγωγή
 let checks={};
 const MART_PAUSE=1.5;   // (21-10-2026) δευτερόλεπτα παύσης στη μαρτυρία του τέλους της γραμμής
+// (28-12-2026, v61) ΣΩΣΤΗ ΟΚΤΑΒΑ: η μαρτυρία λέει τον φθόγγο, όχι την οκτάβα. Πριν, κάθε νέος ύμνος έπαιρνε την πιο κοντινή οκτάβα στην τελευταία νότα
+// του προηγούμενου (από Πα σε Κε πήγαινε προς τα κάτω) και η διόρθωση γινόταν μία φορά για όλη την ενότητα: έτσι ολόκληροι ύμνοι ψάλλονταν
+// μία οκτάβα πιο κάτω (Πα = 49 Hz) και κάθε φωνή ακουγόταν σαν μηχανή. Τώρα κάθε φράση (από μαρτυρία σε μαρτυρία) παίρνει την οκτάβα που κρατά
+// τη μελωδία στην περιοχή της ανδρικής φωνής. Η οκτάβα αλλάζει ελεύθερα μόνο σε αρχή ύμνου· μέσα στον ύμνο σχεδόν ποτέ.
+const OCT_BAD=25,OCT_OK=120;
+function octFix(OB){
+  const cuts=[[0,0]];OB.forEach(b=>{const c=cuts[cuts.length-1];if(b[0]===c[0])c[1]=Math.min(c[1],b[1]);else cuts.push([b[0],b[1]]);});
+  const seg=[];cuts.forEach((c,k)=>{const e=k+1<cuts.length?cuts[k+1][0]:flat.length,a=[];for(let i=c[0];i<e;i++)if(!flat[i].rest)a.push(flat[i].idx);
+    if(!a.length){if(seg.length)seg[seg.length-1].e=e;else seg.push({s:c[0],e,a,c:0});if(k+1<cuts.length)cuts[k+1][1]=Math.min(cuts[k+1][1],c[1]);return;}seg.push({s:c[0],e,a,c:c[1]});});
+  const nc=x=>0.05*(x-4)*(x-4)+2*Math.max(0,-2-x)+2*Math.max(0,x-11);
+  let P=null;seg.forEach(S=>{const b=S.a.slice().sort((x,y)=>x-y),m=b.length?7*Math.round((b[b.length>>1]-4)/7):0;S.o=[-14,-7,0,7,14].map(q=>{const d=m+q;let v=0;S.a.forEach(x=>{v+=nc(x-d);});return {d,v,f:0};});
+    if(P)S.o.forEach(o=>{let bv=1e18;P.o.forEach((p,j)=>{const w=p.v+S.c*Math.abs(o.d-p.d)/7;if(w<bv){bv=w;o.f=j;}});o.v+=bv;});P=S;});
+  if(!P)return;let j=0;P.o.forEach((o,k)=>{if(o.v<P.o[j].v)j=k;});
+  for(let k=seg.length-1;k>=0;k--){const S=seg[k],o=S.o[j];j=o.f;if(o.d)for(let i=S.s;i<S.e;i++){const n=flat[i];n.idx-=o.d;if(typeof n.ison==="number")n.ison-=o.d;}}
+}
 function compute(){
   flat=[];checks={};let pdQ=[],tgv=null,cur=START,ison=START,tf=1,sc=SCALES[SECT[0].sc],pend=0,pd=1,isc=sc,hk=SECT[0].sc;
   // (21-11-2026, v44) ΧΡΟΝΙΚΗ ΑΓΩΓΗ: ένα σημάδι αγωγής ισχύει ως το τέλος της παραγράφου του (π.χ. το γρήγορο «Δόξα… Και νυν… αμήν»).
   // Στην επόμενη παράγραφο (νέο τροπάριο) η ταχύτητα γυρίζει σε εκείνη του ύμνου — δεν μένει «γοργή» μέχρι το τέλος του βιβλίου.
   // Τέλος παραγράφου = γραμμή που τελειώνει με μαρτυρία και είναι μισογεμάτη (το κείμενο σταματά πριν από το τέλος της γραμμής).
   const PG_=(typeof D!=="undefined"&&(D.pagesImg||D.pages))||[],LW_=[];PG_.forEach(P=>(P.lines||[]).forEach(L=>{const b=L&&L[L.length-1];LW_.push(b&&P.w?(b[0]+b[2])/P.w:1);}));
-  let secTf=1,secTg=null,secNotes=0,locHold=null,fxPend=null;   // isc: η κλίμακα του ίσου (μένει ίδια στις φθορές) · hk: το γένος του ήχου
+  let secTf=1,secTg=null,secNotes=0,locHold=null,fxPend=null;const OB=[];   // OB: όρια φράσεων για τη σωστή οκτάβα [θέση στο flat, κόστος αλλαγής οκτάβας]
+     // isc: η κλίμακα του ίσου (μένει ίδια στις φθορές) · hk: το γένος του ήχου
   data.forEach((line,l)=>line.forEach((s,i)=>{
     if(!Array.isArray(s)){
-      if(s.sec!==undefined){hk=SECT[s.sec].sc;sc=SCALES[hk];isc=sc;pend=0;tf=1;tgv=null;secTf=1;secTg=null;secNotes=0;locHold=null;return;}
+      if(s.sec!==undefined){OB.push([flat.length,0]);hk=SECT[s.sec].sc;sc=SCALES[hk];isc=sc;pend=0;tf=1;tgv=null;secTf=1;secTg=null;secNotes=0;locHold=null;return;}
       // (24-12-2026, v58) ΣΙΩΠΗ (βαρεία με απλή): η φωνή σωπαίνει για s.rs χρόνους· με γοργό πάνω της μπαίνει στο μισό του προηγούμενου χρόνου
       if(s.rs){pend=0;const pv=flat[flat.length-1];if(pv){const n=(s.g||0)+1;if(s.g&&!pv.rest)pv.dur=Math.max(1/n,pv.dur-(1-1/n));flat.push({l:pv.l,i:pv.i,rest:1,sil:1,dur:s.g?s.rs-1+1/n:s.rs,idx:pv.idx,ison:pv.ison,tf,tg:tgv,sc});}return;}
       if(s.br){pend=0;const pv=flat[flat.length-1];if(pv&&!pv.rest)flat.push({l:pv.l,i:pv.i,rest:1,dur:0.5,idx:pv.idx,ison:pv.ison,sc});return;}
       if(s.tp){tf=s.tp;if(s.tg!==undefined)tgv=s.tg;if(!secNotes){secTf=tf;secTg=tgv;}} if(s.m===undefined)return;
       if(!s.r&&(LW_[l]===undefined?1:LW_[l])<0.8&&line.slice(i+1).every(x=>!Array.isArray(x))){tf=secTf;tgv=secTg;}   // (v44) τέλος παραγράφου: η αγωγή του ύμνου
+      OB.push([flat.length,s.r?0:((typeof s.m==="number"&&(((cur-s.m)%7)+7)%7!==0)?OCT_BAD:OCT_OK)]);
       pend=0;locHold=null;   // (21-10-2026) τα γρήγορα (δίγοργο/τρίγοργο) σταματούν στη μαρτυρία
       if(!s.r)checks[l+"-"+i]=(typeof s.m==="number"?(((cur-s.m)%7)+7)%7===0:cur===s.m);
       if(!s.r&&line.slice(i+1).every(x=>!Array.isArray(x))){const pv=flat[flat.length-1];if(pv&&!pv.rest)flat.push({l:pv.l,i:pv.i,rest:1,sec:MART_PAUSE,dur:1,idx:pv.idx,ison:pv.ison,sc});}   // (21-10-2026) μαρτυρία στο τέλος γραμμής: παύση
@@ -423,11 +440,7 @@ function compute(){
     if(s[14])last.dur=Math.max(2,last.dur*2);   // (v58) κορωνίς: η νότα κρατιέται διπλάσια
     if(s[12]){const pv=flat[first-1];if(pv&&!pv.rest&&pv.dur>0.5)pv.dur-=0.5;last.dur+=(s[12]===1?0.5:1.5);}   // αργόν: ½ από τον προηγούμενο· διαργόν: και 1 χρόνος ακόμη
   }));
-  // (22-10-2026) κάθε ύμνος ψάλλεται στην ίδια περιοχή φωνής: η μεσαία νότα του κοντά στον Δι (η μαρτυρία λέει τον φθόγγο, όχι την οκτάβα)
-  if(SECT&&SECT.length){const secOfL=new Int32Array(data.length).fill(-1);SECT.forEach((S,k)=>{for(let l=S.l0;l<=S.l1&&l<data.length;l++)secOfL[l]=k;});
-    const by=new Map();flat.forEach(n=>{if(n.rest)return;const k=secOfL[n.l];if(!by.has(k))by.set(k,[]);by.get(k).push(n.idx);});
-    const sh=new Map();by.forEach((a,k)=>{a.sort((x,y)=>x-y);const md=a[a.length>>1];sh.set(k,7*Math.round((md-4)/7));});
-    flat.forEach(n=>{const d=sh.get(secOfL[n.l])||0;if(d){n.idx-=d;if(typeof n.ison==="number")n.ison-=d;}});}
+  octFix(OB);
   // (7-11-2026, v40) το ίσον στη φυσική του θέση, κάτω από τη μελωδία: από τον χαμηλό Ζω ως τον Κε (όχι «πέντε οκτάβες κάτω» και τυχαία πάνω)
   flat.forEach(n=>{if(typeof n.ison==="number"&&!n.isoM&&Number.isFinite(n.ison)){let r=((n.ison%7)+7)%7;if(r===6)r=-1;n.ison=r;}});
 }

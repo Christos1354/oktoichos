@@ -1,4 +1,5 @@
-<!doctype html><html lang="el"><head><script>
+<!doctype html><html lang="el"><head>
+<script>/* 27-12-2026: ανοίγει στα ελληνικά. Κύπρος, Ελλάδα ή συσκευή στα ελληνικά: σε κάθε νέο άνοιγμα. Αλλού: κρατά τη γλώσσα που διάλεξε ο ίδιος ο επισκέπτης */(function(){try{var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}var home=/Nicosia|Famagusta|Athens/.test(z)||/^el/i.test((navigator.languages&&navigator.languages[0])||navigator.language||''),K={'okt-lang':'el'};for(var k in K){if(sessionStorage.getItem('anoigma-'+k))continue;sessionStorage.setItem('anoigma-'+k,'1');if(home||localStorage.getItem(k)===null)localStorage.setItem(k,K[k])}}catch(e){}})();</script><script>
 /* (9-11-2026, v44) Το «μεγάφωνο» (πλαίσιο αναπαραγωγής) του iPhone εμφανίζεται ΜΟΝΟ όσο ακούγεται ήχος.
    Μόλις σωπάσει η εφαρμογή για 6″, κλείνει εντελώς ο ήχος και φεύγει το πλαίσιο. Το ίδιο και όταν την κλείνεις. */
 (function(){
@@ -4014,7 +4015,7 @@ const I18N_EN={"🎚 Ο «Τόνος φωνής» στην κάτω μπάρα �
 const I18N_TOK={"Νη΄":"Ni΄","Νη":"Ni","Πα΄":"Pa΄","Πα":"Pa","Βου":"Vou","Γα":"Ga","Δι":"Di","Κε":"Ke","Ζω":"Zo","ΓΕΝΟΣ":"GENUS","Ο":"The","ή":"or",
   "ΝΗ":"NI","ΠΑ":"PA","ΒΟΥ":"VOU","ΓΑ":"GA","ΔΙ":"DI","ΚΕ":"KE","ΖΩ":"ZO",
   "Πλ.Α΄":"Pl. 1st","Πλ.Β΄":"Pl. 2nd","Πλ.Δ΄":"Pl. 4th","Α΄":"1st","Β΄":"2nd","Γ΄":"3rd","Δ΄":"4th","ήχος":"mode","Ήχος":"Mode"};
-let LANG=(()=>{ try{ const v=localStorage.getItem("okt-lang"); if(v==="el"||v==="en") return v; }catch(e){} return /^el/i.test(navigator.language||"el")?"el":"en"; })();
+let LANG=(()=>{ try{ const v=localStorage.getItem("okt-lang"); if(v==="el"||v==="en") return v; }catch(e){} return "el"; })();
 const I18N_GR=/[Ͱ-Ͽἀ-῿]/;
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 const I18N_KEYS=Object.keys(I18N_EN).sort((a,b)=>b.length-a.length);
@@ -4084,7 +4085,7 @@ applyLang();
 </script>
 <!-- οθόνη γραφής ψαλμού v6b -->
 <!-- Υπογραφή / Signature: Christos S Magides — 13-10-2026 -->
-<div style="position:fixed;bottom:4px;right:6px;z-index:99999;font-size:11px;font-family:sans-serif;color:#fff;background:rgba(60,30,10,0.75);padding:3px 8px;border-radius:8px;pointer-events:none;">© Christos S Magides · <a href="#" data-grapse-mou style="color:inherit;cursor:pointer;pointer-events:auto">✏️ Γράψε μου</a></div>
+<div style="position:fixed;bottom:4px;right:6px;z-index:99999;font-size:11px;font-family:sans-serif;color:#fff;background:rgba(60,30,10,0.75);padding:3px 8px;border-radius:8px;pointer-events:none;">© Χρίστος · <a href="#" data-grapse-mou style="color:inherit;cursor:pointer;pointer-events:auto">✏️ Γράψε μου</a></div>
 <script>/* ✏️ Γράψε μου — Christos S Magides — έκδοση 16-11-2026 */
 (function(){
 var L={el:["Γράψε μου","Μήνυμα από","Γεια σας κύριε Χρίστο,"],
