@@ -92,6 +92,9 @@ async function evOfBook(bk){
     const mineK=keys.filter(x=>x.startsWith("full:"+h+":")).sort((a,b)=>num(b)-num(a))[0]; if(!mineK) return null;
     const D=await OKT.get(mineK); if(!D||!D.lines) return null; const ix=evIndex(D); await OKT.put(k,ix); return ix;
   }catch(e){ return null; } }
+// ---------- αριθμός έκδοσης: φαίνεται στην αρχική σελίδα και στις ⚙ Ρυθμίσεις του βιβλίου ----------
+OKT.VER="v62 · 29-12-2026";
+(function(){const f=()=>document.querySelectorAll(".okt-ver").forEach(e=>{e.textContent=(e.dataset.p||"")+OKT.VER;});OKT.showVer=f;if(document.readyState!=="loading")f();else document.addEventListener("DOMContentLoaded",f);})();
 // ---------- σύνδεσμοι του PDF: {σελίδα:[[x0,y0,x1,y1,σελίδα στόχου,ύψος στόχου],…]} σε κλάσματα της σελίδας ----------
 OKT.pdfLinks=async function(doc,tick){
   const sz=[];let lastZ="";const out={sz},idx={},view={};   // sz: [σελίδα, πλάτος, ύψος] κάθε φορά που αλλάζει το μέγεθος της σελίδας
@@ -119,7 +122,7 @@ OKT.pdfLinks=async function(doc,tick){
 const lkC={};
 OKT.sizeOf=(K,p)=>{let r=null;if(K&&K.sz)for(const s of K.sz){if(s[0]<=p)r=s;else break;}return r?[r[1],r[2]]:null;};
 OKT.links=function(pdf){if(lkC[pdf])return lkC[pdf];
-  return lkC[pdf]=(async()=>{if(/^vivlia\/.+\.pdf$/i.test(pdf)){try{const b=OKT.lib().find(x=>x&&x.pdf===pdf);const r=await fetch(pdf.replace(/\.pdf$/i,".links.json")+"?v="+((b&&b.mv)||1));if(r.ok)return await r.json();}catch(e){}delete lkC[pdf];return null;}
+  return lkC[pdf]=(async()=>{if(/^vivlia\/.+\.pdf$/i.test(pdf)){try{const b=OKT.lib().find(x=>x&&x.pdf===pdf);const r=await fetch(pdf.replace(/\.pdf$/i,".links.json")+"?v="+((b&&b.mv)||1)+"&l=62");if(r.ok)return await r.json();}catch(e){}delete lkC[pdf];return null;}
     const h=await OKT.get("links:"+pdf);if(!h)delete lkC[pdf];return h;})();};
 // ---------- βήματα «πίσω» μέσα στα βιβλία ----------
 const BS="okt-bstack";
@@ -202,8 +205,8 @@ const EN=()=>{if(!OKT.isIndex)return false;try{const v=localStorage.getItem("okt
 // ---------- πάτημα σε σύνδεσμο: με το δάχτυλο, όταν τα ονόματα είναι κολλητά, ρωτά ποιο εννοείς με μεγάλα κουμπιά ----------
 OKT.pick=function(K,q,e,r,go){
   const X=e.clientX,Y=e.clientY,touch=e.pointerType?e.pointerType!=="mouse":(matchMedia&&matchMedia("(pointer:coarse)").matches);
-  const c=!touch?[]:K.map(l=>{const dx=Math.max(r.left+l[0]*r.width-X,0,X-(r.left+l[2]*r.width)),cy=r.top+(l[1]+l[3])/2*r.height;return {l,dx,dy:Math.abs(cy-Y),cy};}).filter(o=>o.dx<14&&o.dy<30).sort((a,b)=>(a.dy+a.dx)-(b.dy+b.dx)).slice(0,5).sort((a,b)=>a.cy-b.cy||a.l[0]-b.l[0]);
-  if(c.length<2){go(q);return;}
+  const c=!touch?[]:K.map(l=>{const dx=Math.max(r.left+l[0]*r.width-X,0,X-(r.left+l[2]*r.width)),cy=r.top+(l[1]+l[3])/2*r.height;return {l,dx,dy:Math.abs(cy-Y),cy};}).filter(o=>o.dx<14&&o.dy<30).sort((a,b)=>(a.dy+a.dx)-(b.dy+b.dx)).filter((o,i,A)=>A.findIndex(x=>x.l[4]===o.l[4]&&x.l[5]===o.l[5])===i).slice(0,5).sort((a,b)=>a.cy-b.cy||a.l[0]-b.l[0]);
+  if(c.length<2){go(c.length?c[0].l:q);return;}
   const old=document.getElementById("oktPick");if(old)old.remove();
   const w=document.createElement("div");w.id="oktPick";w.setAttribute("data-noi18n","");w.style.cssText="position:fixed;inset:0;z-index:68;background:rgba(5,10,30,.6);display:flex;align-items:flex-end;justify-content:center";
   const b=document.createElement("div");b.style.cssText="width:100%;max-width:640px;box-sizing:border-box;background:#0e1838;border:3px solid #ffd54a;border-bottom:0;border-radius:20px 20px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom,0px));font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif";

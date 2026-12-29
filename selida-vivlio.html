@@ -256,7 +256,7 @@
 <script src="foni-christos-mm.js?v=1"></script>
 <script src="foni.js?v=21"></script>
 <script src="anagnostis-vivlion.js?v=20"></script>
-<script src="koina.js?v=2"></script>
+<script src="koina.js?v=62"></script>
 <script>
 
 /* (8-11-2026) ΑΥΤΟΜΑΤΗ ΧΡΟΝΙΚΗ ΑΓΩΓΗ: όταν το βιβλίο έχει σημάδι αγωγής («χ» με αργό/γοργό κ.λπ.),
@@ -1501,7 +1501,7 @@ document.querySelectorAll("a.homebtn:not(.backbtn)").forEach(a=>a.addEventListen
   var $=function(id){return document.getElementById(id);};
   // 1) το παράθυρο «Ρυθμίσεις»
   var sh=document.createElement("div"); sh.id="oktSheet";
-  sh.innerHTML='<div class="sh-h"><span>⚙ Ρυθμίσεις</span><button type="button" class="sh-x" aria-label="Κλείσιμο">✕</button></div>';
+  sh.innerHTML='<div class="sh-h"><span>⚙ Ρυθμίσεις <small class="okt-ver" style="font-size:15px;font-weight:700;opacity:.85;margin-left:8px;white-space:nowrap">'+OKT.VER+'</small></span><button type="button" class="sh-x" aria-label="Κλείσιμο">✕</button></div>';
   document.body.appendChild(sh);
   var grp=function(t){var g=document.createElement("div");g.className="sh-g";g.textContent=t;sh.appendChild(g);};
   // 2) όσα μένουν στη μπάρα
