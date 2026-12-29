@@ -255,8 +255,8 @@
 <script src="foni-christos-aa.js?v=2"></script>
 <script src="foni-christos-mm.js?v=1"></script>
 <script src="foni.js?v=21"></script>
-<script src="anagnostis-vivlion.js?v=20"></script>
-<script src="koina.js?v=63"></script>
+<script src="anagnostis-vivlion.js?v=21"></script>
+<script src="koina.js?v=64"></script>
 <script>
 
 /* (8-11-2026) ΑΥΤΟΜΑΤΗ ΧΡΟΝΙΚΗ ΑΓΩΓΗ: όταν το βιβλίο έχει σημάδι αγωγής («χ» με αργό/γοργό κ.λπ.),
@@ -1236,6 +1236,10 @@ render();
     $("loader").style.display="none";$("mainWrap").style.display="";$("mainBar").style.display="";
     $("btnBackLib").style.bottom="";$("btnHome").style.bottom="";
     const st=$("bgSave");if(st)st.textContent="✓ Όλο το βιβλίο είναι έτοιμο: ψάλλει σε όποια σελίδα πας, και συνεχίζει μόνο του στον επόμενο ύμνο.";
+    // (29-12-2026, v64) αν τα περισσότερα σημάδια του βιβλίου είναι άγνωστα, το λέμε καθαρά αντί να ψάλλει λάθος μελωδία
+    if(D.nblk>150&&D.nunk>0.3*D.nblk){const w=document.createElement("div");w.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:66;width:min(92vw,620px);box-sizing:border-box;background:#0e1838;border:4px solid #ffd54a;border-radius:20px;padding:20px;color:#f6ecd4;font:700 21px/1.45 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;text-align:center";
+      w.innerHTML='⚠ Σε αυτό το βιβλίο δεν αναγνωρίζω ακόμη πολλά από τα σημάδια, γι᾽ αυτό η μελωδία δεν θα είναι σωστή. Μπορείς όμως να διαβάσεις το βιβλίο κανονικά.<br><button type="button" style="margin-top:16px;font:800 21px/1.2 inherit;font-size:21px;padding:12px 34px;border-radius:14px;border:0;background:#ffd54a;color:#0e1838;cursor:pointer">Εντάξει</button>';
+      w.querySelector("button").onclick=()=>w.remove();document.body.appendChild(w);}
     BOOT(D);bookNav(title,true);
     // βελάκια: μία σελίδα πίσω/μπρος · και «πήγαινε στη σελίδα»
     const ps=__okt.pages();
