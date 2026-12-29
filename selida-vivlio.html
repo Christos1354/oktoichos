@@ -256,7 +256,7 @@
 <script src="foni-christos-mm.js?v=1"></script>
 <script src="foni.js?v=21"></script>
 <script src="anagnostis-vivlion.js?v=20"></script>
-<script src="koina.js?v=62"></script>
+<script src="koina.js?v=63"></script>
 <script>
 
 /* (8-11-2026) ΑΥΤΟΜΑΤΗ ΧΡΟΝΙΚΗ ΑΓΩΓΗ: όταν το βιβλίο έχει σημάδι αγωγής («χ» με αργό/γοργό κ.λπ.),
@@ -1214,7 +1214,8 @@ render();
     window.__oktPlace=x=>{const u=new URLSearchParams(String(x).split("?")[1]||"");if(!libPath||u.get("pdf")!==libPath)return false;return place(Number(u.get("page")||1),{ly:Number(u.get("ly")||0)});};
     window.__oktGo=(p,o)=>{const from=window.__oktView();if(from)OKT.push(from);try{history.pushState({okt:1},"");}catch(e){}return place(p,o);};
     if(libPath)(async()=>{let K=await OKT.links(libPath);
-      if(!K&&!/^vivlia\//.test(libPath)&&window.__oktDoc){await new Promise(r=>setTimeout(r,3000));try{K=await OKT.pdfLinks(await window.__oktDoc());await idbPut("links:"+libPath,K);}catch(e){K=null;}}
+      if(K&&K.old)window.__oktSetLinks(K);
+      if((!K||K.old)&&!/^vivlia\//.test(libPath)&&window.__oktDoc){await new Promise(r=>setTimeout(r,3000));try{const K2=await OKT.pdfLinks(await window.__oktDoc());await idbPut("links:"+libPath,K2);K=K2;}catch(e){console.error(e);}}
       if(K)window.__oktSetLinks(K);})();}
   let LK0=null;   // σύνδεσμοι και μεγέθη σελίδων του βιβλίου
   function openFull(D,u8,key,n,title,goPage,auto){

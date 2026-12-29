@@ -93,7 +93,7 @@ async function evOfBook(bk){
     const D=await OKT.get(mineK); if(!D||!D.lines) return null; const ix=evIndex(D); await OKT.put(k,ix); return ix;
   }catch(e){ return null; } }
 // ---------- αριθμός έκδοσης: φαίνεται στην αρχική σελίδα και στις ⚙ Ρυθμίσεις του βιβλίου ----------
-OKT.VER="v62 · 29-12-2026";
+OKT.VER="v63 · 29-12-2026";
 (function(){const f=()=>document.querySelectorAll(".okt-ver").forEach(e=>{e.textContent=(e.dataset.p||"")+OKT.VER;});OKT.showVer=f;if(document.readyState!=="loading")f();else document.addEventListener("DOMContentLoaded",f);})();
 // ---------- σύνδεσμοι του PDF: {σελίδα:[[x0,y0,x1,y1,σελίδα στόχου,ύψος στόχου],…]} σε κλάσματα της σελίδας ----------
 OKT.pdfLinks=async function(doc,tick){
@@ -118,12 +118,66 @@ OKT.pdfLinks=async function(doc,tick){
       if(L.length)out[p]=L;
     }catch(e){}
     if(p%8===0){if(tick)tick(p);await new Promise(r=>setTimeout(r,0));}}
-  return out;};
+  try{await autoLinks(doc,out,idx,vw,r4);}catch(e){console.error(e);}
+  out.av=OKT.LKV;return out;};
+// (29-12-2026, v63) ΑΥΤΟΜΑΤΟΙ ΣΥΝΔΕΣΜΟΙ σε κάθε βιβλίο: πολλά βιβλία δεν έχουν σύνδεσμο πάνω στα ονόματα, έχουν όμως κρυφούς σελιδοδείκτες
+// (κεφάλαιο, ύμνος, μελοποιός, με σελίδα και ύψος). Όσα ονόματα είναι γραμμένα ανάμεσα στον τίτλο ενός ύμνου και στην πρώτη μελωδία του,
+// ή στη σελίδα των περιεχομένων, γίνονται σύνδεσμοι προς τον σελιδοδείκτη τους.
+OKT.LKV=2;
+const lkN=t=>{let k=String(t).replace(/[(\[][^)\]]*\d[^)\]]*[)\]]/g," ").replace(/V/g,"β").replace(/M/g,"Μ").replace(/I/g,"Ι").replace(/[.…·_\s]{3,}\d*\s*$/,"").toLowerCase().normalize("NFD").replace(/[^α-ως]/g,"").replace(/ς/g,"σ");
+  return k.replace(/κουντιαδη$/,"κουντιαδου").replace(/^κωνσταντπαπ/,"κωνσταντινουπαπ").replace(/^χρυσθεοδ/,"χρυσανθουθεοδ").replace(/^(ιμ)?βατοπαιδ.*/,"βατοπαιδ");};
+const lkW=t=>String(t).split(/[\s.]+/).map(lkN).filter(w=>w.length>2);
+async function autoLinks(doc,out,idx,vw,r4){
+  const ol=await doc.getOutline();if(!ol||!ol.length)return;const N=doc.numPages,E=[];
+  const walk=async(L,par)=>{for(const o of L){let e=null;try{const d=typeof o.dest==="string"?await doc.getDestination(o.dest):o.dest;
+        if(d&&d[0]!=null){let t;if(typeof d[0]==="object"){const k=d[0].num+"."+d[0].gen;t=idx[k]!=null?idx[k]:(idx[k]=(await doc.getPageIndex(d[0]))+1);}else t=Number(d[0])+1;
+          if(t>=1&&t<=N){const V=await vw(t),nm=d[1]&&d[1].name,top=nm==="XYZ"?d[3]:(nm==="FitH"||nm==="FitBH")?d[2]:null;let y=0;if(typeof top==="number")y=Math.min(.98,Math.max(0,V.convertToViewportPoint(0,top)[1]/V.height));
+            e={p:t,y,t:(o.title||"").normalize("NFC").replace(/\s+/g," ").trim(),k:lkN(o.title||""),d:[],ch:!!(o.items&&o.items.length),i:E.length};E.push(e);for(const a of par)a.d.push(e);}}}catch(x){}
+      if(o.items&&o.items.length)await walk(o.items,e?par.concat(e):par);}};
+  await walk(ol,[]);if(E.length<3)return;
+  const O=E.slice().sort((a,b)=>a.p-b.p||a.y-b.y||a.i-b.i),cellC={};
+  const cells=async p=>{if(cellC[p])return cellC[p];const pg=await doc.getPage(p),V=await vw(p),T=[];
+    for(const i of (await pg.getTextContent()).items){if(!i.str||!i.str.trim())continue;const a=V.convertToViewportPoint(i.transform[4],i.transform[5]);T.push({x:a[0],y:a[1],w:i.width,h:Math.hypot(i.transform[2],i.transform[3])||10,s:i.str});}
+    T.sort((a,b)=>a.y-b.y||a.x-b.x);const R=[];for(const i of T){const l=R[R.length-1];if(l&&Math.abs(l.y-i.y)<2.5)l.a.push(i);else R.push({y:i.y,a:[i]});}
+    const C=[];for(const l of R){l.a.sort((a,b)=>a.x-b.x);let c=null;for(const i of l.a){const g=c?i.x-c.x1:1e9;if(c&&g<Math.max(6,i.h*.6)&&g>-i.h*2){c.t+=(g>1.3?" ":"")+i.s;c.x1=Math.max(c.x1,i.x+i.w);c.h=Math.max(c.h,i.h);}else{c={x0:i.x,x1:i.x+i.w,y:l.y,h:i.h,t:i.s};C.push(c);}}}
+    C.forEach(c=>{c.t=c.t.normalize("NFC").replace(/\s+/g," ").trim();c.k=lkN(c.t);});C.W=V.width;C.H=V.height;return cellC[p]=C;};
+  const has=(p,c,C)=>(out[p]||[]).some(q=>{const x=(c.x0+c.x1)/2/C.W,y=(c.y-c.h*.35)/C.H;return q[0]<=x&&q[2]>=x&&q[1]<=y&&q[3]>=y;});
+  const add=(p,c,C,e,lab)=>{(out[p]=out[p]||[]).push([r4(Math.max(0,c.x0-8)/C.W),r4((c.y-c.h-1)/C.H),r4(Math.min(C.W,c.x1+8)/C.W),r4((c.y+c.h*.35+1)/C.H),e.p,r4(e.y),(lab||c.t).replace(/[.…·_\s]{4,}\d*\s*$/,"").slice(0,70)]);};
+  const fit=(c,L)=>{let m=L.filter(e=>e.k===c.k);if(!m.length)m=L.filter(e=>e.k.startsWith(c.k));if(!m.length)m=L.filter(e=>e.k.length>7&&c.k.length<e.k.length+26&&c.k.startsWith(e.k));
+    if(!m.length&&c.k.length>9)m=L.filter(e=>e.k.endsWith(c.k));
+    if(!m.length){const w=lkW(c.t);if(w.length>1&&w.length<5)m=L.filter(e=>{const v=lkW(e.t);return v.length>1&&v[0].slice(0,3)===w[0].slice(0,3)&&v.some((x,i)=>i&&w.some((z,j)=>j&&z.length>4&&x.slice(0,6)===z.slice(0,6)));});if(m.length>1)m=[];}
+    return m;};
+  // 1) πλαίσια με ονόματα κάτω από τον τίτλο του ύμνου
+  for(let i=0;i<O.length;i++){const S=O[i],X=O[i+1];if(!S.d.length||!X)continue;if(X.p-S.p>3)continue;
+    const G=[];for(let p=S.p;p<=X.p;p++){const C=await cells(p);for(const c of C){const y=(c.y-c.h*.8)/C.H;if(p===S.p&&y<S.y-.004)continue;if(p===X.p&&y>X.y-.002)continue;G.push([p,c,C]);}}
+    const used={},hit=[],free=[],set=new Set();
+    // «Όνομα» και από κάτω «Σύντομος / Ἀργή»: ο σελιδοδείκτης λέει «Όνομα (Σύντομος)» ή «Σύντομος Όνομα»
+    const pair=c0=>{const c=c0[1],z=G.filter(o=>o[0]===c0[0]&&o[1].k.length>7&&c.y-o[1].y>4&&c.y-o[1].y<26).sort((a,b)=>Math.abs(a[1].x0+a[1].x1-c.x0-c.x1)-Math.abs(b[1].x0+b[1].x1-c.x0-c.x1))[0];
+      return z&&S.d.find(e=>e.k===z[1].k+c.k||e.k===c.k+z[1].k);};
+    for(const g of G){const c=g[1];if(c.k.length<4)continue;const pe=pair(g);if(pe){set.add(pe);hit.push([g,pe]);continue;}const m=c.k.length<5?[]:fit(c,S.d);if(!m.length){free.push(g);continue;}const k=m[0].k,u=used[k]||0;used[k]=u+1;if(u>=m.length&&hit.some(o=>o[0][1].k===c.k))continue;const e=m[Math.min(u,m.length-1)];set.add(e);hit.push([g,e]);}
+    const base=hit.slice(),fr=free;
+    // όνομα γραμμένο λίγο αλλιώς από τον σελιδοδείκτη: μόνο αν ταιριάζει το μικρό όνομα και μένει ένας μοναδικός
+    if(hit.length>1)fr.forEach(g=>{const c=g[1],w=lkW(c.t);if(w.length<2||c.t.length>45||!base.some(o=>o[0][0]===g[0]&&Math.abs(o[0][1].h-c.h)<.6&&Math.abs(o[0][1].y-c.y)<24))return;
+      const m=S.d.filter(e=>!set.has(e)&&!e.ch&&(lkW(e.t)[0]||"").slice(0,4)===w[0].slice(0,4));if(m.length===1){set.add(m[0]);hit.push([g,m[0]]);}});
+    if(hit.length===1){const [g,e]=hit[0];if(g[1].k!==e.k&&e.p===g[0]&&e.y-g[1].y/g[2].H<.08)hit.length=0;}   // ο ίδιος ο τίτλος του ύμνου
+    // αν το βιβλίο έχει δικό του σύνδεσμο που βγάζει έξω από τον ύμνο (λάθος του βιβλίου), κρατάμε τον σελιδοδείκτη
+    for(const [g] of hit){const [p,c,C]=g;if(out[p])out[p]=out[p].filter(q=>{const x=(c.x0+c.x1)/2/C.W,y=(c.y-c.h*.35)/C.H;return !(q[0]<=x&&q[2]>=x&&q[1]<=y&&q[3]>=y)||S.d.some(e=>e.p===q[4]);});}
+    const own=new Map();
+    for(const [g,e] of hit){const [p,c,C]=g;if(!has(p,c,C))add(p,c,C,e);
+      const m=(c.x0+c.x1)/2,h=C.filter(q=>/^(ηχοσ)?(πλ|βαρυσ|λεγετοσ)?[αβγδ]?$/.test(q.k)&&q.k&&c.y-q.y>0&&c.y-q.y<75).sort((a,b)=>Math.abs((a.x0+a.x1)/2-m)-Math.abs((b.x0+b.x1)/2-m)||b.y-a.y)[0];
+      if(h){if(!own.has(h))own.set(h,[]);own.get(h).push([g,e]);}}
+    for(const [h,L] of own)if(L.length===1){const [g,e]=L[0],c=g[1];if(Math.abs((h.x0+h.x1-c.x0-c.x1)/2)<25&&!has(g[0],h,g[2]))add(g[0],h,g[2],e,h.t+" · "+c.t);}
+    await new Promise(r=>setTimeout(r,0));}
+  // 2) σελίδες περιεχομένων χωρίς συνδέσμους: οι γραμμές με τη σειρά των σελιδοδεικτών
+  let at=0;for(let p=1;p<=Math.min(N,30);p++){if(out[p])continue;const C=await cells(p),M=[];let a=at;
+    for(const c of C){if(c.k.length<4)continue;let j=-1;for(let q=a;q<Math.min(E.length,a+25);q++)if(E[q].k===c.k&&E[q].p>p){j=q;break;}if(j<0)continue;M.push([c,E[j]]);a=j+1;}
+    if(M.length>=6&&M.length>=C.filter(c=>c.k.length>3).length*.4){M.forEach(([c,e])=>add(p,c,C,e));at=a;}}
+}
 const lkC={};
 OKT.sizeOf=(K,p)=>{let r=null;if(K&&K.sz)for(const s of K.sz){if(s[0]<=p)r=s;else break;}return r?[r[1],r[2]]:null;};
 OKT.links=function(pdf){if(lkC[pdf])return lkC[pdf];
-  return lkC[pdf]=(async()=>{if(/^vivlia\/.+\.pdf$/i.test(pdf)){try{const b=OKT.lib().find(x=>x&&x.pdf===pdf);const r=await fetch(pdf.replace(/\.pdf$/i,".links.json")+"?v="+((b&&b.mv)||1)+"&l=62");if(r.ok)return await r.json();}catch(e){}delete lkC[pdf];return null;}
-    const h=await OKT.get("links:"+pdf);if(!h)delete lkC[pdf];return h;})();};
+  return lkC[pdf]=(async()=>{if(/^vivlia\/.+\.pdf$/i.test(pdf)){try{const b=OKT.lib().find(x=>x&&x.pdf===pdf);const r=await fetch(pdf.replace(/\.pdf$/i,".links.json")+"?v="+((b&&b.mv)||1)+"&l=63");if(r.ok)return await r.json();}catch(e){}delete lkC[pdf];return null;}
+    let h=await OKT.get("links:"+pdf);if(h&&h.av!==OKT.LKV)h=Object.assign({old:1},h);if(!h||h.old)delete lkC[pdf];return h;})();};
 // ---------- βήματα «πίσω» μέσα στα βιβλία ----------
 const BS="okt-bstack";
 OKT.steps=function(){try{return JSON.parse(sessionStorage.getItem(BS)||"[]")||[];}catch(e){return [];}};
