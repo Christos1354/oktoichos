@@ -93,7 +93,7 @@ async function evOfBook(bk){
     const D=await OKT.get(mineK); if(!D||!D.lines) return null; const ix=evIndex(D); await OKT.put(k,ix); return ix;
   }catch(e){ return null; } }
 // ---------- αριθμός έκδοσης: φαίνεται στην αρχική σελίδα και στις ⚙ Ρυθμίσεις του βιβλίου ----------
-OKT.VER="v65 · 29-12-2026";
+OKT.VER="v67 · 30-12-2026";
 (function(){const f=()=>document.querySelectorAll(".okt-ver").forEach(e=>{e.textContent=(e.dataset.p||"")+OKT.VER;});OKT.showVer=f;if(document.readyState!=="loading")f();else document.addEventListener("DOMContentLoaded",f);})();
 // ---------- σύνδεσμοι του PDF: {σελίδα:[[x0,y0,x1,y1,σελίδα στόχου,ύψος στόχου],…]} σε κλάσματα της σελίδας ----------
 OKT.pdfLinks=async function(doc,tick){

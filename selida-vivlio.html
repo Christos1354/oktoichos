@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- v60 · 25-12-2026 · σύνδεσμοι του βιβλίου, επάνω μπάρα, εύρεση παντού · v59 · 25-12-2026 · εύρεση σε όλα τα βιβλία, λόγια δίπλα σε επικεφαλίδες · v58 · 24-12-2026 · σιωπές, κορωνίδες, παρεστιγμένα γοργά, τρίγοργα/δίαργα, σύνθετα σημάδια · v57 · 24-12-2026 · η φθορά πάνω από τη βάση μετρά σε κάθε ήχο («Ἦχος δ΄ Δι» με σκληρή φθορά) · ο ήχος διαβάζεται και από τα ζωγραφιστά σύμβολα · Πλ. Β΄ από Δι/Βου σε μαλακό χρωματικό -->
+<!-- v67 · 30-12-2026 · μπάρα «Χροιά» (λεπτή ↔ χοντρή φωνή, ίδια νότα) · v66 · 30-12-2026 · νέα φωνή «Συνθετική φωνή ψάλτη · Λειτουργία» · v60 · 25-12-2026 · σύνδεσμοι του βιβλίου, επάνω μπάρα, εύρεση παντού · v59 · 25-12-2026 · εύρεση σε όλα τα βιβλία, λόγια δίπλα σε επικεφαλίδες · v58 · 24-12-2026 · σιωπές, κορωνίδες, παρεστιγμένα γοργά, τρίγοργα/δίαργα, σύνθετα σημάδια · v57 · 24-12-2026 · η φθορά πάνω από τη βάση μετρά σε κάθε ήχο («Ἦχος δ΄ Δι» με σκληρή φθορά) · ο ήχος διαβάζεται και από τα ζωγραφιστά σύμβολα · Πλ. Β΄ από Δι/Βου σε μαλακό χρωματικό -->
 <!-- v55 · 13-12-2026 · ο αναγνώστης μαθαίνει τα σημάδια των Αίνων (δίεση/ύφεση, «ϐ», υπογραφές Β΄/Πλ. Β΄)· Αίνοι Α΄-Γ΄ και Εσπερινός Β΄ ξαναδιαβασμένοι -->
 <!-- v54 · 13-12-2026 · δίεση απλή +2, ύφεση απλή −2 (μόνο στη νότα τους)· η διαρκής μένει όπως ήταν -->
 <!-- v53 · 13-12-2026 · Αίνοι Β΄: διέσεις, το «κ» του Πλ. Β΄ και επιστροφή στον Β΄ -->
@@ -222,9 +222,9 @@
   <label><input type="checkbox" id="isonOn" style="width:22px;height:22px" onchange="try{localStorage.setItem('okt-ison-on',this.checked?'1':'0')}catch(e){}"> Ίσον</label><script>/* (21-11-2026, v43) το ίσον μπαίνει μόνο όταν το διαλέξεις */try{if(localStorage.getItem("okt-ison-on")==="1")document.getElementById("isonOn").checked=true;}catch(e){}</script>
   <label>Οκτάβα ίσου <select id="isoOct" style="font-size:18px;padding:4px;border-radius:10px"><option value="0.5">1 οκτάβα κάτω</option><option value="1" selected>ίδια με τη μελωδία</option><option value="2">1 οκτάβα πάνω</option></select></label>
   <label>Ένταση ίσου <input type="range" id="isonVol" min="0" max="3" step="0.05" value="1"><b id="isonVolLbl"></b></label>
-  <label>Φωνή <select id="voiceSel" style="font-size:18px;padding:6px;border-radius:10px"><option value="fsynth_w">🎼 Συνθετική φωνή ψάλτη βαθιά και ζεστή (με φωνήεντα)</option><option value="fsynth_a">🎼 Συνθετική φωνή ψάλτη «α» (ακριβής)</option><option value="fsynth_v">🎼 Συνθετική φωνή ψάλτη με φωνήεντα (ακριβής)</option><option value="christos_g">🎙 Χρίστος «α» συνεχής (νέα)</option><option value="christos_aa">🎙 Χρίστος «α» καθαρή</option><option value="christos_az">🎙 Χρίστος «α» ζωντανή (νέα)</option><option value="christos_mm">🎙 Χρίστος «μμμ» καθαρή</option><option value="christos_v">🎙 Χρίστος με λόγια (νέα έκδοση 4)</option><option value="christos_s">🎙 Χρίστος · νέα φωνή (δοκιμαστική)</option><option value="christos_par">🎙 Χρίστος · παραλλαγή</option><option value="christos">🎙 Χρίστος «α»</option><option value="christos_m">🎙 Χρίστος «μμμ»</option><option value="psaltis">🎙 Ψάλτης «α»</option><option value="psaltis_m">🎙 Ψάλτης «μμμ»</option><option value="xorodia_a">🎶 Χορωδία «ααα»</option><option value="xorodia_ou">🎶 Χορωδία «ουου»</option><option value="piano">🎹 Πιάνο</option><option value="apech">🎙 Φωνή απηχήματος</option><option value="mine">🎤 Η φωνή μου</option><option value="synth">🎹 Συνθετική</option></select></label>
+  <label>Φωνή <select id="voiceSel" style="font-size:18px;padding:6px;border-radius:10px"><option value="fsynth_l">🎼 Συνθετική φωνή ψάλτη · Λειτουργία (νέα)</option><option value="fsynth_w">🎼 Συνθετική φωνή ψάλτη βαθιά και ζεστή (με φωνήεντα)</option><option value="fsynth_a">🎼 Συνθετική φωνή ψάλτη «α» (ακριβής)</option><option value="fsynth_v">🎼 Συνθετική φωνή ψάλτη με φωνήεντα (ακριβής)</option><option value="christos_g">🎙 Χρίστος «α» συνεχής (νέα)</option><option value="christos_aa">🎙 Χρίστος «α» καθαρή</option><option value="christos_az">🎙 Χρίστος «α» ζωντανή (νέα)</option><option value="christos_mm">🎙 Χρίστος «μμμ» καθαρή</option><option value="christos_v">🎙 Χρίστος με λόγια (νέα έκδοση 4)</option><option value="christos_s">🎙 Χρίστος · νέα φωνή (δοκιμαστική)</option><option value="christos_par">🎙 Χρίστος · παραλλαγή</option><option value="christos">🎙 Χρίστος «α»</option><option value="christos_m">🎙 Χρίστος «μμμ»</option><option value="psaltis">🎙 Ψάλτης «α»</option><option value="psaltis_m">🎙 Ψάλτης «μμμ»</option><option value="xorodia_a">🎶 Χορωδία «ααα»</option><option value="xorodia_ou">🎶 Χορωδία «ουου»</option><option value="piano">🎹 Πιάνο</option><option value="apech">🎙 Φωνή απηχήματος</option><option value="mine">🎤 Η φωνή μου</option><option value="synth">🎹 Συνθετική</option></select></label>
+  <div id="xroiaBox" style="width:100%;box-sizing:border-box" title="Η νότα μένει ίδια· αλλάζει μόνο η φωνή"><div style="margin-bottom:4px">Χροιά φωνής: <b id="xroiaLbl" style="color:#e2bd5e"></b></div><div style="display:flex;align-items:center;gap:8px"><span>λεπτή</span><input type="range" id="xroia" min="-10" max="10" step="1" value="0" style="flex:1;min-width:0;height:34px" aria-label="Χροιά φωνής, από λεπτή σε χοντρή"><span>χοντρή</span></div></div> <button class="tbtn" id="xroia0" type="button" title="Η κανονική χροιά της φωνής">⟲ Κανονική χροιά</button>
   <label>⛪ Ναός <input type="range" id="revAmt" min="0" max="0.8" step="0.05" value="0.3"></label>
-  <small style="opacity:.7">v56 · 14-12-2026</small>
 </div>
 
 <div id="menu"><div class="box">
@@ -254,9 +254,9 @@
 <script src="foni-christos-par.js?v=2"></script>
 <script src="foni-christos-aa.js?v=2"></script>
 <script src="foni-christos-mm.js?v=1"></script>
-<script src="foni.js?v=21"></script>
+<script src="foni.js?v=23"></script>
 <script src="anagnostis-vivlion.js?v=22"></script>
-<script src="koina.js?v=65"></script>
+<script src="koina.js?v=67"></script>
 <script>
 
 /* (8-11-2026) ΑΥΤΟΜΑΤΗ ΧΡΟΝΙΚΗ ΑΓΩΓΗ: όταν το βιβλίο έχει σημάδι αγωγής («χ» με αργό/γοργό κ.λπ.),
@@ -615,12 +615,14 @@ if(!document.getElementById('voiceSel').value)document.getElementById('voiceSel'
   // (4-11-2026, v37) η «μμμ» καθαρή ψάλλει στη δική σου οκτάβα (Δι 195 Hz): εκεί ακούγεται φυσική
   const MMV=String(Math.log(195.3/49)/Math.log(1568/49));
   const MMG=String(Math.log(130.8/49)/Math.log(1568/49)),MMW=String(Math.log(110/49)/Math.log(1568/49));   // MMW: βαθιά φωνή, Δι = Λα (110 Hz)   // (11-12-2026) η συνεχής φωνή «α»: Δι στα 130,8 Hz (πιο κοντά στη φυσική φωνή του Χρίστου, πιο γεμάτη)
-  const fitMM=()=>{try{const pe=document.getElementById('pitch');if(!pe)return;if(vs.value==='fsynth_w'){pe.value=MMW;pe.dispatchEvent(new Event('input'));return;}if(vs.value==='christos_g'||vs.value.indexOf('fsynth')===0){pe.value=MMG;pe.dispatchEvent(new Event('input'));}else if(vs.value==='christos_mm'||vs.value==='christos_aa'||vs.value==='christos_az'){pe.value=MMV;pe.dispatchEvent(new Event('input'));}else if(Math.abs(Number(pe.value)-Number(MMV))<0.002||Math.abs(Number(pe.value)-Number(MMG))<0.002){pe.value=pe.defaultValue;fit();pe.dispatchEvent(new Event('input'));}}catch(e){}};
+  const fitMM=()=>{try{const pe=document.getElementById('pitch');if(!pe)return;if(vs.value==='fsynth_w'){pe.value=MMW;pe.dispatchEvent(new Event('input'));return;}if(vs.value==='fsynth_l'){pe.value=MMV;pe.dispatchEvent(new Event('input'));return;}if(vs.value==='christos_g'||vs.value.indexOf('fsynth')===0){pe.value=MMG;pe.dispatchEvent(new Event('input'));}else if(vs.value==='christos_mm'||vs.value==='christos_aa'||vs.value==='christos_az'){pe.value=MMV;pe.dispatchEvent(new Event('input'));}else if(Math.abs(Number(pe.value)-Number(MMV))<0.002||Math.abs(Number(pe.value)-Number(MMG))<0.002){pe.value=pe.defaultValue;fit();pe.dispatchEvent(new Event('input'));}}catch(e){}};
   // (13-12-2026) κύρια φωνή: η συνθετική φωνή ψάλτη (ακριβές ύψος, δεν φαλτσάρει)· θυμάται αν διάλεξες άλλη
   try{const fs=localStorage.getItem('okt-voice-fs');if(fs===null||fs==='fsynth_a'||fs==='fsynth_v'){vs.value=fs||'fsynth_a';localStorage.setItem('okt-voice-fs',vs.value);}}catch(e){}
+  // (30-12-2026, v66) η νέα φωνή «Λειτουργία» διαλέγεται μόνη της ΜΙΑ φορά· μετά θυμάται όποια διάλεξες
+  try{if(!localStorage.getItem('okt-fsl-v1')){localStorage.setItem('okt-fsl-v1','1');vs.value='fsynth_l';localStorage.setItem('okt-voice-fs','fsynth_l');}}catch(e){}
   vs.addEventListener('change',()=>{try{localStorage.setItem('okt-voice-fs',vs.value.indexOf('fsynth')===0?vs.value:'0');}catch(e){}});
   window.__pitchNominal=()=>{const pe=document.getElementById('pitch');if(!pe)return;const v=vs.value;
-    if(v==='fsynth_w')pe.value=MMW;else if(v==='christos_g'||v.indexOf('fsynth')===0)pe.value=MMG;else if(v==='christos_mm'||v==='christos_aa'||v==='christos_az')pe.value=MMV;else{pe.value=pe.defaultValue;fit();}
+    if(v==='fsynth_w')pe.value=MMW;else if(v==='fsynth_l')pe.value=MMV;else if(v==='christos_g'||v.indexOf('fsynth')===0)pe.value=MMG;else if(v==='christos_mm'||v==='christos_aa'||v==='christos_az')pe.value=MMV;else{pe.value=pe.defaultValue;fit();}
     pe.dispatchEvent(new Event('input'));};
   fitMM();vs.addEventListener('change',fitMM);fit();vs.addEventListener('change',fit);
   vs.addEventListener('change',()=>{try{localStorage.setItem('okt-voice-clean',(vs.value==='christos_mm'||vs.value==='christos_aa'||vs.value==='christos_az')?vs.value:'0');}catch(e){}});})();
@@ -644,13 +646,21 @@ document.getElementById('revAmt').oninput=e=>{try{localStorage.setItem('okt-rev'
 // (21-11-2026, v45) Ταχύτητα και τονικότητα πιάνουν ΑΜΕΣΩΣ και όσο ψάλλει: μόλις αφήσεις τη μπάρα (ή αλλάξεις οκτάβα/αριθμό),
 // ξαναρχίζει από την ίδια συλλαβή με τη νέα τιμή. Πριν, η νέα τιμή περίμενε το επόμενο «Ψάλλε».
 (function(){let t=0;const again=()=>{if(!isPlaying())return;clearTimeout(t);t=setTimeout(()=>{if(!isPlaying())return;resumeId=hlCurId||resumeId;stopAll();playSel();},250);};
-  ["tempo","pitch","tempoNum"].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener("change",again);});
+  ["tempo","pitch","tempoNum","xroia"].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener("change",again);});
   ["octUp","octDown"].forEach(id=>{const b=document.getElementById(id);if(b)b.addEventListener("click",again);});})();
 // (21-11-2026, v46) −5 / +5: η ταχύτητα αλλάζει με ένα πάτημα (χωρίς να σέρνεις τη μπάρα)
 ["tMinus","tPlus"].forEach((id,q)=>{const b=document.getElementById(id),t=document.getElementById("tempo");if(!b||!t)return;
   b.onclick=()=>{const v=Math.max(30,Math.min(240,Math.round(Number(t.value)||70)+(q?5:-5)));t.value=String(v);t.dispatchEvent(new Event("input"));t.dispatchEvent(new Event("change"));};});
 try{const io=document.getElementById('isoOct');const v=localStorage.getItem('okt-iso-oct');if(io&&v)io.value=v;io.onchange=()=>{try{localStorage.setItem('okt-iso-oct',io.value);}catch(_){}if(isPlaying()){resumeId=hlCurId;stopAll();playSel();}};}catch(e){}
 document.getElementById('voiceSel').onchange=e=>{try{localStorage.setItem('okt-voice2',e.target.value==='christos_s'?'christos_par':e.target.value);localStorage.setItem('okt-voice-syl',e.target.value==='christos_s'?'1':'0');}catch(_){} if(isPlaying()){resumeId=(hlCur?Object.keys(cols).find(k=>cols[k]===hlCur)||null:null);stopAll();playSel();}};
+// (30-12-2026, v67) ΧΡΟΙΑ: ίδια νότα, πιο λεπτή ή πιο χοντρή φωνή. Μόνο στις συνθετικές φωνές· κάθε φωνή θυμάται τη δική της.
+(function(){const x=document.getElementById("xroia"),l=document.getElementById("xroiaLbl"),bx=document.getElementById("xroiaBox"),b=document.getElementById("xroia0"),vs=document.getElementById("voiceSel");if(!x||!vs)return;
+  const lbl=()=>{const v=Number(x.value);l.textContent=v===0?"κανονική":(v>0?"χοντρή ":"λεπτή ")+Math.abs(v);};
+  const get=()=>{const on=vs.value.indexOf("fsynth")===0;bx.style.display=on?"block":"none";b.style.display=on?"":"none";let v=0;try{v=Number(localStorage.getItem("okt-xroia-"+vs.value))||0;}catch(e){}x.value=String(v);lbl();};
+  x.addEventListener("input",()=>{lbl();try{localStorage.setItem("okt-xroia-"+vs.value,x.value);}catch(e){}});
+  b.onclick=()=>{x.value="0";x.dispatchEvent(new Event("input"));x.dispatchEvent(new Event("change"));};
+  // πριν από τους άλλους ακροατές, ώστε η νέα φωνή να ξεκινά με τη δική της χροιά
+  vs.addEventListener("change",get,true);get();window.__xroia=get;})();
 let looping=false;
 function isPlaying(){return !!voice||looping;}
 function setPlayBtn(){const b=document.getElementById("playBtn");if(!b)return;const on=isPlaying();b.textContent=on?"■ Σταμάτα":(resumeId?"▶ Συνέχεια":"▶ Ψάλλε");b.classList.toggle("on",on);}
@@ -701,7 +711,7 @@ function playChoir(list,onEnd){
   const h0=oktHymnStart(list);const beat=(60/Number(document.getElementById("tempo").value));const hb=hymnBeats(h0,beat);
   const isoMul=Number((document.getElementById("isoOct")||{}).value||1)||1;
   const key=voiceSel(), isoKey=key.indexOf("fsynth")===0?"fsynth_a":(key==="christos_az"||key==="christos_aa"||key==="christos_g")?"christos_aa":key==="christos_mm"?"christos_mm":key.indexOf("christos")===0?"christos":key.indexOf("psaltis")===0?"psaltis":(Foni.has("xorodia_ou")?"xorodia_ou":key);
-  const mel=key==="piano"?Foni.piano(0.5):Foni.line(key,0.62);
+  const mel=key==="piano"?Foni.piano(0.5):Foni.line(key,0.62,Number((document.getElementById("xroia")||{}).value)||0);
   const iso=document.getElementById("isonOn").checked?Foni.line(isoKey,choirIsonLevel()):null;
   choirLines={mel,iso};voice={choir:1};setPlayBtn();
   // (19-10-2026) Οι νότες ετοιμάζονται λίγο-λίγο (1,5″ μπροστά), όχι όλες μαζί: αλλιώς σε μεγάλες σελίδες

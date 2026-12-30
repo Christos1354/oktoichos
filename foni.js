@@ -120,11 +120,12 @@
   }
 
   // Μια «γραμμή» φωνής (μελωδία ή ίσον): κάθε νότα δένει με την προηγούμενη
-  function line(key, level) {
+  function line(key, level, color) {   // color (30-12-2026): χροιά −10 (λεπτή) … +10 (χοντρή), μόνο στις συνθετικές
     if (key === "christos_par") return parLine(level);
     if (key === "christos_v") return lyLine(level);   // (31-10-2026)
     if (key === "christos_g") return glideLine(key, level);   // (10-12-2026)
-    if (FS_KEYS[key] !== undefined) return synthLine(key, level);   // (13-12-2026) συνθετική φωνή ψάλτη
+    if (key === "fsynth_l") return liLine(level, color);   // (30-12-2026) η φωνή του δείγματος «Θεία Λειτουργία»
+    if (FS_KEYS[key] !== undefined) return synthLine(key, level, color);   // (13-12-2026) συνθετική φωνή ψάλτη
     if (PS_KEYS[key]) return psLine(key, level);
     let lastEnd = -1, lastHz = 0, lastS = null;
     const lg = ctx.createGain(); lg.gain.value = level; lg.connect(bus);
@@ -754,7 +755,7 @@
   // Το χρώμα της φωνής φτιάχνεται με «φορμάντες» (τις συχνότητες που κάνουν το «α», «ε», «ο»…), ένα ανδρικό στήθος
   // στα μπάσα και λίγη ανάσα. Συνεχής φωνή: γλιστρά ομαλά από νότα σε νότα και ξαναπατά μόνο στο τέλος της λέξης.
   // fsynth_a: πάντα «α» · fsynth_v: λέει το φωνήεν κάθε συλλαβής (α, ε, ι, ο, ου).
-  const FS_KEYS = { fsynth_a: 0, fsynth_v: 1, fsynth_w: 1 };
+  const FS_KEYS = { fsynth_a: 0, fsynth_v: 1, fsynth_w: 1, fsynth_l: 1 };
   // (13-12-2026) ρυθμίσεις χρώματος: fsynth_w = «βαθιά και ζεστή»: φορμάντες λίγο χαμηλότερα (μεγαλύτερο «σώμα»), πιο μαλακές
   // ψηλές αρμονικές, περισσότερο στήθος, πιο αργό και πιο ήπιο τρέμολο. Το ύψος μένει μαθηματικά ακριβές, όπως και στις άλλες.
   // (20-12-2026, 14:30) ΕΠΑΝΑΦΟΡΑ με επιφύλαξη: ξανά το απαλό κυματισμό όπως ήταν πριν τις 12:46 (vib 4 / 4 / 3).
@@ -771,9 +772,151 @@
     if (v === "αυ") return "a"; if (v === "ευ") return "e"; if (v === "ηυ") return "i";
     return v === "ου" ? "u" : v === "αι" ? "e" : (v === "ει" || v === "οι" || v === "υι" || v === "η" || v === "ι" || v === "υ") ? "i" : (v === "ο" || v === "ω") ? "o" : v === "ε" ? "e" : "a";
   }
+  // ================= (30-12-2026, v66) «Συνθετική φωνή ψάλτη · Λειτουργία» (fsynth_l) =================
+  // Η φωνή του δείγματος «Θεία Λειτουργία». Κάθε αρμονική υπολογίζεται χωριστά, άρα το ύψος είναι μαθηματικά ακριβές.
+  // Λέει το φωνήεν κάθε συλλαβής, με ελαφριά σύμφωνα, και γλιστρά συνεχόμενα από νότα σε νότα.
+  // Ο ήχος φτιάχνεται σε κομμάτια: κάθε κομμάτι φτάνει μόνο ως εκεί που γνωρίζουμε ήδη τι ακολουθεί.
+  const LI_SR = 24000, LI_FR = 0.005, LI_AHEAD = 0.3;
+  const LI_F = { a: [700, 1150, 2550, 3000], e: [480, 1720, 2500, 3050], i: [310, 2100, 2750, 3200], o: [470, 860, 2500, 2950], u: [330, 760, 2350, 2900], N: [260, 1050, 2200, 2900], C: [350, 1300, 2500, 3000] };
+  const LI_G = { a: [1, .6, .28, .3], e: [1, .42, .3, .3], i: [1, .25, .25, .25], o: [1, .5, .16, .26], u: [1, .35, .1, .2], N: [.75, .07, .04, .03], C: [.6, .056, .032, .024] };
+  const LI_BW = [64, 82, 120, 150];
+  // σύμφωνα με φωνή: [σχήμα στόματος, ένταση, πριν από τη νότα, μετά]
+  const LI_VC = { m: ["N", .6, .045, .035], n: ["N", .6, .045, .035], l: ["C", .6, .045, .03], r: ["C", .4, .022, .012], v: ["C", .4, .045, .035], dh: ["C", .4, .045, .035], gh: ["C", .4, .045, .035], z: ["C", .35, .05, .025], b: ["C", .15, .05, .01], d: ["C", .15, .05, .01], g: ["C", .15, .05, .01], dz: ["C", .2, .06, .015] };
+  // άφωνα: [σιωπή πριν, σιωπή μετά]
+  const LI_UC = { p: [.055, .012], t: [.055, .012], k: [.055, .012], s: [.08, .015], ts: [.08, .015], f: [.07, .012], th: [.065, .012], x: [.07, .012] };
+  // θόρυβος: [συχνότητα, Q, ένταση, διάρκεια]
+  const LI_NZ = { s: [6000, 1.4, .062, .12], ts: [6000, 1.4, .055, .09], z: [5600, 1.4, .02, .07], dz: [5600, 1.4, .02, .07], f: [3600, .6, .022, .08], th: [5000, .8, .024, .08], x: [1800, 1.5, .034, .08] };
+  const LI_BU = { p: [1200, 1.1, .1], t: [3500, 1.1, .1], k: [2000, 1.2, .1], b: [900, 1, .03], d: [3000, 1, .03], g: [1800, 1, .03] };
+  const LI_SIN = (() => { const a = new Float32Array(4097); for (let i = 0; i <= 4096; i++) a[i] = Math.sin(2 * Math.PI * i / 4096); return a; })();
+  const LI_W = s => { const n = Math.ceil(3 * s), w = []; let t = 0; for (let i = -n; i <= n; i++) { const v = Math.exp(-.5 * (i / s) * (i / s)); w.push(v); t += v; } return w.map(v => v / t); };
+  const LI_WF = LI_W(4.4), LI_WV = LI_W(4.8), LI_WA = LI_W(2.2), LI_PAD = 16;
+
+  // (30-12-2026, v67) χροιά: μεγαλώνει ή μικραίνει το «σώμα» της φωνής (φορμάντες). Η νότα δεν αλλάζει καθόλου.
+  function colorOf(c) { c = Math.max(-10, Math.min(10, Number(c) || 0)); return { c, k: Math.exp(-0.027 * c) }; }
+  function liLine(level, color) {
+    const CL = colorOf(color), CK = CL.k, CT = -.75 - .02 * CL.c;
+    const lg = ctx.createGain(); lg.gain.value = level * LI_LEVEL; lg.connect(bus);
+    let q = [], pos = null, ph = 0, timer = null, dead = false, frame = 0, vowel = "a", coda = [];
+    let dr1 = 0, dr2 = 0;
+    function put(data, t) {
+      const b = ctx.createBuffer(1, data.length, LI_SR); b.getChannelData(0).set(data);
+      const src = ctx.createBufferSource(); src.buffer = b; const g = ctx.createGain(); g.gain.value = 1; src.connect(g); g.connect(lg);
+      const st = Math.max(ctx.currentTime, t), off = st - t; if (off >= b.duration) return;
+      src.start(st, off);
+      const rec = { src, g }; active.add(rec);
+      src.onended = () => { active.delete(rec); try { src.disconnect(); g.disconnect(); } catch (e) { } };
+    }
+    function hiss(c, t, k) {   // σφύριγμα (σ, φ, θ, χ)
+      const P = LI_NZ[c]; if (!P) return; const n = Math.max(8, Math.round(P[3] * k * LI_SR)), B = biq("bp", P[0], P[1], LI_SR), z = runBiq(B, noise(n));
+      for (let i = 0; i < n; i++) z[i] *= P[2] * 2.2 * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / n)); put(z, t);
+    }
+    function pop(c, t) {   // «σκάσιμο» (π, τ, κ)
+      const P = LI_BU[c]; if (!P) return; const n = Math.round(.022 * LI_SR), z = runBiq(biq("bp", P[0], P[1], LI_SR), noise(n));
+      for (let i = 0; i < n; i++) z[i] *= P[2] * 2.2 * Math.exp(-5 * i / n); put(z, t);
+    }
+    // σημάδια πάνω στον χρόνο: [από, ως, σχήμα στόματος ή null, ένταση]
+    function onset(n, room) {
+      const on = n.on; n.marks = []; n.lead = 0; if (!on.length) return;
+      const len = c => (LI_VC[c] ? LI_VC[c][2] : LI_UC[c] ? LI_UC[c][0] : 0);
+      let tot = on.reduce((a, c) => a + len(c), 0); const k = Math.min(1, room / Math.max(tot, .001));
+      let x = n.t - tot * k; n.lead = tot * k;
+      on.forEach((c, i) => {
+        const V = LI_VC[c], U = LI_UC[c], last = i === on.length - 1, d = len(c) * k, after = last ? (V ? V[3] : U ? U[1] : 0) * Math.min(1, n.dur / .2) : 0;
+        if (V) n.marks.push([x, x + d + after, V[0], V[1]]); else if (U) n.marks.push([x, x + d + after, null, .02]);
+        if (LI_NZ[c]) hiss(c, x + (c === "ts" || c === "dz" ? d * .35 : -.012), k);
+        if (LI_BU[c]) pop(c, x + d);
+        x += d;
+      });
+    }
+    function codaOf(n) {   // τελικά σύμφωνα (ς, ν…), στο τέλος της συλλαβής
+      n.closed = true; const co = n.co || []; if (!co.length) return;
+      const len = c => c === "n" || c === "m" ? .11 : LI_VC[c] ? .06 : c === "s" ? .09 : .06;
+      const tot = co.reduce((a, c) => a + len(c), 0), k = Math.min(1, n.dur * .35 / tot); let x = n.t + n.dur - tot * k;
+      for (const c of co) { const d = len(c) * k, V = LI_VC[c];
+        n.cm.push(V ? [x, x + d + (V[0] === "N" ? n.rel : 0), V[0], V[0] === "N" ? .75 : .45] : [x, x + d, null, .04]);
+        if (LI_NZ[c]) hiss(c, x - .015, k); if (LI_BU[c]) pop(c, x + d - .01); x += d; }
+    }
+    function render(T) {
+      if (pos === null || T <= pos + 1e-4 || !q.length) return;
+      // ολόκληρα πλαίσια των 5 ms: τα κομμάτια ενώνονται πάντα στην ίδια ακριβώς θέση και φάση
+      const M = Math.round((T - pos) / LI_FR); if (M < 1) return;
+      const XF = 2, K = M + 1 + XF, A = K + 2 * LI_PAD, F = new Float64Array(A), G = new Float64Array(A), V = [], VG = [], held = new Float64Array(A);
+      let j = 0;
+      for (let i = 0; i < A; i++) {
+        const x = pos + (i - LI_PAD) * LI_FR;
+        while (j < q.length - 1 && x >= (q[j + 1].join ? q[j + 1].t : Math.max((q[j].t + q[j].dur + q[j + 1].t) / 2, q[j + 1].t - q[j + 1].lead - .02))) j++;
+        const n = q[j], nx = q[j + 1], e = n.t + n.dur; let sh = n.v, g = 1;
+        if (!n.join) { const s = n.marks.length && n.marks[0][2] ? n.t - n.lead : n.t; g = Math.max(0, Math.min(1, (x - s) / (n.soft ? .25 : .05))); }
+        if (!(nx && nx.join) && x > e) g *= Math.max(0, 1 - (x - e) / n.rel);
+        if (n.pet && x > n.t && x < n.t + .2) g *= 1 + .12 * Math.sin(Math.PI * (x - n.t) / .2);
+        const hit = m => { for (const s of m) if (x >= s[0] && x < s[1]) { if (s[2]) sh = s[2]; g *= s[3]; return; } };
+        hit(n.cm); hit(n.marks); if (nx) hit(nx.marks);
+        F[i] = Math.log2(n.f); G[i] = g; V.push(LI_F[sh]); VG.push(LI_G[sh]);
+        held[i] = Math.max(0, Math.min(1, (x - n.t - .35) / .5));
+      }
+      const sm = (get, w, i) => { const h = (w.length - 1) / 2; let s = 0; for (let k = -h; k <= h; k++) s += w[k + h] * get(i + LI_PAD + k); return s; };
+      const spf = Math.round(LI_SR * LI_FR), N = (K - 1) * spf, out = new Float32Array(N), f0 = new Float64Array(K), amp = new Float64Array(K), fm = [], gm = [];
+      const s1 = dr1, s2 = dr2; let k1 = 0, k2 = 0;
+      for (let i = 0; i < K; i++) {
+        if (i === M) { k1 = dr1; k2 = dr2; }
+        dr1 += (Math.sin((frame + i) * .0137) + Math.sin((frame + i) * .0311 + 1)) * .5 * .05 - dr1 * .05;   // πολύ αργή, φυσική κίνηση (±2 σεντς)
+        const vib = 9 * sm(k => held[k], LI_WV, i) * Math.sin(2 * Math.PI * 5.1 * (frame + i) * LI_FR);
+        f0[i] = Math.pow(2, sm(k => F[k], LI_WF, i) + (vib + 2.2 * dr1) / 1200); amp[i] = Math.max(0, sm(k => G[k], LI_WA, i));
+        const a = [], b = []; for (let h = 0; h < 4; h++) { a.push(sm(k => V[k][h], LI_WV, i)); b.push(sm(k => VG[k][h], LI_WV, i)); } fm.push(a); gm.push(b);
+      }
+      dr1 = k1; dr2 = k2;
+      // φάση της θεμελιώδους σε κάθε δείγμα (σε κύκλους)
+      const P = new Float64Array(N); let p = ph, pEnd = ph;
+      for (let i = 0; i < K - 1; i++) { const a = f0[i], d = (f0[i + 1] - a) / spf; if (i === M) pEnd = p; for (let s = 0; s < spf; s++) { P[i * spf + s] = p; p += (a + d * s) / LI_SR; } }
+      if (M === K - 1) pEnd = p;
+      const hm = Math.min(70, Math.floor(6300 / Math.min.apply(null, Array.from(f0))));
+      for (let h = 1; h <= hm; h++) {
+        const po = h * h * .21 / (2 * Math.PI), rl = Math.pow(h, CT); let a0 = 0;
+        for (let i = 0; i < K; i++) {
+          const fh = h * f0[i]; let r = .012; for (let m = 0; m < 4; m++) { const z = (fh - fm[i][m] * CK) / (LI_BW[m] * CK); r += gm[i][m] / Math.sqrt(1 + z * z); }
+          const a1 = r * rl * amp[i] * Math.max(0, Math.min(1, (6300 - fh) / 1500));
+          if (i > 0 && (a0 > 1e-5 || a1 > 1e-5)) { const b = (i - 1) * spf, d = (a1 - a0) / spf; for (let s = 0; s < spf; s++) { let y = h * P[b + s] + po; y = (y - Math.floor(y)) * 4096; const u = y | 0; out[b + s] += (a0 + d * s) * (LI_SIN[u] + (LI_SIN[u + 1] - LI_SIN[u]) * (y - u)); } }
+          a0 = a1;
+        }
+      }
+      // σύντομη διασταύρωση (10 ms) με το επόμενο κομμάτι: ίδια φάση, άρα δεν ακούγεται ένωση
+      const X = XF * spf; for (let s = 0; s < X; s++) { if (!render.first) out[s] *= s / X; out[M * spf + s] *= 1 - s / X; }
+      render.first = false;
+      put(out, pos); ph = pEnd - Math.floor(pEnd); pos += M * LI_FR; frame += M;
+      while (q.length > 3 && q[1].t + q[1].dur < pos - .15) q.shift();
+    }
+    render.first = true;
+    function finish() { clearTimeout(timer); timer = null; if (!q.length) return; const n = q[q.length - 1]; if (!n.closed) codaOf(n); render(n.t + n.dur + n.rel + .03); q = []; pos = null; render.first = true; }
+    function arm() {
+      clearTimeout(timer); if (dead || !q.length) return; const n = q[q.length - 1], safe = n.t + n.dur - LI_AHEAD, part = safe > pos + .1;
+      timer = setTimeout(() => { if (dead) return; if (part) { render(safe); arm(); } else finish(); }, Math.max(0, ((part ? pos : n.t + n.dur - LI_AHEAD) - ctx.currentTime - .9) * 1000));
+    }
+    const self = {
+      level: level,
+      note(t, f, dur, o) {
+        if (dead || !isFinite(f) || f <= 0 || !isFinite(t) || !isFinite(dur) || dur <= 0) return;
+        o = o || {}; const pv = q[q.length - 1] || null, gap = pv ? t - pv.t - pv.dur : 9, join = !!pv && !o.detached && Math.abs(gap) < .03;
+        if (pv && !join && gap > .6) { finish(); return self.note(t, f, dur, o); }
+        const n = { t, f, dur, join, v: vowel, on: [], co: coda, marks: [], cm: [], lead: 0, rel: o.tail != null ? Math.max(.05, o.tail) : .3, pet: !!o.pet, soft: !!o.soft, closed: false };
+        if (o.newSyl && o.syl) { const p = parseSyl(o.syl); if (p.v) vowel = p.v; n.v = vowel; n.on = p.on; n.co = coda = p.v ? p.co : []; }
+        if (pv && (o.newSyl || !join) && !pv.closed) codaOf(pv);
+        onset(n, pv ? Math.min(.16, Math.max(.03, gap > 0 ? gap + pv.dur * .3 : pv.dur * .4)) : .16);
+        if (!pv) { pos = t - n.lead - .06; render.first = true; }
+        q.push(n); if (pv) render(t);
+        arm();
+      },
+      rest() { finish(); },
+      cancel() { dead = true; clearTimeout(timer); timer = null; q = []; },
+      setLevel(v) { this.level = v; lg.gain.setTargetAtTime(v * LI_LEVEL, ctx.currentTime, 0.08); }
+    };
+    allLines.add(self); return self;
+  }
+  const LI_LEVEL = 0.9;
+
   const fsWaves = {}; let fsNoiseCtx = null, fsNoise = null;
-  function synthLine(key, level) {
-    const vowels = FS_KEYS[key] === 1, cfg = FS_CFG[key] || FS_CFG.fsynth_v;
+  function synthLine(key, level, color) {
+    const vowels = FS_KEYS[key] === 1, cfg = Object.assign({}, FS_CFG[key] || FS_CFG.fsynth_v), CL = colorOf(color);
+    if (CL.c) { cfg.fk *= CL.k; cfg.roll = Math.round((cfg.roll + .02 * CL.c) * 100) / 100; }
     const lg = ctx.createGain(); lg.gain.value = level * 0.75; lg.connect(bus);
     const wk = String(cfg.roll);
     if (!fsWaves[wk] || fsWaves[wk].ctx !== ctx) {   // πηγή «φωνητικών χορδών»: αρμονικές που πέφτουν ομαλά
